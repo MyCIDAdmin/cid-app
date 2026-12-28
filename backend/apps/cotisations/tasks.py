@@ -325,3 +325,19 @@ def erinnere_beitragsaktionen_task(heute: date | None = None):
     from .aktions_erinnerungen import erinnere_beitragsaktionen
 
     return erinnere_beitragsaktionen(heute)
+
+
+@shared_task
+def sende_zahlungserinnerungen_task(heute: date | None = None):
+    """Täglich : Erinnerungen an offene Zahlungen nach den Regeln je Zahlungsart."""
+    from .zahlungshinweise import sende_faellige_erinnerungen
+
+    return sende_faellige_erinnerungen(heute)
+
+
+@shared_task
+def sende_zahlungshinweis_mail(hinweis_id: str) -> str:
+    """Verschickt die E-Mail zu einem protokollierten Zahlungshinweis."""
+    from .zahlungshinweise import versende_mail
+
+    return versende_mail(hinweis_id)

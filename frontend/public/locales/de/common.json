@@ -42,7 +42,8 @@
     "admin_regionen": "Sektoren-Struktur",
     "aktivitaet": "Aktivität",
     "offene_auffaelligkeiten_one": "{{count}} offene Auffälligkeit",
-    "offene_auffaelligkeiten_other": "{{count}} offene Auffälligkeiten"
+    "offene_auffaelligkeiten_other": "{{count}} offene Auffälligkeiten",
+    "zahlungsverbindungen": "Zahlungsverbindungen"
   },
   "nav_groupe": {
     "general": "Allgemein",
@@ -82,7 +83,9 @@
   "paiement_instructions": {
     "virement_titre": "Bankverbindung",
     "paypal_titre": "PayPal-Konto",
-    "paypal_note": "Bitte als „Freunde und Familie“ senden, damit keine Gebühren anfallen."
+    "laedt": "Wird geladen …",
+    "fehlt": "Die Angaben sind gerade nicht verfügbar. Bitte versuche es später noch einmal.",
+    "referenz": "Verwendungszweck:"
   },
   "partage": {
     "bouton_aria": "Teilen",

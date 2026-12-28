@@ -27,6 +27,7 @@ import { useTranslation } from "react-i18next";
 
 import { useConfirmerPaiementTeilnahme, useTippspielTeilnahmen } from "../../hooks/useCommunaute";
 import { extractApiErrorMessage } from "../../utils/apiError";
+import HinweisButton from "./HinweisButton";
 import { lokaleSprache } from "../../utils/datum";
 import { usePageAccess } from "../../hooks/useRbac";
 
@@ -110,7 +111,12 @@ export default function TippspielZahlungenPanel() {
                       className="rounded-cid bg-ca px-2.5 py-1 text-xs font-medium text-white hover:bg-cad disabled:opacity-50"
                     >
                       {t("tippspiel.zahlungen_bestaetigen")}
-                    </button>
+                    </button>{" "}
+                    <HinweisButton
+                      quelle="tippspiel"
+                      id={ligne.id}
+                      bezeichnung={`${ligne.membre_nom}: ${ligne.tippspiel_titre}`}
+                    />
                   </td>
                 </tr>
               ))}

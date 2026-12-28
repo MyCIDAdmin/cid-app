@@ -211,7 +211,7 @@
     },
     "erinnerungen": {
       "titel": "Zahlungserinnerungen",
-      "text": "Lege fest, wann Mitglieder an offene Beiträge erinnert werden."
+      "text": "Lege je Zahlungsart fest, wann eine Zahlung fällig ist und wann Mitglieder davor und danach erinnert werden."
     },
     "einstellungen": {
       "titel": "Zentrale Einstellungen",
@@ -252,6 +252,10 @@
     "aktivitaet": {
       "titel": "Sicherheit im Blick",
       "text": "Hier siehst du, ob alles in Ordnung ist, und was als Nächstes zu tun ist."
+    },
+    "zahlungsverbindungen": {
+      "titel": "Zahlungsverbindungen",
+      "text": "Hier stehen Bankkonto und PayPal des Vereins. Ändern kann sie nur der App-Administrator."
     }
   },
   "hinweise_zusatz": {

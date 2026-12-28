@@ -70,11 +70,12 @@ Périmètre de ce module (AHM-15, révisé par AHM-53) :
 import uuid
 from decimal import Decimal
 
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from encrypted_model_fields.fields import EncryptedCharField
 
 
 class TypeArticle(models.TextChoices):
@@ -644,3 +645,149 @@ class ImportListenWert(models.Model):
 
     def __str__(self):
         return f"{self.liste}: {self.bezeichnung}"
+
+
+# --- Zahlungserinnerungen und -hinweise (Wunsch Ghazi, 2026-12-28) -----------------------------
+
+
+class ErinnerungsArt(models.TextChoices):
+    """Zahlungsarten mit eigener Erinnerungsregel. Der Jahresbeitrag (`cotisation`) fehlt hier
+    bewusst : er hat eine Fälligkeit je Jahr (`ConfigurationRelance`), an der auch der
+    Mitgliedsstatus hängt."""
+
+    ADHESION = "adhesion", _("Mitgliedschaft")
+    EVENEMENT = "evenement", _("Veranstaltung")
+    PROJET = "projet", _("Projekt")
+    AUTRE = "autre", _("Beitragsartikel")
+    AUTRE_LIBRE = "autre_libre", _("Sonstige Zahlung")
+    DON = "don", _("Spende")
+    BOUTIQUE = "boutique", _("Shop-Bestellung")
+    TIPPSPIEL = "tippspiel", _("Tippspiel")
+
+
+class ErinnerungsRegel(models.Model):
+    """Regel je Zahlungsart : fällig X Tage nach dem Auftrag, Erinnerungen X Tage vor und nach der
+    Fälligkeit. Alle Regeln sind anfangs aus ; es geht nichts ungewollt hinaus."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    art = models.CharField(max_length=20, choices=ErinnerungsArt.choices, unique=True)
+    aktiv = models.BooleanField(default=False)
+    faellig_tage = models.PositiveSmallIntegerField(default=14, validators=[MaxValueValidator(365)])
+    tage_vor = models.JSONField(default=list, blank=True)
+    tage_nach = models.JSONField(default=list, blank=True)
+    modifie_par = models.ForeignKey(
+        "membres.Membre", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "cotisations_erinnerungsregeln"
+        ordering = ["art"]
+
+    def __str__(self):
+        return f"{self.get_art_display()} ({'an' if self.aktiv else 'aus'})"
+
+
+class HinweisQuelle(models.TextChoices):
+    COTISATION = "cotisation", _("Zahlung")
+    COMMANDE = "commande", _("Shop-Bestellung")
+    TIPPSPIEL = "tippspiel", _("Tippspiel")
+
+
+class MailStatus(models.TextChoices):
+    GEPLANT = "geplant", _("Wird versendet")
+    GESENDET = "gesendet", _("Gesendet")
+    FEHLER = "fehler", _("Fehlgeschlagen")
+    AUS = "aus", _("E-Mails sind abgeschaltet")
+    KEINE_ADRESSE = "keine_adresse", _("Keine E-Mail-Adresse")
+
+
+class Zahlungshinweis(models.Model):
+    """Protokoll aller Zahlungshinweise, automatisch (`tage_offset` gesetzt : -3 = 3 Tage vor,
+    7 = 7 Tage nach Fälligkeit) oder von Hand gesendet. Sperrt zugleich den Doppelversand."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    quelle = models.CharField(max_length=20, choices=HinweisQuelle.choices)
+    objekt_id = models.UUIDField()
+    membre = models.ForeignKey(
+        "membres.Membre", on_delete=models.CASCADE, related_name="zahlungshinweise"
+    )
+    automatisch = models.BooleanField(default=False)
+    tage_offset = models.SmallIntegerField(null=True, blank=True)
+    faellig_am = models.DateField(null=True, blank=True)
+    nachricht = models.TextField(blank=True)
+    in_app = models.BooleanField(default=False)
+    mail_status = models.CharField(
+        max_length=20, choices=MailStatus.choices, default=MailStatus.GEPLANT
+    )
+    gesendet_von = models.ForeignKey(
+        "membres.Membre", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    gesendet_am = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "cotisations_zahlungshinweise"
+        ordering = ["-gesendet_am"]
+        indexes = [models.Index(fields=["quelle", "objekt_id"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["quelle", "objekt_id", "tage_offset"],
+                condition=models.Q(automatisch=True),
+                name="uniq_zahlungshinweis_automatisch",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_quelle_display()} {self.objekt_id} — {self.membre}"
+
+
+class Zahlungsverbindung(models.Model):
+    """Bank- und PayPal-Daten des Vereins, in der App änderbar (nur App-Administrator). Eine Zeile
+    (pk=1). Das PayPal-Secret liegt verschlüsselt (SECRET_FIELD_KEY) und verlässt den Server nie
+    wieder ; die API sagt nur, ob eines hinterlegt ist."""
+
+    class PayPalModus(models.TextChoices):
+        SANDBOX = "sandbox", _("Test (Sandbox)")
+        LIVE = "live", _("Live")
+
+    id = models.AutoField(primary_key=True)
+    kontoinhaber = models.CharField(max_length=140, default="Clubistes in Deutschland e.V.")
+    iban = models.CharField(max_length=34, blank=True, default="DE38100900002891490006")
+    bic = models.CharField(max_length=11, blank=True)
+    bank = models.CharField(max_length=140, blank=True)
+
+    paypal_email = models.EmailField(blank=True, default="info@clubistesindeutschland.org")
+    paypal_hinweis_de = models.CharField(
+        max_length=300,
+        blank=True,
+        default="Bitte als „Freunde und Familie“ senden, damit keine Gebühren anfallen.",
+    )
+    paypal_hinweis_fr = models.CharField(
+        max_length=300,
+        blank=True,
+        default="Merci d'envoyer en tant qu'« Amis et Famille » afin d'éviter des frais.",
+    )
+
+    paypal_modus = models.CharField(
+        max_length=10, choices=PayPalModus.choices, default=PayPalModus.SANDBOX
+    )
+    paypal_client_id = models.CharField(max_length=200, blank=True)
+    paypal_client_secret = EncryptedCharField(max_length=300, blank=True, default="")
+    paypal_webhook_id = models.CharField(max_length=200, blank=True)
+
+    modifie_par = models.ForeignKey(
+        "accounts.User", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "cotisations_zahlungsverbindung"
+        verbose_name = _("Zahlungsverbindung")
+        verbose_name_plural = _("Zahlungsverbindung")
+
+    def __str__(self):
+        return "Zahlungsverbindung"
+
+    @classmethod
+    def get_solo(cls) -> "Zahlungsverbindung":
+        return cls.objects.get_or_create(pk=1)[0]

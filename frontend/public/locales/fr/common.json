@@ -42,7 +42,8 @@
     "admin_regionen": "Structure des secteurs",
     "aktivitaet": "Activité",
     "offene_auffaelligkeiten_one": "{{count}} anomalie ouverte",
-    "offene_auffaelligkeiten_other": "{{count}} anomalies ouvertes"
+    "offene_auffaelligkeiten_other": "{{count}} anomalies ouvertes",
+    "zahlungsverbindungen": "Coordonnées de paiement"
   },
   "nav_groupe": {
     "general": "Général",
@@ -82,7 +83,9 @@
   "paiement_instructions": {
     "virement_titre": "Coordonnées bancaires",
     "paypal_titre": "Compte PayPal",
-    "paypal_note": "Merci d'envoyer en tant qu'« Amis et Famille » afin d'éviter des frais."
+    "laedt": "Chargement…",
+    "fehlt": "Ces informations ne sont pas disponibles pour le moment. Merci de réessayer plus tard.",
+    "referenz": "Référence :"
   },
   "partage": {
     "bouton_aria": "Partager",

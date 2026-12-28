@@ -17,6 +17,7 @@ import GestionRolesPage from "./pages/admin/GestionRolesPage";
 import PartnerDetailPage from "./pages/admin/PartnerDetailPage";
 import InscriptionsEnAttentePage from "./pages/admin/InscriptionsEnAttentePage";
 import ParametresNotificationPage from "./pages/admin/ParametresNotificationPage";
+import ZahlungsverbindungPage from "./pages/admin/ZahlungsverbindungPage";
 import ZentraleEinstellungenPage from "./pages/admin/ZentraleEinstellungenPage";
 import AdminCampagnesPage from "./pages/adhesions/AdminCampagnesPage";
 import AdminJustificatifsPage from "./pages/adhesions/AdminJustificatifsPage";
@@ -297,6 +298,16 @@ export default function App() {
             element={
               <RequireRole minRoleLevel={ROLE_LEVELS.super_admin}>
                 <AktivitaetPage />
+              </RequireRole>
+            }
+          />
+          {/* Bank- und PayPal-Daten (2026-12-28) — bewusst ohne Matrix : Finanzdirektor liest, nur
+            der App-Administrator ändert (ZahlungsverbindungPermission). */}
+          <Route
+            path="/admin/zahlungsverbindungen"
+            element={
+              <RequireRole minRoleLevel={ROLE_LEVELS.dir_financier}>
+                <ZahlungsverbindungPage />
               </RequireRole>
             }
           />

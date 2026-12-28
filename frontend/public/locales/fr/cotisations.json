@@ -186,7 +186,8 @@
     "aucune": "Aucune échéance configurée — toutes les années utilisent le 1er janvier par défaut.",
     "erreur_action": "L'échéance n'a pas pu être enregistrée.",
     "confirmer_suppression": "Supprimer l'échéance {{annee}} ? Cette année reviendra au 1er janvier par défaut.",
-    "note_repli": "Une année sans échéance configurée ci-dessus utilise automatiquement le 1er janvier de cette année (comportement par défaut)."
+    "note_repli": "Une année sans échéance configurée ci-dessus utilise automatiquement le 1er janvier de cette année (comportement par défaut).",
+    "jahresbeitrag": "Cotisation annuelle"
   },
   "catalogue_articles": {
     "titre": "Articles de cotisation",
@@ -381,5 +382,119 @@
       "beitragen_ab": "Contribuer maintenant (dès {{betrag}})"
     },
     "mindestbetrag_hinweis": "Montant minimum – les membres peuvent payer plus"
+  },
+  "zahlungshinweis": {
+    "knopf": "Envoyer un rappel",
+    "titel": "Envoyer un rappel de paiement",
+    "mehrere_one": "{{count}} paiement sélectionné",
+    "mehrere_other": "{{count}} paiements sélectionnés",
+    "erklaerung": "Le membre reçoit un message dans l'application et par e-mail. Le montant, la référence et les coordonnées bancaires y figurent automatiquement.",
+    "nachricht": "Message personnel (facultatif)",
+    "nachricht_beispiel": "p. ex. Merci de payer avant vendredi, sinon la place ira à la liste d'attente.",
+    "verlauf": "Rappels précédents",
+    "automatisch": "Automatique",
+    "von_hand": "Manuel",
+    "senden": "Envoyer",
+    "sendet": "Envoi…",
+    "abbrechen": "Annuler",
+    "schliessen": "Fermer",
+    "fehler": "Le rappel n'a pas pu être envoyé.",
+    "ergebnis": {
+      "gesendet_one": "{{count}} rappel envoyé",
+      "gesendet_other": "{{count}} rappels envoyés",
+      "gesperrt_one": "{{count}} ignoré : un rappel a déjà été envoyé dans la dernière heure",
+      "gesperrt_other": "{{count}} ignorés : un rappel a déjà été envoyé dans la dernière heure",
+      "kein_kontakt_one": "{{count}} injoignable : ni compte ni adresse e-mail",
+      "kein_kontakt_other": "{{count}} injoignables : ni compte ni adresse e-mail",
+      "nicht_offen_one": "{{count}} n'est plus ouvert",
+      "nicht_offen_other": "{{count}} ne sont plus ouverts"
+    },
+    "mail": {
+      "geplant": "E-mail en cours d'envoi",
+      "gesendet": "E-mail envoyé",
+      "fehler": "Échec de l'e-mail",
+      "aus": "Application seulement (e-mails désactivés)",
+      "keine_adresse": "Application seulement (pas d'adresse e-mail)"
+    },
+    "auswahl": "Sélection",
+    "waehlen": "Sélectionner {{zahlung}}",
+    "alle_waehlen": "Sélectionner tous les paiements ouverts de cette page",
+    "sammel_knopf": "Envoyer un rappel à la sélection ({{count}})",
+    "zuletzt": "Dernier rappel : {{datum}}"
+  },
+  "erinnerungsregeln": {
+    "titel": "Rappels par type de paiement",
+    "untertitel": "Activez le type de paiement, puis indiquez son échéance et les jours de rappel. L'envoi a lieu chaque jour à 9h45, dans l'application et par e-mail.",
+    "zahlungsart": "Type de paiement",
+    "faellig": "Échéance : jours après la commande",
+    "vor": "Rappel : jours avant l'échéance",
+    "nach": "Rappel : jours après l'échéance",
+    "speichern": "Enregistrer",
+    "gespeichert": "Enregistré",
+    "laedt": "Chargement…",
+    "fehler_laden": "Les règles n'ont pas pu être chargées.",
+    "fehler": "La règle n'a pas pu être enregistrée.",
+    "ungueltig": "Indiquez des jours entiers, séparés par des virgules (6 au maximum).",
+    "beispiel": "Séparez plusieurs jours par une virgule. Exemple : « 7, 2 » avant et « 3, 14 » après. À l'activation, les paiements en retard depuis longtemps ne reçoivent pas de rappel ; utilisez pour cela « Envoyer un rappel » dans le module Paiements.",
+    "hinweis_evenement": "Si l'événement a sa propre date limite de paiement, elle s'applique. Quand les places sont limitées, l'événement envoie lui-même le rappel.",
+    "hinweis_boutique": "Si la commande a sa propre date limite de paiement, elle s'applique.",
+    "art": {
+      "adhesion": "Adhésion",
+      "evenement": "Événement",
+      "projet": "Projet",
+      "autre": "Article de cotisation",
+      "autre_libre": "Autre paiement",
+      "don": "Don",
+      "boutique": "Commande boutique",
+      "tippspiel": "Jeu de pronostics"
+    }
+  },
+  "zahlungsverbindung": {
+    "titel": "Coordonnées de paiement",
+    "untertitel": "Compte bancaire et PayPal de l'association. Les membres voient ces coordonnées au moment de payer et dans les rappels.",
+    "nur_lesen": "Vous pouvez consulter ces données. Seul l'administrateur de l'application peut les modifier.",
+    "laedt": "Chargement…",
+    "fehler_laden": "Les données n'ont pas pu être chargées.",
+    "fehler": "L'opération a échoué.",
+    "bank_titel": "Compte bancaire",
+    "bank_text": "La longueur et la clé de l'IBAN sont vérifiées à l'enregistrement.",
+    "paypal_titel": "PayPal pour les membres",
+    "paypal_text": "Cette adresse et la remarque s'affichent au moment de payer. Sans adresse, PayPal n'est pas proposé.",
+    "api_titel": "Accès PayPal de l'application",
+    "api_text": "Identifiants de l'espace développeur PayPal. Le secret est enregistré chiffré et n'est plus jamais affiché.",
+    "feld": {
+      "kontoinhaber": "Titulaire du compte",
+      "iban": "IBAN",
+      "bic": "BIC (facultatif)",
+      "bank": "Banque (facultatif)",
+      "paypal_email": "Adresse PayPal",
+      "paypal_hinweis_de": "Remarque (allemand)",
+      "paypal_hinweis_fr": "Remarque (français)",
+      "paypal_modus": "Mode",
+      "paypal_client_id": "Client ID",
+      "secret": "Secret",
+      "paypal_webhook_id": "Webhook ID"
+    },
+    "modus": {
+      "sandbox": "mode test",
+      "live": "mode réel"
+    },
+    "quelle": {
+      "app": "L'application utilise les identifiants enregistrés ici.",
+      "server": "L'application utilise les identifiants du serveur. Dès que le Client ID et le secret sont enregistrés ici, ils s'appliquent.",
+      "fehlt": "Aucun identifiant n'est encore enregistré."
+    },
+    "secret_gesetzt": "Enregistré. Saisir à nouveau pour modifier",
+    "secret_fehlt": "Pas encore enregistré",
+    "secret_loeschen": "Supprimer le secret enregistré",
+    "testen": "Tester la connexion",
+    "testet": "Test en cours…",
+    "erst_speichern": "Enregistrez d'abord, puis testez.",
+    "test_ok": "La connexion fonctionne ({{modus}}).",
+    "test_fehler": "PayPal a refusé les identifiants ({{modus}}). Vérifiez le Client ID, le secret et le mode.",
+    "iban_bestaetigen": "Le nouvel IBAN s'applique immédiatement à tous les membres. L'avez-vous comparé avec le relevé de compte ?",
+    "speichern": "Enregistrer",
+    "speichert": "Enregistrement…",
+    "gespeichert": "Enregistré. Les comptes finances et administration ont été informés."
   }
 }

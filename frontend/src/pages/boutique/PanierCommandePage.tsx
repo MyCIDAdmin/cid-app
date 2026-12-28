@@ -325,8 +325,11 @@ export default function PanierCommandePage() {
             </h2>
             <p className="mb-3 text-xs text-text-tertiary">{t("commande.payer_hors_ligne_note")}</p>
             <div className="flex flex-col gap-2">
-              <PaymentInstructions mode="virement_sepa" />
-              <PaymentInstructions mode="paypal" />
+              <PaymentInstructions
+                mode="virement_sepa"
+                referenz={commandeConfirmee.numero_commande}
+              />
+              <PaymentInstructions mode="paypal" referenz={commandeConfirmee.numero_commande} />
             </div>
           </div>
         )}

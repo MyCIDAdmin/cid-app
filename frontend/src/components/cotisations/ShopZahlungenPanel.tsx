@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { telechargerFactureCommande } from "../../api/boutique";
 import { useCommandes, useConfirmerPaiementCommande } from "../../hooks/useBoutique";
 import BelegButton from "./BelegButton";
+import HinweisButton from "./HinweisButton";
 import type { ModePaiementCommande } from "../../types/boutique";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { heuteIso, lokaleSprache } from "../../utils/datum";
@@ -102,7 +103,7 @@ export default function ShopZahlungenPanel() {
                         />
                       )}
                       {aConfirmer && peutConfirmer && (
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                           <select
                             aria-label={t("shop_zahlungen.mode")}
                             value={modes[c.id] ?? "virement"}
@@ -154,6 +155,11 @@ export default function ShopZahlungenPanel() {
                             {t("shop_zahlungen.confirmer")}
                           </button>
                           <InfoTip k="shop_bestaetigen" />
+                          <HinweisButton
+                            quelle="commande"
+                            id={c.id}
+                            bezeichnung={`${c.nom_destinataire}: ${c.numero_commande}`}
+                          />
                         </div>
                       )}
                     </td>

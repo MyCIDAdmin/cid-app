@@ -210,8 +210,8 @@
       "text": "Ici, tu gères les campagnes et leurs offres."
     },
     "erinnerungen": {
-      "titel": "Relances de paiement",
-      "text": "Fixe quand les membres sont relancés pour des cotisations ouvertes."
+      "titel": "Rappels de paiement",
+      "text": "Indiquez pour chaque type de paiement son échéance et les jours de rappel avant et après."
     },
     "einstellungen": {
       "titel": "Réglages centraux",
@@ -252,6 +252,10 @@
     "aktivitaet": {
       "titel": "La sécurité en un coup d'œil",
       "text": "Tu vois ici si tout est en ordre et ce qu'il y a à faire ensuite."
+    },
+    "zahlungsverbindungen": {
+      "titel": "Coordonnées de paiement",
+      "text": "Compte bancaire et PayPal de l'association. Seul l'administrateur de l'application peut les modifier."
     }
   },
   "hinweise_zusatz": {

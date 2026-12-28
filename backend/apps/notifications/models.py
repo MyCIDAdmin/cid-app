@@ -70,6 +70,8 @@ class TypeNotification(models.TextChoices):
     dernier (COMMUNAUTE_MENTION) a été ajouté le 2026-09-29 — voir docstring de module."""
 
     BIENVENUE = "bienvenue", _("Bienvenue")
+    ZAHLUNGSHINWEIS = "zahlungshinweis", _("Zahlungshinweis")
+    ZAHLUNGSVERBINDUNG = "zahlungsverbindung", _("Zahlungsdaten des Vereins geändert")
     PAIEMENT_CONFIRME = "paiement_confirme", _("Paiement confirmé")
     RELANCE_COTISATION = "relance_cotisation", _("Relance cotisation")
     EVENEMENT_INVITATION = "evenement_invitation", _("Invitation à un événement")
