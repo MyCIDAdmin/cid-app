@@ -24,6 +24,7 @@ from rest_framework import filters as drf_filters
 from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.pagination import CursorPagination
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -124,6 +125,13 @@ class MembreViewSet(ModelViewSet):
                 "Ce membre a encore des données liées (souscriptions, cotisations, "
                 "commandes...) — impossible de le supprimer directement."
             ) from exc
+
+    def get_permissions(self):
+        # Das eigene Profil hängt nicht an der Rechtematrix : ohne Profil gibt es keinen Beitritt
+        # (Daten bestätigen, Ausweisnummer ergänzen), und jeder darf die eigenen Daten sehen.
+        if self.action == "moi":
+            return [IsAuthenticated()]
+        return super().get_permissions()
 
     @action(detail=False, methods=["post"], url_path="supprimer-lot")
     def supprimer_lot(self, request):

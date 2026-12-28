@@ -315,7 +315,9 @@ describe("MonAdhesionPage", () => {
     waehleKachel("o1");
     fireEvent.change(screen.getByLabelText("offres.rabais_label"), { target: { value: "r1" } });
     // Ohne bestätigte Daten gibt es keinen Beitritt.
-    expect(screen.getByText("offres.souscrire")).toBeDisabled();
+    fireEvent.click(screen.getByText("offres.souscrire"));
+    expect(mutate).not.toHaveBeenCalled();
+    expect(screen.getByText("daten.pflicht")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("daten.bestaetigen"));
     fireEvent.click(screen.getByText("offres.souscrire"));
 
@@ -389,7 +391,8 @@ describe("MonAdhesionPage", () => {
     // Die Einwilligung für Kinder und die Datenbestätigung sind Pflicht.
     expect(weiter).toBeDisabled();
     fireEvent.click(screen.getByLabelText("familie.einwilligung"));
-    expect(weiter).toBeDisabled();
+    fireEvent.click(weiter);
+    expect(mutate).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText("daten.bestaetigen"));
     expect(weiter).toBeEnabled();
     fireEvent.click(weiter);

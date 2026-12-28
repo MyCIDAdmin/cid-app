@@ -402,6 +402,24 @@ def test_moi_comme_membre_retourne_sa_propre_fiche(api_client, membre_user):
     assert resp.data["ville_de"] == "Cologne"
 
 
+def test_moi_geht_auch_ohne_recht_auf_das_modul_mitglieder(api_client, membre_user):
+    """Ohne eigenes Profil gäbe es keinen Beitritt : die Rechtematrix sperrt es nie."""
+    from apps.rbac.models import NiveauAcces, RoleModulePermission
+
+    RoleModulePermission.objects.filter(role__slug="membre", module="membres").update(
+        niveau_acces=NiveauAcces.AUCUN
+    )
+    MembreFactory(user=membre_user, statut=StatutMembre.EN_ATTENTE)
+    _auth(api_client, membre_user)
+    url = reverse("membres:membre-moi")
+    assert api_client.get(url).status_code == 200
+    assert api_client.patch(url, {"ville_de": "Bremen"}, format="json").status_code == 200
+    assert api_client.get(reverse("membres:membre-list")).status_code == 403
+    api_client.credentials()
+    api_client.force_authenticate(user=None)
+    assert api_client.get(url).status_code == 401
+
+
 def test_moi_sans_fiche_liee_404(api_client, rh_user):
     # Un compte RH créé hors auto-inscription peut n'avoir aucune fiche Membre liée.
     _auth(api_client, rh_user)

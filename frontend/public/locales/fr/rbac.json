@@ -168,8 +168,8 @@
   },
   "modules_hilfe": {
     "membres": {
-      "lecture": "Voir sa propre carte de membre.",
-      "ecriture": "Modifier sa propre carte. Voir, créer et supprimer toutes les cartes se règle dans les pages d'administration Membres."
+      "lecture": "Voir sa carte via les pages Membres. Chaque compte peut toujours voir et modifier son propre profil (« Mon profil »).",
+      "ecriture": "Y modifier sa propre carte. Voir, créer et supprimer toutes les cartes se règle dans les pages d'administration Membres."
     },
     "cotisations": {
       "lecture": "Voir ses propres paiements et échéances.",

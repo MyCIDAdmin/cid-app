@@ -13,6 +13,8 @@ import { useMembreMoi } from "../../hooks/useMembres";
 interface Props {
   bestaetigt: boolean;
   onAendern: (bestaetigt: boolean) => void;
+  /** Das Mitglied wollte ohne Bestätigung weiter : Hinweis am Häkchen zeigen. */
+  fehlt?: boolean;
 }
 
 function Zeile({ label, wert }: { label: string; wert: string }) {
@@ -24,7 +26,7 @@ function Zeile({ label, wert }: { label: string; wert: string }) {
   );
 }
 
-export default function DatenBestaetigung({ bestaetigt, onAendern }: Props) {
+export default function DatenBestaetigung({ bestaetigt, onAendern, fehlt = false }: Props) {
   const { t, i18n } = useTranslation("adhesions");
   const { t: tMitglieder } = useTranslation("membres");
   const membre = useMembreMoi();
@@ -33,7 +35,21 @@ export default function DatenBestaetigung({ bestaetigt, onAendern }: Props) {
     return <p className="mt-3 text-xs text-text-tertiary">{t("daten.laedt")}</p>;
   }
   const m = membre.data;
-  if (!m) return null;
+  if (!m) {
+    // Ohne Profil geht es nicht weiter : sagen, woran es liegt, statt still zu sperren.
+    return (
+      <div role="alert" className="mt-3 rounded-cid bg-status-dangerBg p-3 text-sm">
+        <p className="text-status-dangerText">{t("daten.kein_profil")}</p>
+        <button
+          type="button"
+          onClick={() => void membre.refetch()}
+          className="mt-1 text-xs font-medium text-status-dangerText underline"
+        >
+          {t("daten.erneut")}
+        </button>
+      </div>
+    );
+  }
 
   const geburtsdatum = m.date_naissance
     ? new Date(`${m.date_naissance}T00:00:00`).toLocaleDateString(i18n.language)
@@ -69,6 +85,11 @@ export default function DatenBestaetigung({ bestaetigt, onAendern }: Props) {
         />
         <span>{t("daten.bestaetigen")}</span>
       </label>
+      {fehlt && (
+        <p role="alert" className="mt-1 text-sm font-medium text-status-dangerText">
+          {t("daten.pflicht")}
+        </p>
+      )}
     </div>
   );
 }

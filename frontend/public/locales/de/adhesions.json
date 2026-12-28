@@ -517,7 +517,9 @@
     "adresse": "Adresse",
     "land": "Land",
     "bestaetigen": "Meine persönlichen Daten sind korrekt und aktuell.",
-    "pflicht": "Bitte bestätige zuerst, dass deine Daten stimmen."
+    "pflicht": "Bitte bestätige zuerst, dass deine Daten stimmen.",
+    "kein_profil": "Dein Profil konnte nicht geladen werden. Ohne Profil kannst du kein Angebot buchen. Versuche es noch einmal oder melde dich beim Büro.",
+    "erneut": "Erneut versuchen"
   },
   "erweitern": {
     "titel": "Mitgliedschaft erweitern",

@@ -43,4 +43,17 @@ describe("DatenBestaetigung", () => {
     const link = await screen.findByRole("link");
     expect(link).toHaveAttribute("href", "/mon-profil");
   });
+
+  it("sagt, warum es ohne Profil nicht weitergeht, und lädt auf Wunsch neu", async () => {
+    vi.mocked(membresApi.getMembreMoi).mockRejectedValueOnce(new Error("403"));
+    renderWithProviders(<DatenBestaetigung bestaetigt={false} onAendern={() => {}} />);
+    expect(await screen.findByText("daten.kein_profil")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("daten.erneut"));
+    expect(await screen.findByText("Ahmed Test")).toBeInTheDocument();
+  });
+
+  it("zeigt den Hinweis, wenn die Bestätigung fehlt", async () => {
+    renderWithProviders(<DatenBestaetigung bestaetigt={false} onAendern={() => {}} fehlt />);
+    expect(await screen.findByText("daten.pflicht")).toBeInTheDocument();
+  });
 });

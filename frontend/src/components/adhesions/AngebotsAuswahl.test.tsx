@@ -125,7 +125,13 @@ function kampagne(offres: OffreAdhesion[]): CampagneAdhesion {
 
 const aufrufe = { waehlen: vi.fn(), absenden: vi.fn() };
 
-function Harness({ offres }: { offres: OffreAdhesion[] }) {
+function Harness({
+  offres,
+  schonBestaetigt = true,
+}: {
+  offres: OffreAdhesion[];
+  schonBestaetigt?: boolean;
+}) {
   const [auswahl, setAuswahl] = useState<string | null>(null);
   const [rabaisId, setRabaisId] = useState<string | null>(null);
   const [familie, setFamilie] = useState<FamilienEingabe>(LEERE_FAMILIE);
@@ -140,7 +146,7 @@ function Harness({ offres }: { offres: OffreAdhesion[] }) {
       familie={familie}
       hatAnmeldung={false}
       datenBestaetigt={false}
-      datenSchonBestaetigt
+      datenSchonBestaetigt={schonBestaetigt}
       wirdGesendet={false}
       fehler={null}
       onDatenBestaetigt={() => {}}
@@ -294,6 +300,24 @@ describe("AngebotsAuswahl", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "angebote.zaehler_weniger" })[0]);
     // Ohne weitere Person bleibt Hauptperson plus Kind : (180 + 24) − 10 % = 183,60.
     expect(within(screen.getByTestId("beitrittsleiste")).getByText("183,60 €")).toBeInTheDocument();
+  });
+
+  it("Tippen auf die Kachel wählt aus, ohne dass die Seite zum Auswahlfeld springt", () => {
+    renderWithProviders(<Harness offres={[BASIC, PLUS]} />);
+    const fokus = vi.spyOn(radioVon("o2"), "focus");
+    fireEvent.click(kachel("o2"));
+    expect(aufrufe.waehlen).toHaveBeenCalledTimes(1);
+    expect(radioVon("o2")).toBeChecked();
+    expect(fokus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("ohne bestätigte Daten: der Knopf bleibt bedienbar, sendet aber nicht ab", () => {
+    renderWithProviders(<Harness offres={[BASIC, PLUS]} schonBestaetigt={false} />);
+    fireEvent.click(kachel("o2"));
+    const knopf = within(screen.getByTestId("beitrittsleiste")).getByText("offres.souscrire");
+    expect(knopf).toBeEnabled();
+    fireEvent.click(knopf);
+    expect(aufrufe.absenden).not.toHaveBeenCalled();
   });
 
   it("Vergleichstabelle: eine Zeile je Vorteil mit Häkchen je Angebot", () => {
