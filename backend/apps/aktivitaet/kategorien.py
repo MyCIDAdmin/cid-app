@@ -287,6 +287,12 @@ AKTIONEN.update(
             "Mitglieder: Duplikate zusammengeführt",
             "Membres : doublons fusionnés",
         ),
+        "zahlungsverbindung_geaendert": (
+            "zahlungen",
+            "wichtig",
+            "Bank- oder PayPal-Daten des Vereins geändert",
+            "Coordonnées bancaires ou PayPal de l'association modifiées",
+        ),
         "finances_wiedereroeffnet": (
             "finanzen",
             "wichtig",

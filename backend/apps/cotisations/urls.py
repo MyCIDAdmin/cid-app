@@ -10,6 +10,13 @@ from .zahlungseingang_views import (
     ZahlungsImportPruefenView,
     ZahlungsImportTemplateView,
 )
+from .zahlungshinweis_views import (
+    ErinnerungsRegelViewSet,
+    PayPalTestView,
+    ZahlungsdatenView,
+    ZahlungshinweisView,
+    ZahlungsverbindungView,
+)
 
 app_name = "cotisations"
 
@@ -22,10 +29,15 @@ router.register(
 )
 router.register("import-listen", ImportListenWertViewSet, basename="import-listenwert")
 router.register("zahlungseingaenge", ZahlungseingangViewSet, basename="zahlungseingang")
+router.register("erinnerungsregeln", ErinnerungsRegelViewSet, basename="erinnerungsregel")
 router.register("articles-catalogue", ArticleCatalogueViewSet, basename="article-catalogue")
 router.register("", CotisationViewSet, basename="cotisation")
 
 urlpatterns = [
+    path("zahlungshinweise/", ZahlungshinweisView.as_view(), name="zahlungshinweise"),
+    path("zahlungsdaten/", ZahlungsdatenView.as_view(), name="zahlungsdaten"),
+    path("zahlungsverbindung/", ZahlungsverbindungView.as_view(), name="zahlungsverbindung"),
+    path("zahlungsverbindung/paypal-testen/", PayPalTestView.as_view(), name="paypal-testen"),
     path(
         "import-zahlungen/pruefen/",
         ZahlungsImportPruefenView.as_view(),

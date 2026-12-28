@@ -258,6 +258,8 @@ def test_keine_feste_rollenstufe_mehr_in_den_fachapps():
         "adhesions/notifications.py",
         "boutique/notifications.py",
         "cotisations/notifications.py",
+        # Bankdaten und PayPal-Schlüssel : nie über eine zusätzliche Rolle freigebbar.
+        "cotisations/zahlungsverbindung.py",
         "communaute/gemeinschaft.py",
         "stats/permissions.py",
     }

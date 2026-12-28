@@ -34,6 +34,8 @@ import requests
 import stripe
 from django.conf import settings
 
+from .zahlungsverbindung import paypal_zugang
+
 logger = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT_S = 10
@@ -119,18 +121,24 @@ def creer_session_stripe(
 def _paypal_base_url() -> str:
     return (
         "https://api-m.paypal.com"
-        if settings.PAYPAL_MODE == "live"
+        if paypal_zugang().modus == "live"
         else "https://api-m.sandbox.paypal.com"
     )
 
 
+def teste_paypal_zugang() -> None:
+    """Meldet sich einmal bei PayPal an (keine Zahlung). `GatewayError`, wenn es nicht klappt."""
+    _paypal_access_token()
+
+
 def _paypal_access_token() -> str:
-    if not settings.PAYPAL_CLIENT_ID or not settings.PAYPAL_CLIENT_SECRET:
+    zugang = paypal_zugang()
+    if not zugang.vollstaendig:
         raise GatewayError("PayPal n'est pas configuré (PAYPAL_CLIENT_ID/SECRET manquant).")
     try:
         resp = requests.post(
             f"{_paypal_base_url()}/v1/oauth2/token",
-            auth=(settings.PAYPAL_CLIENT_ID, settings.PAYPAL_CLIENT_SECRET),
+            auth=(zugang.client_id, zugang.client_secret),
             data={"grant_type": "client_credentials"},
             timeout=REQUEST_TIMEOUT_S,
         )
@@ -211,7 +219,8 @@ def verifier_signature_webhook_paypal(headers, webhook_event: dict) -> bool:
     /v1/notifications/verify-webhook-signature (PayPal ne signe pas ses webhooks par simple HMAC
     comme Stripe : la vérification passe par un appel API dédié).
     """
-    if not settings.PAYPAL_WEBHOOK_ID:
+    webhook_id = paypal_zugang().webhook_id
+    if not webhook_id:
         logger.warning("verifier_signature_webhook_paypal: PAYPAL_WEBHOOK_ID non configuré, rejet.")
         return False
     try:
@@ -225,7 +234,7 @@ def verifier_signature_webhook_paypal(headers, webhook_event: dict) -> bool:
         "cert_url": headers.get("Paypal-Cert-Url", ""),
         "auth_algo": headers.get("Paypal-Auth-Algo", ""),
         "transmission_sig": headers.get("Paypal-Transmission-Sig", ""),
-        "webhook_id": settings.PAYPAL_WEBHOOK_ID,
+        "webhook_id": webhook_id,
         "webhook_event": webhook_event,
     }
     try:
