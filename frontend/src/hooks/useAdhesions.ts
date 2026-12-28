@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as adhesionsApi from "../api/adhesions";
 import type {
+  AntragPayload,
   CampagneCreatePayload,
   ErwachsenerPayload,
   OffreCreatePayload,
@@ -353,5 +354,53 @@ export function useFamilienbericht(campagne?: string) {
   return useQuery({
     queryKey: [...adhesionsKeys.all, "familienbericht", campagne],
     queryFn: () => adhesionsApi.getFamilienbericht(campagne),
+  });
+}
+
+/** Upgrade und weitere Personen zu einer Mitgliedschaft. */
+export function useAntraege(souscriptionId: string) {
+  return useQuery({
+    queryKey: [...adhesionsKeys.all, "antraege", souscriptionId],
+    queryFn: () => adhesionsApi.getAntraege(souscriptionId),
+    retry: false,
+  });
+}
+
+export function useAntragStellen(souscriptionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: AntragPayload) => adhesionsApi.antragStellen(souscriptionId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adhesionsKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["cotisations"] });
+    },
+  });
+}
+
+export function useAntragZurueckziehen() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adhesionsApi.antragZurueckziehen(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adhesionsKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["cotisations"] });
+    },
+  });
+}
+
+/** Büro : Anträge, die auf eine Entscheidung warten. */
+export function useAntraegeBuero() {
+  return useQuery({
+    queryKey: [...adhesionsKeys.all, "antraege-buero"],
+    queryFn: () => adhesionsApi.listAntraegeBuero(),
+  });
+}
+
+export function useAntragEntscheiden() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; zustimmen: boolean; grund?: string }) =>
+      adhesionsApi.antragEntscheiden(v.id, v.zustimmen, v.grund),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adhesionsKeys.all }),
   });
 }

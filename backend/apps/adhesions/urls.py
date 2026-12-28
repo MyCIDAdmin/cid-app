@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
+from .antraege_views import AntraegeBueroView, AntragEntscheidenView, AntragView, MeineAntraegeView
 from .familie_views import (
     EinladungAblehnenView,
     EinladungAnnehmenView,
@@ -33,6 +34,14 @@ router.register("souscriptions", SouscriptionViewSet, basename="souscription")
 router.register("justificatifs", JustificatifRabaisViewSet, basename="justificatif")
 
 urlpatterns = [
+    path("souscriptions/<uuid:pk>/antraege/", MeineAntraegeView.as_view(), name="antraege"),
+    path("antraege/", AntraegeBueroView.as_view(), name="antraege-buero"),
+    path("antraege/<uuid:pk>/", AntragView.as_view(), name="antrag"),
+    path(
+        "antraege/<uuid:pk>/entscheiden/",
+        AntragEntscheidenView.as_view(),
+        name="antrag-entscheiden",
+    ),
     path(
         "souscriptions/<uuid:pk>/kinder/<uuid:kind_pk>/",
         KindDetailView.as_view(),

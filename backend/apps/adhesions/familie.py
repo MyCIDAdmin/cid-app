@@ -17,6 +17,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -26,6 +27,7 @@ from .models import (
     EinladungStatus,
     FamilienErwachsener,
     FamilienKind,
+    MitgliedschaftsAntrag,
     OffreAdhesion,
     Souscription,
     StatutSouscription,
@@ -41,6 +43,11 @@ KIND_BEZIEHUNGEN = (Beziehung.KIND, Beziehung.GESCHWISTER)
 
 def _geld(betrag: Decimal) -> Decimal:
     return betrag.quantize(_CENT, rounding=ROUND_HALF_UP)
+
+
+def mit_familie() -> Q:
+    """Familienpakete und Mitgliedschaften, zu denen später Personen dazukamen."""
+    return Q(offre__ist_familienpaket=True) | Q(plaetze_kinder__gt=0) | Q(plaetze_erwachsene__gt=0)
 
 
 # --- Preis ------------------------------------------------------------------------------------
@@ -279,9 +286,9 @@ def verteilung_aktualisieren(haupt: Souscription) -> None:
         return
     uebernommen = sum(
         (
-            s.prix_paye
-            for s in Souscription.objects.filter(
-                bezahlt_ueber=haupt, statut=StatutSouscription.PAYEE
+            e.preis_anteil
+            for e in FamilienErwachsener.objects.filter(
+                souscription=haupt, status=EinladungStatus.ANGENOMMEN
             )
         ),
         Decimal("0.00"),
@@ -527,6 +534,10 @@ def anonymisiere_familiendaten(heute=None) -> dict:
         e.anonymisiert_am = jetzt
         e.save()
         erwachsene += 1
+    # Abgelehnte oder liegengebliebene Anträge enthalten ebenfalls Namen.
+    MitgliedschaftsAntrag.objects.filter(souscription__campagne__date_fin__lt=grenze).exclude(
+        vorname="", nachname="", email=""
+    ).update(vorname="", nachname="", email="", einwilligung_von=None)
     return {"kinder": kinder, "erwachsene": erwachsene}
 
 
@@ -538,9 +549,9 @@ def vorjahr_familie(membre, campagne: CampagneAdhesion) -> dict:
         Souscription.objects.filter(
             membre=membre,
             statut=StatutSouscription.PAYEE,
-            offre__ist_familienpaket=True,
             campagne__annee__lt=campagne.annee,
         )
+        .filter(mit_familie())
         .select_related("campagne")
         .order_by("-campagne__annee", "-date_souscription")
         .first()
@@ -594,7 +605,7 @@ def bericht(campagne_id=None) -> list[dict]:
     Erwachsene nach Status, Kinder nach Altersgruppe (zum Kampagnenjahr), Preise und Rabatt.
     Anonymisierte Pakete zählen unverändert mit."""
     pakete = (
-        Souscription.objects.filter(offre__ist_familienpaket=True, statut=StatutSouscription.PAYEE)
+        Souscription.objects.filter(mit_familie(), statut=StatutSouscription.PAYEE)
         .select_related("campagne")
         .prefetch_related("kinder", "erwachsene")
         .order_by("-campagne__annee", "campagne__nom")

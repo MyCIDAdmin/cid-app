@@ -54,14 +54,17 @@ def einladung(e, *, konto=None, erinnerung: bool = False) -> None:
             "Erstelle über den Link ein Konto und ergänze deine Angaben. Danach bist du Mitglied."
         )
         weiter_fr = "Crée un compte via le lien et complète tes informations. Tu es ensuite membre."
+    paket = e.souscription.offre.ist_familienpaket
+    wozu_de = "zum Familienpaket" if paket else "zur Mitgliedschaft"
+    wozu_fr = "au forfait famille" if paket else "à l'adhésion"
     de = (
-        f"{praefix_de}Einladung zum Familienpaket",
-        f"{haupt} hat dich zum Familienpaket der Clubistes in Deutschland eingeladen und für dich "
+        f"{praefix_de}Einladung {wozu_de}",
+        f"{haupt} hat dich {wozu_de} der Clubistes in Deutschland eingeladen und für dich "
         f"bezahlt. {weiter_de} Kennst du die Person nicht, kannst du diese Mail ignorieren.",
     )
     fr = (
-        f"{praefix_fr}Invitation au forfait famille",
-        f"{haupt} t'a invité·e au forfait famille des Clubistes in Deutschland et a payé pour "
+        f"{praefix_fr}Invitation {wozu_fr}",
+        f"{haupt} t'a invité·e {wozu_fr} des Clubistes in Deutschland et a payé pour "
         f"toi. {weiter_fr} Si tu ne connais pas cette personne, ignore ce message.",
     )
     details = (
@@ -155,4 +158,48 @@ def altershinweis(souscription, kinder) -> None:
     lien = "/mon-adhesion"
     titel, text = fr if sprache(user) == "fr" else de
     notifier(user, TypeNotification.FAMILIE_ALTER, titre=titel, message=text, lien=lien)
+    _mail(user.email, de, fr, lien=lien, cta=("Zur Mitgliedschaft", "Vers l'adhésion"))
+
+
+def _wunsch(a) -> tuple[str, str]:
+    if a.art == "upgrade":
+        return f"Upgrade auf {a.offre.nom}", f"Passage à {a.offre.nom}"
+    name = f"{a.vorname} {a.nachname}".strip()
+    return f"{a.offre.nom} für {name}", f"{a.offre.nom} pour {name}"
+
+
+def antraege_an_buero(souscription, antraege) -> None:
+    """Hinweis in der App an alle, die Anträge entscheiden dürfen. Ohne Namen der Personen."""
+    m = souscription.membre
+    angebote = ", ".join(a.offre.nom for a in antraege)
+    for nutzer in users_role_at_least(ROLE_LEVELS[Role.RH]):
+        if sprache(nutzer) == "fr":
+            titel, text = "Nouvelle demande d'adhésion", f"{m.prenom} {m.nom} : {angebote}"
+        else:
+            titel, text = "Neuer Mitgliedschafts-Antrag", f"{m.prenom} {m.nom}: {angebote}"
+        notifier(
+            nutzer,
+            TypeNotification.ADHESION_ANTRAG,
+            titre=titel,
+            message=text,
+            lien="/admin/justificatifs",
+        )
+
+
+def antrag_entschieden(a) -> None:
+    user = a.souscription.membre.user
+    if user is None or not user.is_active:
+        return
+    wunsch_de, wunsch_fr = _wunsch(a)
+    if a.status == "abgelehnt":
+        de = ("Antrag abgelehnt", f"{wunsch_de}: {a.ablehnungsgrund}")
+        fr = ("Demande refusée", f"{wunsch_fr} : {a.ablehnungsgrund}")
+    else:
+        de = ("Antrag genehmigt", f"{wunsch_de}: Du kannst jetzt {a.betrag} € bezahlen.")
+        fr = ("Demande acceptée", f"{wunsch_fr} : tu peux maintenant payer {a.betrag} €.")
+    lien = "/mon-adhesion"
+    if a.status == "zahlung_offen" and a.cotisation_id:
+        lien = f"/mon-adhesion?paiement={a.cotisation_id}"
+    titel, text = fr if sprache(user) == "fr" else de
+    notifier(user, TypeNotification.ADHESION_ANTRAG, titre=titel, message=text, lien=lien)
     _mail(user.email, de, fr, lien=lien, cta=("Zur Mitgliedschaft", "Vers l'adhésion"))

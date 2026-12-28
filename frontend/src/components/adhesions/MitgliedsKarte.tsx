@@ -9,6 +9,9 @@
  * Release 2026.11 : Mit `vorteile` lässt sich die Karte antippen und dreht sich um. Die Rückseite
  * zeigt die Vorteile des Angebots (mit Symbol) und die Mitgliedsnummer. Ohne `vorteile` bleibt die
  * Karte wie bisher eine einzelne Fläche.
+ *
+ * Alle Maße der Vorderseite stehen in em, und 1 em folgt der Kartenbreite (`cid-karte-inhalt` in
+ * index.css). So sieht die Karte in jeder Breite gleich aus, auch als kleine Vorschau im Angebot.
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +40,7 @@ const MAX_RUECKSEITE = 5;
 
 function Chip({ farbe }: { farbe: string }) {
   return (
-    <svg viewBox="0 0 40 30" className="h-7 w-9" aria-hidden="true">
+    <svg viewBox="0 0 40 30" className="h-[1.75em] w-[2.25em] shrink-0" aria-hidden="true">
       <rect x="1" y="1" width="38" height="28" rx="5" fill="none" stroke={farbe} opacity="0.7" />
       <path
         d="M1 10h12v10H1M27 10h12v10H27M13 1v28M27 1v28M13 10h14M13 20h14"
@@ -76,8 +79,13 @@ export default function MitgliedsKarte({
     <section
       aria-label={t("karte.aria", { angebot })}
       data-kartenstil={key}
-      className="cid-karte relative w-full max-w-md"
-      style={{ aspectRatio: "1.586 / 1", minHeight: "13rem", perspective: "1200px" }}
+      className="cid-karte relative w-full max-w-md text-left"
+      style={{
+        aspectRatio: "1.586 / 1",
+        // Die Rückseite (Vorteile und QR) braucht Platz ; die reine Vorschau nicht.
+        minHeight: drehbar ? "13rem" : undefined,
+        perspective: "1200px",
+      }}
     >
       <div
         className="cid-flip absolute inset-0"
@@ -88,7 +96,7 @@ export default function MitgliedsKarte({
         }}
       >
         <div
-          className="cid-karte-seite absolute inset-0 overflow-hidden rounded-[18px] p-5 shadow-lg"
+          className="cid-karte-seite cid-karte-inhalt absolute inset-0 overflow-hidden rounded-[18px] p-[1.25em] shadow-lg"
           style={flaeche}
           aria-hidden={gedreht}
         >
@@ -105,58 +113,62 @@ export default function MitgliedsKarte({
           )}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full opacity-20"
-            style={{ border: `18px solid ${s.text}` }}
+            className="pointer-events-none absolute -right-[2.5em] -top-[2.5em] h-[11em] w-[11em] rounded-full opacity-20"
+            style={{ border: `1.1em solid ${s.text}` }}
           />
 
           <div className="relative flex h-full flex-col justify-between">
-            <div className="flex items-start justify-between gap-3">
-              <span className="inline-flex items-center rounded-full bg-white/90 px-2.5 py-1 shadow-sm">
-                <img src="/brand/logo-cid-couleur.png" alt="CID" className="h-6 w-auto" />
+            <div className="flex items-start justify-between gap-[0.75em]">
+              <span className="inline-flex shrink-0 items-center rounded-full bg-white/90 px-[0.6em] py-[0.25em] shadow-sm">
+                <img
+                  src="/brand/logo-cid-couleur.png"
+                  alt="CID"
+                  className="h-[1.5em] w-auto max-w-none"
+                />
               </span>
               <span
-                className="text-right text-[10px] font-semibold uppercase tracking-[0.2em]"
+                className="cid-karte-klein text-right font-semibold uppercase tracking-[0.15em]"
                 style={{ color: s.gedaempft }}
               >
                 {t("karte.titel")}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-[0.75em]">
               <Chip farbe={s.text} />
               <div className="min-w-0">
-                <div className="truncate text-xl font-extrabold leading-tight tracking-wide sm:text-2xl">
+                <div className="line-clamp-2 text-[1.45em] font-extrabold leading-tight tracking-wide [overflow-wrap:anywhere]">
                   {angebot}
                 </div>
                 {kampagne && (
-                  <div className="truncate text-[11px]" style={{ color: s.gedaempft }}>
+                  <div className="cid-karte-klein truncate" style={{ color: s.gedaempft }}>
                     {kampagne}
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex items-end justify-between gap-[0.75em]">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold uppercase tracking-wider sm:text-base">
+                <div className="line-clamp-2 font-semibold uppercase leading-tight tracking-wide [overflow-wrap:anywhere]">
                   {name}
                 </div>
                 {mitgliedsnummer && (
                   <div
-                    className="font-mono text-xs tabular-nums tracking-widest"
+                    className="cid-karte-klein font-mono tabular-nums tracking-widest"
                     style={{ color: s.gedaempft }}
                   >
                     {mitgliedsnummer}
                   </div>
                 )}
               </div>
-              <dl className="shrink-0 text-right text-[10px] leading-tight">
+              <dl className="cid-karte-klein shrink-0 text-right leading-tight">
                 {mitgliedSeit && (
                   <div>
                     <dt className="uppercase tracking-wider" style={{ color: s.gedaempft }}>
                       {t("karte.mitglied_seit")}
                     </dt>
-                    <dd className="text-xs font-semibold tabular-nums">{mitgliedSeit}</dd>
+                    <dd className="text-[1.2em] font-semibold tabular-nums">{mitgliedSeit}</dd>
                   </div>
                 )}
                 {gueltigBis && (
@@ -164,7 +176,7 @@ export default function MitgliedsKarte({
                     <dt className="uppercase tracking-wider" style={{ color: s.gedaempft }}>
                       {t("karte.gueltig_bis")}
                     </dt>
-                    <dd className="text-xs font-semibold tabular-nums">{gueltigBis}</dd>
+                    <dd className="text-[1.2em] font-semibold tabular-nums">{gueltigBis}</dd>
                   </div>
                 )}
               </dl>

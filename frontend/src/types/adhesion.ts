@@ -94,6 +94,10 @@ export interface OffreAdhesion {
   familie_angebot_kinder: string | null;
   max_erwachsene: number;
   max_kinder: number;
+  /** Änderungen während der Kampagne : Upgrade, weitere Personen, Zustimmung des Büros. */
+  upgrade_moeglich?: boolean;
+  fuer_weitere_personen?: boolean;
+  buero_zustimmung?: boolean;
   rabais: RabaisOffre[];
 }
 
@@ -161,6 +165,9 @@ export interface OffreCreatePayload {
   familie_angebot_kinder?: string | null;
   max_erwachsene?: number;
   max_kinder?: number;
+  upgrade_moeglich?: boolean;
+  fuer_weitere_personen?: boolean;
+  buero_zustimmung?: boolean;
 }
 
 /** Payload de POST/PATCH /adhesions/rabais/ (RabaisOffreSerializer). */
@@ -337,6 +344,50 @@ export interface Einladung {
   konto_vorhanden: boolean;
 }
 
+/** Upgrade oder weitere Person zu einer Mitgliedschaft (GET souscriptions/<id>/antraege/). */
+export interface MitgliedschaftsAntrag {
+  id: string;
+  art: "upgrade" | "kind" | "erwachsener";
+  status: "beantragt" | "zahlung_offen" | "abgelehnt";
+  offre: string;
+  angebot: string;
+  von_angebot: string;
+  betrag: string;
+  cotisation: string | null;
+  vorname: string;
+  nachname: string;
+  geburtsjahr: number | null;
+  beziehung: Beziehung | "";
+  ablehnungsgrund: string;
+  created_at: string;
+}
+
+export interface AntraegeUebersicht {
+  antraege: MitgliedschaftsAntrag[];
+  upgrades: { offre: string; aufpreis: string; rabatt: string; buero_zustimmung: boolean }[];
+  /** IDs der Angebote, die für weitere Personen freigegeben sind. */
+  personen_angebote: string[];
+}
+
+export interface PersonAntragPayload {
+  art: "kind" | "erwachsener";
+  offre: string;
+  vorname: string;
+  nachname: string;
+  beziehung: Beziehung | "";
+  geburtsjahr?: number;
+  einwilligung?: boolean;
+  email?: string;
+}
+
+export type AntragPayload = { art: "upgrade"; offre: string } | { personen: PersonAntragPayload[] };
+
+export interface AntragBuero extends MitgliedschaftsAntrag {
+  mitglied: string;
+  numero_membre: string;
+  voraussetzung: string;
+}
+
 export interface Souscription {
   id: string;
   membre: string;
@@ -356,6 +407,8 @@ export interface Souscription {
   kinder: FamilienKind[];
   erwachsene: FamilienErwachsener[];
   familien_info: FamilienInfo | null;
+  /** Offene Rechnung samt weiterer Personen ; null, wenn nichts offen ist. */
+  offener_betrag?: string | null;
   // Nichée en lecture seule par SouscriptionSerializer (AHM-20) — null tant qu'aucun
   // justificatif n'a été uploadé pour cette souscription.
   justificatif: JustificatifRabais | null;

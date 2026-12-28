@@ -30,7 +30,7 @@ hors ligne reste `en_attente` jusqu'à confirmation manuelle par le Directeur Fi
 
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
 
-from .models import Souscription, StatutSouscription
+from .models import AntragStatus, Souscription, StatutSouscription
 
 #: Statuts Cotisation considérés "pas encore payés" — une Cotisation dans l'un de ces statuts est
 #: celle qu'on met à jour en place (ré-souscription) ou qu'on annule (paiement plus dû dans
@@ -43,6 +43,10 @@ _STATUTS_COTISATION_NON_PAYEE = {StatutCotisation.EN_ATTENTE, StatutCotisation.E
 _STATUTS_SOUSCRIPTION_AVEC_PAIEMENT_DU = {StatutSouscription.EN_ATTENTE_PAIEMENT}
 
 
+def cotisation_offen(cotisation: Cotisation) -> bool:
+    return cotisation.statut in _STATUTS_COTISATION_NON_PAYEE
+
+
 def synchroniser_cotisation(souscription: Souscription) -> None:
     """
     Aligne `souscription.cotisation` sur `souscription.statut` — à appeler après chaque
@@ -51,25 +55,45 @@ def synchroniser_cotisation(souscription: Souscription) -> None:
     """
     cotisation = souscription.cotisation
 
+    if souscription.statut == StatutSouscription.ANNULEE:
+        for antrag in souscription.antraege.filter(status__in=AntragStatus.offene()):
+            antrag.stornieren()
+
     if souscription.statut in _STATUTS_SOUSCRIPTION_AVEC_PAIEMENT_DU:
-        libelle = f"Adhésion {souscription.campagne.nom} — {souscription.offre.nom}"
+        # Weitere Personen, die schon vor der Zahlung dazukamen, stehen auf derselben Rechnung.
+        weitere = list(
+            souscription.antraege.filter(status=AntragStatus.ZAHLUNG_OFFEN).select_related("offre")
+        )
+        montant = souscription.betrag_zu_zahlen + sum(a.betrag for a in weitere)
+        libelle = " + ".join(
+            [
+                f"Adhésion {souscription.campagne.nom} — {souscription.offre.nom}",
+                *(a.offre.nom for a in weitere),
+            ]
+        )[: Cotisation._meta.get_field("libelle").max_length]
         if cotisation is not None and cotisation.statut in _STATUTS_COTISATION_NON_PAYEE:
             # Ré-souscription avant paiement (offre/rabais changé, voir souscrire()) : on met à
             # jour cette même écriture plutôt que d'en créer une seconde en attente pour la même
             # souscription.
-            cotisation.montant = souscription.betrag_zu_zahlen
+            cotisation.montant = montant
             cotisation.libelle = libelle
             cotisation.save(update_fields=["montant", "libelle", "updated_at"])
+            souscription.antraege.filter(pk__in=[a.pk for a in weitere]).update(
+                cotisation=cotisation
+            )
             return
         nouvelle_cotisation = Cotisation.objects.create(
             membre=souscription.membre,
             type_article=TypeArticle.ADHESION,
             libelle=libelle,
-            montant=souscription.betrag_zu_zahlen,
+            montant=montant,
             statut=StatutCotisation.EN_ATTENTE,
         )
         souscription.cotisation = nouvelle_cotisation
         souscription.save(update_fields=["cotisation", "updated_at"])
+        souscription.antraege.filter(pk__in=[a.pk for a in weitere]).update(
+            cotisation=nouvelle_cotisation
+        )
         return
 
     # Statut ne nécessitant plus de paiement dans l'immédiat (de nouveau en attente de

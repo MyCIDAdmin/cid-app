@@ -27,6 +27,7 @@ from .models import (
     StatutJustificatif,
     StatutSouscription,
 )
+from .services import cotisation_offen
 from .vorteile import geerbte_vorteile, pruefe_basis, pruefe_vorteile
 
 # FDD §4.2/§9 : "PDF ou image, max 5 Mo" — validation MIME réelle (magic bytes, jamais
@@ -110,6 +111,9 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
             "familie_angebot_kinder",
             "max_erwachsene",
             "max_kinder",
+            "upgrade_moeglich",
+            "fuer_weitere_personen",
+            "buero_zustimmung",
             "rabais",
         ]
         read_only_fields = ["id"]
@@ -236,6 +240,7 @@ class SouscriptionSerializer(serializers.ModelSerializer):
     kinder = serializers.SerializerMethodField()
     erwachsene = serializers.SerializerMethodField()
     familien_info = serializers.SerializerMethodField()
+    offener_betrag = serializers.SerializerMethodField()
 
     def get_kinder(self, souscription):
         return [
@@ -274,6 +279,11 @@ class SouscriptionSerializer(serializers.ModelSerializer):
             }
             for e in souscription.erwachsene.all()
         ]
+
+    def get_offener_betrag(self, souscription):
+        """Betrag der offenen Rechnung (mit weiteren Personen), sonst None."""
+        c = souscription.cotisation
+        return str(c.montant) if c is not None and cotisation_offen(c) else None
 
     def get_familien_info(self, souscription):
         """Familienpaket : bei der Hauptperson der Rabatt, bei einem eingeladenen Mitglied wer
@@ -322,6 +332,7 @@ class SouscriptionSerializer(serializers.ModelSerializer):
             "kinder",
             "erwachsene",
             "familien_info",
+            "offener_betrag",
             "created_at",
             "updated_at",
         ]
