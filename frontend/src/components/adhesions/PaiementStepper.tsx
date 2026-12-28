@@ -121,6 +121,7 @@ import { istDringlich, istWaehlbareAktion } from "../../utils/aktionen";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { leiteZuZahlungWeiter } from "../../utils/sicherUrl";
 import { lokaleSprache } from "../../utils/datum";
+import { zahlungsreferenz } from "../../utils/zahlungsreferenz";
 
 const DON_LIBELLE = "Don libre à l'association";
 
@@ -771,6 +772,7 @@ export default function PaiementStepper() {
             {!MODES_GATEWAY.includes(modePaiement) && (
               <PaymentInstructions
                 mode={modePaiement === "paypal" ? "paypal" : "virement_sepa"}
+                referenz={paiementId && zahlungsreferenz(paiementId)}
                 className="mt-3"
               />
             )}
@@ -849,7 +851,10 @@ export default function PaiementStepper() {
               {(resultat.mode_paiement === "virement_sepa" ||
                 resultat.mode_paiement === "paypal") && (
                 <div className="mx-auto mb-4 max-w-sm">
-                  <PaymentInstructions mode={resultat.mode_paiement} />
+                  <PaymentInstructions
+                    mode={resultat.mode_paiement}
+                    referenz={zahlungsreferenz(resultat.id)}
+                  />
                 </div>
               )}
 

@@ -46,6 +46,7 @@
  * préférence de l'utilisateur passe toujours avant.
  */
 import {
+  IconBuildingBank,
   IconActivityHeartbeat,
   IconAdjustments,
   IconBellRinging,
@@ -175,6 +176,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
     "/admin/finances",
     "/cotisations/en-attente",
     "/cotisations/relances",
+    "/admin/zahlungsverbindungen",
     "/admin/articles-cotisation",
     "/stats",
   ],
@@ -429,6 +431,15 @@ export const NAV_ITEMS: NavItem[] = [
     icon: IconBellRinging,
     group: "administration",
     pageSlug: "page_cotisations_relances", // seuil de départ : Directeur Financier
+  },
+  // Bank- und PayPal-Daten : ohne Matrix (Zahlungen ließen sich sonst umleiten), Lesen ab
+  // Finanzdirektor, Ändern nur App-Administrator.
+  {
+    to: "/admin/zahlungsverbindungen",
+    labelKey: "nav.zahlungsverbindungen",
+    icon: IconBuildingBank,
+    group: "administration",
+    minRoleLevel: ROLE_LEVELS.dir_financier,
   },
   // Gestion des rôles utilisateurs (SCD §4.2/§8.1) — Admin App seulement, même niveau que
   // UsersListView/ChangeUserRoleView côté API. Volontairement HORS matrice (risque

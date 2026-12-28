@@ -55,6 +55,9 @@ import { useTranslation } from "react-i18next";
 import { heuteIso, lokaleSprache } from "../../utils/datum";
 import { exporterCotisationsExcel, telechargerRecuCotisation } from "../../api/cotisations";
 import BelegButton from "../../components/cotisations/BelegButton";
+import HinweisButton from "../../components/cotisations/HinweisButton";
+import ZahlungshinweisDialog from "../../components/cotisations/ZahlungshinweisDialog";
+import { useZahlungshinweise } from "../../hooks/useZahlungshinweise";
 import { useMembre } from "../../hooks/useMembres";
 import { usePageAccess } from "../../hooks/useRbac";
 import {
@@ -170,9 +173,19 @@ interface CotisationGestionRowProps {
    * sur cette page (page_cotisations_attente) — désactivés en lecture seule, transmis par le
    * parent plutôt que ré-interrogé via usePageAccess ici (évite un hook par ligne). */
   modifiable: boolean;
+  /** Zeitpunkt des letzten Zahlungshinweises (von Hand oder automatisch). */
+  letzterHinweis?: string;
+  gewaehlt: boolean;
+  onWaehlen: (gewaehlt: boolean) => void;
 }
 
-function CotisationGestionRow({ cotisation, modifiable }: CotisationGestionRowProps) {
+function CotisationGestionRow({
+  cotisation,
+  modifiable,
+  letzterHinweis,
+  gewaehlt,
+  onWaehlen,
+}: CotisationGestionRowProps) {
   const { t } = useTranslation(["cotisations", "common"]);
   const membre = useMembre(cotisation.membre);
   const marquerPayeeMutation = useMarquerCotisationPayee();
@@ -222,6 +235,16 @@ function CotisationGestionRow({ cotisation, modifiable }: CotisationGestionRowPr
   return (
     <>
       <tr className="border-b border-text-tertiary/10 last:border-0 align-top">
+        <td className="px-4 py-2" data-label={t("zahlungshinweis.auswahl")}>
+          {STATUTS_CONFIRMABLES.includes(cotisation.statut) && modifiable && (
+            <input
+              type="checkbox"
+              checked={gewaehlt}
+              onChange={(e) => onWaehlen(e.target.checked)}
+              aria-label={t("zahlungshinweis.waehlen", { zahlung: cotisation.libelle })}
+            />
+          )}
+        </td>
         <td className="px-4 py-2" data-label={t("en_attente_paiement.col_date")}>
           {formatDate(cotisation.created_at)}
         </td>
@@ -246,10 +269,15 @@ function CotisationGestionRow({ cotisation, modifiable }: CotisationGestionRowPr
         </td>
         <td className="px-4 py-2" data-label={t("en_attente_paiement.col_statut")}>
           {t(`statut.${cotisation.statut}`)}
+          {letzterHinweis && (
+            <div className="text-xs text-text-tertiary">
+              {t("zahlungshinweis.zuletzt", { datum: formatDate(letzterHinweis) })}
+            </div>
+          )}
         </td>
         <td className="px-4 py-2" data-aktionen>
           {STATUTS_CONFIRMABLES.includes(cotisation.statut) && (
-            <div className="mb-2 flex items-center gap-1">
+            <div className="mb-2 flex flex-wrap items-center gap-1">
               <select
                 value={modePaiement}
                 onChange={(e) => setModePaiement(e.target.value as ModePaiement)}
@@ -285,6 +313,13 @@ function CotisationGestionRow({ cotisation, modifiable }: CotisationGestionRowPr
                   : t("en_attente_paiement.confirmer")}
               </button>
               <InfoTip k="zahlung_bestaetigen" />
+              {modifiable && (
+                <HinweisButton
+                  quelle="cotisation"
+                  id={cotisation.id}
+                  bezeichnung={`${membre.data ? `${membre.data.prenom} ${membre.data.nom}: ` : ""}${cotisation.libelle}`}
+                />
+              )}
             </div>
           )}
           {marquerPayeeMutation.isError && (
@@ -381,7 +416,7 @@ function CotisationGestionRow({ cotisation, modifiable }: CotisationGestionRowPr
       </tr>
       {historiqueOuvert && (
         <tr className="border-b border-text-tertiary/10 last:border-0 bg-bg-tertiary/30">
-          <td colSpan={7} className="px-4 py-3">
+          <td colSpan={8} className="px-4 py-3">
             {historique.isLoading && (
               <p className="text-xs text-text-tertiary">{t("en_attente_paiement.chargement")}</p>
             )}
@@ -1018,6 +1053,18 @@ function ZahlungenTab() {
   };
   const gestion = useCotisationsGestion(filtresGestion);
 
+  // Zahlungshinweise : Auswahl über sichtbare offene Zahlungen, letzter Hinweis je Zeile.
+  const offeneIds = (gestion.data?.results ?? [])
+    .filter((c) => STATUTS_CONFIRMABLES.includes(c.statut))
+    .map((c) => c.id);
+  const hinweise = useZahlungshinweise("cotisation", offeneIds);
+  const letzterHinweis = new Map<string, string>();
+  for (const h of hinweise.data ?? [])
+    if (!letzterHinweis.has(h.objekt_id)) letzterHinweis.set(h.objekt_id, h.gesendet_am);
+  const [auswahl, setAuswahl] = useState<string[]>([]);
+  const gewaehlt = offeneIds.filter((id) => auswahl.includes(id));
+  const [sammelIds, setSammelIds] = useState<string[] | null>(null);
+
   const filtresActifs = Boolean(
     typeArticleFiltre || modePaiementFiltre || q || dateCreationApres || dateCreationAvant,
   );
@@ -1222,10 +1269,45 @@ function ZahlungenTab() {
         )}
       </div>
 
+      {modifiable && offeneIds.length > 0 && (
+        <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2 text-text-secondary">
+            <input
+              type="checkbox"
+              checked={gewaehlt.length === offeneIds.length}
+              onChange={(e) => setAuswahl(e.target.checked ? offeneIds : [])}
+            />
+            {t("zahlungshinweis.alle_waehlen")}
+          </label>
+          <button
+            type="button"
+            disabled={gewaehlt.length === 0}
+            onClick={() => setSammelIds(gewaehlt)}
+            className="rounded-cid border border-ca px-3 py-1.5 text-sm font-medium text-ca hover:bg-cal disabled:opacity-40"
+          >
+            {t("zahlungshinweis.sammel_knopf", { count: gewaehlt.length })}
+          </button>
+        </div>
+      )}
+      {sammelIds && (
+        <ZahlungshinweisDialog
+          quelle="cotisation"
+          objekte={sammelIds}
+          bezeichnung={gestion.data?.results.find((c) => c.id === sammelIds[0])?.libelle}
+          onClose={() => {
+            setSammelIds(null);
+            setAuswahl([]);
+          }}
+        />
+      )}
+
       <div className="overflow-x-auto rounded-cid-lg bg-bg-primary shadow-sm">
         <table className="cid-karten w-full text-sm">
           <thead>
             <tr className="border-b border-text-tertiary/20 text-left text-xs font-semibold uppercase text-text-tertiary">
+              <th className="px-4 py-2">
+                <span className="sr-only">{t("zahlungshinweis.auswahl")}</span>
+              </th>
               <th className="px-4 py-2">{t("en_attente_paiement.col_date")}</th>
               <th className="px-4 py-2">{t("en_attente_paiement.col_transaktionsdatum")}</th>
               <th className="px-4 py-2">{t("en_attente_paiement.col_membre")}</th>
@@ -1238,27 +1320,36 @@ function ZahlungenTab() {
           <tbody>
             {gestion.isLoading && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-text-tertiary">
+                <td colSpan={8} className="px-4 py-6 text-center text-text-tertiary">
                   {t("en_attente_paiement.chargement")}
                 </td>
               </tr>
             )}
             {gestion.isError && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-status-dangerText">
+                <td colSpan={8} className="px-4 py-6 text-center text-status-dangerText">
                   {t("en_attente_paiement.erreur_chargement")}
                 </td>
               </tr>
             )}
             {gestion.data && gestion.data.results.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-text-tertiary">
+                <td colSpan={8} className="px-4 py-6 text-center text-text-tertiary">
                   {t("en_attente_paiement.aucun")}
                 </td>
               </tr>
             )}
             {gestion.data?.results.map((c) => (
-              <CotisationGestionRow key={c.id} cotisation={c} modifiable={modifiable} />
+              <CotisationGestionRow
+                key={c.id}
+                cotisation={c}
+                modifiable={modifiable}
+                letzterHinweis={letzterHinweis.get(c.id)}
+                gewaehlt={auswahl.includes(c.id)}
+                onWaehlen={(an) =>
+                  setAuswahl((alt) => (an ? [...alt, c.id] : alt.filter((id) => id !== c.id)))
+                }
+              />
             ))}
           </tbody>
         </table>

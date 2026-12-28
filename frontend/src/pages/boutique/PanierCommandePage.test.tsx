@@ -9,6 +9,22 @@ import { usePanierStore, type ArticlePanier } from "../../store/panierStore";
 import type { Commande } from "../../types/boutique";
 import PanierCommandePage from "./PanierCommandePage";
 
+vi.mock("../../hooks/useZahlungshinweise", () => ({
+  useZahlungsdaten: () => ({
+    data: {
+      kontoinhaber: "Clubistes in Deutschland e.V.",
+      iban: "DE38 1009 0000 2891 4900 06",
+      bic: "",
+      bank: "",
+      paypal_email: "info@clubistesindeutschland.org",
+      paypal_hinweis_de: "",
+      paypal_hinweis_fr: "",
+    },
+    isLoading: false,
+    isError: false,
+  }),
+}));
+
 vi.mock("../../hooks/useBoutique", async () => {
   const actual = await vi.importActual<typeof useBoutiqueHooks>("../../hooks/useBoutique");
   return {
@@ -370,7 +386,7 @@ describe("PanierCommandePage", () => {
     expect(screen.queryByText("commande.payer_paypal")).not.toBeInTheDocument();
     expect(screen.getByText("commande.payer_hors_ligne_titre")).toBeInTheDocument();
     expect(screen.getByText("paiement_instructions.virement_titre")).toBeInTheDocument();
-    expect(screen.getByText("DE38 1009 000 2891 4900 06")).toBeInTheDocument();
+    expect(screen.getByText("DE38 1009 0000 2891 4900 06")).toBeInTheDocument();
     expect(screen.getByText("paiement_instructions.paypal_titre")).toBeInTheDocument();
     expect(screen.getByText("info@clubistesindeutschland.org")).toBeInTheDocument();
     expect(screen.getByText("commande.payer_plus_tard")).toBeInTheDocument();

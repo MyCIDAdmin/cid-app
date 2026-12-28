@@ -731,6 +731,34 @@
           }
         ],
         "uebung": "ÜBUNG : Seulement après la fin de la phase de tests et uniquement sur l'environnement de test : Confirmez uniquement la participation de votre propre compte de test au Tippspiel de test de TIPP-01. Ne confirmez aucun paiement de vrais membres."
+      },
+      {
+        "id": "ZAHL-08",
+        "rollen": ["dir_financier", "super_admin"],
+        "titre": "Envoyer un rappel de paiement aux membres",
+        "wann": "Un paiement est encore ouvert et vous voulez le rappeler directement au membre.",
+        "vorher": "Vous avez vérifié sur le relevé de compte que l'argent n'est pas encore arrivé.",
+        "schritte": [
+          "Dans la liste, cliquer sur « Envoyer un rappel » à côté du paiement ouvert. Pour plusieurs paiements, cocher les cases et choisir « Envoyer un rappel à la sélection ».",
+          "Écrire un message personnel si nécessaire.",
+          "Cliquer sur « Envoyer »."
+        ],
+        "erwartet": [
+          "La fenêtre « Envoyer un rappel de paiement » est ouverte et affiche les rappels précédents.",
+          "Le message figure dans le champ. L'application ajoute elle-même le montant, la référence et les coordonnées bancaires.",
+          "Le nombre de rappels envoyés s'affiche. La ligne indique « Dernier rappel » avec la date."
+        ],
+        "danach": "Le membre reçoit un message dans l'application et par e-mail, ainsi que sur Telegram s'il l'a connecté.",
+        "fehler": [
+          {
+            "problem": "L'application indique « ignoré ».",
+            "loesung": "Un rappel est déjà parti dans la dernière heure pour ce paiement. Attendez avant d'en envoyer un autre."
+          },
+          {
+            "problem": "Une personne est « injoignable ».",
+            "loesung": "Il manque un compte et une adresse e-mail. Complétez l'adresse dans la fiche du membre."
+          }
+        ]
       }
     ],
     "tipps": [
@@ -855,10 +883,11 @@
   },
   "relances": {
     "titre": "Échéances",
-    "intro": "Définissez quand les membres sont relancés pour une cotisation impayée.",
+    "intro": "Définissez quand les paiements arrivent à échéance et quand les membres reçoivent un rappel.",
     "schritte": [
-      "Réglez les jours de relance avant et après l'échéance.",
-      "Enregistrez : les relances partent ensuite automatiquement par email."
+      "En haut, activez chaque type de paiement et indiquez son échéance ainsi que les rappels avant et après.",
+      "En bas, fixez la date d'échéance de la cotisation annuelle pour chaque année.",
+      "Enregistrez : les rappels partent ensuite automatiquement dans l'application et par e-mail."
     ],
     "workflows": [
       {
@@ -889,6 +918,81 @@
           }
         ],
         "uebung": "Seulement après la fin de la phase de tests et uniquement sur l'environnement de test : créez comme exercice (« [ÜBUNG] ») une échéance pour une année lointaine (p. ex. 2099) et supprimez-la ensuite. Ne modifiez aucune échéance des années en cours."
+      },
+      {
+        "id": "FRIST-02",
+        "rollen": ["dir_financier", "super_admin"],
+        "titre": "Activer les rappels pour un type de paiement",
+        "wann": "Les membres doivent recevoir un rappel pour un paiement ouvert, par exemple un événement ou une commande.",
+        "vorher": "Vous savez après combien de jours le paiement arrive à échéance.",
+        "schritte": [
+          "Ouvrir « Échéances des relances ».",
+          "Sous « Rappels par type de paiement », cocher la case du type de paiement.",
+          "Indiquer le nombre de jours après la commande jusqu'à l'échéance.",
+          "Indiquer les jours de rappel avant et après l'échéance, séparés par des virgules, puis cliquer sur « Enregistrer »."
+        ],
+        "erwartet": [
+          "La liste des types de paiement est en haut, la cotisation annuelle en dessous.",
+          "La case est cochée et « Enregistrer » devient actif.",
+          "Le nombre figure dans le champ.",
+          "La ligne affiche « Enregistré »."
+        ],
+        "danach": "L'application envoie les rappels chaque jour à 9h45, une seule fois par date. Les paiements réglés ou annulés ne reçoivent plus de rappel.",
+        "fehler": [
+          {
+            "problem": "Les anciens paiements ouverts ne reçoivent pas de rappel.",
+            "loesung": "C'est voulu. Envoyez un rappel manuel dans le module « Paiements » (fiche ZAHL-08)."
+          },
+          {
+            "problem": "Le champ devient rouge.",
+            "loesung": "Indiquez seulement des jours entiers, séparés par des virgules, six au maximum."
+          }
+        ]
+      }
+    ]
+  },
+  "zahlungsverbindungen": {
+    "titre": "Coordonnées de paiement",
+    "intro": "Consulter et modifier le compte bancaire et PayPal de l'association.",
+    "schritte": [
+      "Vérifier les coordonnées que les membres voient au moment de payer.",
+      "Enregistrer les modifications. Seul l'administrateur de l'application peut le faire.",
+      "Vérifier les identifiants PayPal avec « Tester la connexion »."
+    ],
+    "workflows": [
+      {
+        "id": "VERB-01",
+        "rollen": ["super_admin"],
+        "titre": "Modifier les données bancaires ou PayPal",
+        "wann": "L'association change de compte ou enregistre de nouveaux identifiants PayPal.",
+        "vorher": "Vous êtes administrateur de l'application et avez le relevé de compte ou les données de l'espace développeur PayPal sous les yeux.",
+        "schritte": [
+          "Dans le menu « Administration » › « Finances et paiements », ouvrir la page « Coordonnées de paiement ».",
+          "Modifier les champs. Pour le secret, saisir la nouvelle valeur.",
+          "Cliquer sur « Enregistrer » et confirmer la question si l'IBAN est nouveau.",
+          "Pour de nouveaux identifiants PayPal, cliquer sur « Tester la connexion »."
+        ],
+        "erwartet": [
+          "La page affiche le compte bancaire, l'adresse PayPal et l'accès PayPal.",
+          "« Enregistrer » devient actif.",
+          "« Enregistré » s'affiche. Les comptes finances et administration reçoivent un message.",
+          "« La connexion fonctionne » s'affiche."
+        ],
+        "danach": "Les membres voient immédiatement les nouvelles données. La modification figure dans le journal d'activité, sans les valeurs.",
+        "fehler": [
+          {
+            "problem": "L'IBAN est refusé.",
+            "loesung": "Comparez chaque chiffre avec le relevé de compte. Un IBAN allemand compte 22 caractères."
+          },
+          {
+            "problem": "PayPal refuse les identifiants.",
+            "loesung": "Vérifiez que le Client ID et le secret correspondent au mode choisi (test ou réel)."
+          },
+          {
+            "problem": "Vous recevez un message sur une modification que personne ne connaît.",
+            "loesung": "Vérifiez tout de suite l'IBAN et changez les mots de passe des comptes administrateurs."
+          }
+        ]
       }
     ]
   },

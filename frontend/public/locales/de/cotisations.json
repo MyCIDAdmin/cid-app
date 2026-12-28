@@ -186,7 +186,8 @@
     "aucune": "Kein Fälligkeitstermin konfiguriert — alle Jahre verwenden standardmäßig den 1. Januar.",
     "erreur_action": "Der Fälligkeitstermin konnte nicht gespeichert werden.",
     "confirmer_suppression": "Fälligkeitstermin {{annee}} löschen? Dieses Jahr verwendet danach wieder den 1. Januar.",
-    "note_repli": "Ein Jahr ohne oben konfigurierten Fälligkeitstermin verwendet automatisch den 1. Januar dieses Jahres (Standardverhalten)."
+    "note_repli": "Ein Jahr ohne oben konfigurierten Fälligkeitstermin verwendet automatisch den 1. Januar dieses Jahres (Standardverhalten).",
+    "jahresbeitrag": "Jahresbeitrag"
   },
   "catalogue_articles": {
     "titre": "Beitragsartikel",
@@ -381,5 +382,119 @@
       "beitragen_ab": "Jetzt beitragen (ab {{betrag}})"
     },
     "mindestbetrag_hinweis": "Mindestbetrag – Mitglieder dürfen mehr zahlen"
+  },
+  "zahlungshinweis": {
+    "knopf": "Hinweis senden",
+    "titel": "Zahlungshinweis senden",
+    "mehrere_one": "{{count}} Zahlung ausgewählt",
+    "mehrere_other": "{{count}} Zahlungen ausgewählt",
+    "erklaerung": "Das Mitglied erhält eine Nachricht in der App und per E-Mail. Betrag, Verwendungszweck und Bankdaten stehen automatisch darin.",
+    "nachricht": "Persönliche Nachricht (optional)",
+    "nachricht_beispiel": "z. B. Bitte bis Freitag überweisen, danach geht der Platz an die Warteliste.",
+    "verlauf": "Bisherige Hinweise",
+    "automatisch": "Automatisch",
+    "von_hand": "Von Hand",
+    "senden": "Senden",
+    "sendet": "Wird gesendet …",
+    "abbrechen": "Abbrechen",
+    "schliessen": "Schließen",
+    "fehler": "Der Hinweis konnte nicht gesendet werden.",
+    "ergebnis": {
+      "gesendet_one": "{{count}} Hinweis gesendet",
+      "gesendet_other": "{{count}} Hinweise gesendet",
+      "gesperrt_one": "{{count}} übersprungen: In der letzten Stunde wurde schon ein Hinweis gesendet",
+      "gesperrt_other": "{{count}} übersprungen: In der letzten Stunde wurde schon ein Hinweis gesendet",
+      "kein_kontakt_one": "{{count}} nicht erreichbar: kein Konto und keine E-Mail-Adresse",
+      "kein_kontakt_other": "{{count}} nicht erreichbar: kein Konto und keine E-Mail-Adresse",
+      "nicht_offen_one": "{{count}} nicht mehr offen",
+      "nicht_offen_other": "{{count}} nicht mehr offen"
+    },
+    "mail": {
+      "geplant": "E-Mail wird versendet",
+      "gesendet": "E-Mail gesendet",
+      "fehler": "E-Mail fehlgeschlagen",
+      "aus": "Nur in der App (E-Mails sind abgeschaltet)",
+      "keine_adresse": "Nur in der App (keine E-Mail-Adresse)"
+    },
+    "auswahl": "Auswahl",
+    "waehlen": "{{zahlung}} auswählen",
+    "alle_waehlen": "Alle offenen auf dieser Seite auswählen",
+    "sammel_knopf": "Hinweis an Auswahl senden ({{count}})",
+    "zuletzt": "Letzter Hinweis: {{datum}}"
+  },
+  "erinnerungsregeln": {
+    "titel": "Erinnerungen je Zahlungsart",
+    "untertitel": "Schalte die Zahlungsart ein und lege fest, wann sie fällig ist und wann erinnert wird. Der Versand läuft täglich um 9:45 Uhr, in der App und per E-Mail.",
+    "zahlungsart": "Zahlungsart",
+    "faellig": "Fällig: Tage nach dem Auftrag",
+    "vor": "Erinnern: Tage vor Fälligkeit",
+    "nach": "Erinnern: Tage nach Fälligkeit",
+    "speichern": "Speichern",
+    "gespeichert": "Gespeichert",
+    "laedt": "Wird geladen …",
+    "fehler_laden": "Die Regeln konnten nicht geladen werden.",
+    "fehler": "Die Regel konnte nicht gespeichert werden.",
+    "ungueltig": "Bitte ganze Tage eingeben, durch Komma getrennt (höchstens 6).",
+    "beispiel": "Mehrere Tage mit Komma trennen. Beispiel: „7, 2“ davor und „3, 14“ danach. Bereits länger fällige Zahlungen werden beim Einschalten nicht nachträglich angeschrieben; dafür gibt es „Hinweis senden“ im Modul Zahlungen.",
+    "hinweis_evenement": "Hat die Veranstaltung eine eigene Zahlungsfrist, gilt diese. Bei begrenzten Plätzen erinnert die Veranstaltung selbst.",
+    "hinweis_boutique": "Hat die Bestellung eine eigene Zahlungsfrist, gilt diese.",
+    "art": {
+      "adhesion": "Mitgliedschaft",
+      "evenement": "Veranstaltung",
+      "projet": "Projekt",
+      "autre": "Beitragsartikel",
+      "autre_libre": "Sonstige Zahlung",
+      "don": "Spende",
+      "boutique": "Shop-Bestellung",
+      "tippspiel": "Tippspiel"
+    }
+  },
+  "zahlungsverbindung": {
+    "titel": "Zahlungsverbindungen",
+    "untertitel": "Bankkonto und PayPal des Vereins. Mitglieder sehen die Kontodaten beim Bezahlen und in Zahlungshinweisen.",
+    "nur_lesen": "Du kannst die Daten ansehen. Ändern kann sie nur der App-Administrator.",
+    "laedt": "Wird geladen …",
+    "fehler_laden": "Die Zahlungsdaten konnten nicht geladen werden.",
+    "fehler": "Das hat nicht geklappt.",
+    "bank_titel": "Bankkonto",
+    "bank_text": "Die IBAN wird beim Speichern auf Länge und Prüfziffer geprüft.",
+    "paypal_titel": "PayPal für Mitglieder",
+    "paypal_text": "Diese Adresse und der Hinweis erscheinen beim Bezahlen. Ohne Adresse wird PayPal nicht angeboten.",
+    "api_titel": "PayPal-Zugang der App",
+    "api_text": "Zugangsdaten aus dem PayPal-Entwicklerbereich. Das Secret wird verschlüsselt gespeichert und nie wieder angezeigt.",
+    "feld": {
+      "kontoinhaber": "Kontoinhaber",
+      "iban": "IBAN",
+      "bic": "BIC (optional)",
+      "bank": "Bank (optional)",
+      "paypal_email": "PayPal-Adresse",
+      "paypal_hinweis_de": "Hinweis (Deutsch)",
+      "paypal_hinweis_fr": "Hinweis (Französisch)",
+      "paypal_modus": "Modus",
+      "paypal_client_id": "Client-ID",
+      "secret": "Secret",
+      "paypal_webhook_id": "Webhook-ID"
+    },
+    "modus": {
+      "sandbox": "Testmodus",
+      "live": "Live-Modus"
+    },
+    "quelle": {
+      "app": "Die App nutzt die hier gespeicherten Zugangsdaten.",
+      "server": "Die App nutzt die Zugangsdaten vom Server. Sobald hier Client-ID und Secret gespeichert sind, gelten diese.",
+      "fehlt": "Es sind noch keine Zugangsdaten hinterlegt."
+    },
+    "secret_gesetzt": "Gespeichert. Zum Ändern neu eingeben",
+    "secret_fehlt": "Noch nicht gespeichert",
+    "secret_loeschen": "Gespeichertes Secret löschen",
+    "testen": "Verbindung testen",
+    "testet": "Wird getestet …",
+    "erst_speichern": "Bitte zuerst speichern, dann testen.",
+    "test_ok": "Verbindung steht ({{modus}}).",
+    "test_fehler": "PayPal hat die Zugangsdaten nicht angenommen ({{modus}}). Prüfe Client-ID, Secret und Modus.",
+    "iban_bestaetigen": "Die neue IBAN gilt sofort für alle Mitglieder. Hast du sie mit dem Kontoauszug verglichen?",
+    "speichern": "Speichern",
+    "speichert": "Wird gespeichert …",
+    "gespeichert": "Gespeichert. Finanz- und Admin-Konten wurden informiert."
   }
 }

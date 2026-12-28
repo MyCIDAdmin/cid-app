@@ -7,6 +7,22 @@ import * as useCotisationsHooks from "../../hooks/useCotisations";
 import type { ArticleCatalogue, Cotisation } from "../../types/cotisation";
 import PaiementStepper from "./PaiementStepper";
 
+vi.mock("../../hooks/useZahlungshinweise", () => ({
+  useZahlungsdaten: () => ({
+    data: {
+      kontoinhaber: "Clubistes in Deutschland e.V.",
+      iban: "DE38 1009 0000 2891 4900 06",
+      bic: "",
+      bank: "",
+      paypal_email: "info@clubistesindeutschland.org",
+      paypal_hinweis_de: "",
+      paypal_hinweis_fr: "",
+    },
+    isLoading: false,
+    isError: false,
+  }),
+}));
+
 vi.mock("../../hooks/useCotisations", async () => {
   const actual = await vi.importActual<typeof useCotisationsHooks>("../../hooks/useCotisations");
   return {
@@ -242,7 +258,7 @@ describe("PaiementStepper", () => {
     expect(window.location.href).toBe("");
     // Coordonnées bancaires de l'association (components/ui/PaymentInstructions).
     expect(screen.getByText("paiement_instructions.virement_titre")).toBeInTheDocument();
-    expect(screen.getByText("DE38 1009 000 2891 4900 06")).toBeInTheDocument();
+    expect(screen.getByText("DE38 1009 0000 2891 4900 06")).toBeInTheDocument();
   });
 
   it("affiche les coordonnées PayPal manuelles pour un règlement PayPal sans appeler la passerelle réelle (paiement en ligne en pause)", async () => {

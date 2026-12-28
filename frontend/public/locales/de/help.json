@@ -731,6 +731,34 @@
           }
         ],
         "uebung": "ÜBUNG: Erst nach Abschluss der Testrunde und nur auf der Testumgebung: Bestätige nur die Teilnahme deines eigenen Testkontos am Test-Tippspiel aus TIPP-01. Bestätige keine Zahlungen echter Mitglieder."
+      },
+      {
+        "id": "ZAHL-08",
+        "rollen": ["dir_financier", "super_admin"],
+        "titre": "Zahlungshinweis an Mitglieder senden",
+        "wann": "Eine Zahlung ist noch offen und du willst das Mitglied direkt daran erinnern.",
+        "vorher": "Du hast im Kontoauszug geprüft, dass das Geld noch nicht da ist.",
+        "schritte": [
+          "In der Liste bei der offenen Zahlung auf „Hinweis senden“ klicken. Für mehrere Zahlungen die Kästchen setzen und „Hinweis an Auswahl senden“ wählen.",
+          "Bei Bedarf eine persönliche Nachricht schreiben.",
+          "Auf „Senden“ klicken."
+        ],
+        "erwartet": [
+          "Das Fenster „Zahlungshinweis senden“ ist offen und zeigt bisherige Hinweise.",
+          "Die Nachricht steht im Feld. Betrag, Verwendungszweck und Bankdaten ergänzt die App selbst.",
+          "Es steht dort, wie viele Hinweise gesendet wurden. In der Zeile erscheint „Letzter Hinweis“ mit Datum."
+        ],
+        "danach": "Das Mitglied bekommt eine Nachricht in der App und per E-Mail, bei verbundenem Telegram auch dort.",
+        "fehler": [
+          {
+            "problem": "Die App meldet „übersprungen“.",
+            "loesung": "In der letzten Stunde ging schon ein Hinweis zu dieser Zahlung hinaus. Warte, bevor du noch einmal sendest."
+          },
+          {
+            "problem": "Bei einer Person steht „nicht erreichbar“.",
+            "loesung": "Es fehlt ein Konto und eine E-Mail-Adresse. Ergänze die Adresse beim Mitglied."
+          }
+        ]
       }
     ],
     "tipps": [
@@ -855,10 +883,11 @@
   },
   "relances": {
     "titre": "Fälligkeitstermine",
-    "intro": "Lege fest, wann Mitglieder an offene Beiträge erinnert werden.",
+    "intro": "Lege fest, wann Zahlungen fällig sind und wann Mitglieder erinnert werden.",
     "schritte": [
-      "Die Erinnerungstage vor und nach der Fälligkeit einstellen.",
-      "Speichern – die Erinnerungen laufen danach automatisch per E-Mail."
+      "Oben je Zahlungsart einschalten und die Tage bis zur Fälligkeit sowie die Erinnerungen davor und danach eintragen.",
+      "Unten für den Jahresbeitrag das Fälligkeitsdatum je Jahr festlegen.",
+      "Speichern – die Erinnerungen laufen danach automatisch in der App und per E-Mail."
     ],
     "workflows": [
       {
@@ -889,6 +918,81 @@
           }
         ],
         "uebung": "Erst nach Abschluss der Testrunde und nur auf der Testumgebung: Lege als Übung („[ÜBUNG]“) für ein weit entferntes Jahr (z. B. 2099) einen Termin an und lösche ihn wieder. Ändere keine Termine der laufenden Jahre."
+      },
+      {
+        "id": "FRIST-02",
+        "rollen": ["dir_financier", "super_admin"],
+        "titre": "Erinnerungen für eine Zahlungsart einschalten",
+        "wann": "Mitglieder sollen an offene Zahlungen erinnert werden, zum Beispiel an Veranstaltungen oder Shop-Bestellungen.",
+        "vorher": "Du weißt, nach wie vielen Tagen die Zahlung fällig sein soll.",
+        "schritte": [
+          "„Fälligkeitstermine“ öffnen.",
+          "Unter „Erinnerungen je Zahlungsart“ das Kästchen vor der Zahlungsart setzen.",
+          "Die Tage nach dem Auftrag eintragen, nach denen die Zahlung fällig ist.",
+          "Die Erinnerungstage vor und nach der Fälligkeit eintragen, mehrere mit Komma getrennt, und „Speichern“ klicken."
+        ],
+        "erwartet": [
+          "Oben steht die Liste der Zahlungsarten, darunter der Jahresbeitrag.",
+          "Das Kästchen ist gesetzt, „Speichern“ wird aktiv.",
+          "Die Zahl steht im Feld.",
+          "In der Zeile steht „Gespeichert“."
+        ],
+        "danach": "Die App erinnert täglich um 9:45 Uhr, je Termin höchstens einmal. Bezahlte und stornierte Zahlungen werden nicht mehr erinnert.",
+        "fehler": [
+          {
+            "problem": "Alte offene Zahlungen bekommen keine Erinnerung.",
+            "loesung": "Das ist Absicht. Schicke dafür im Modul „Zahlungen“ einen Hinweis von Hand (Karte ZAHL-08)."
+          },
+          {
+            "problem": "Das Feld wird rot.",
+            "loesung": "Nur ganze Tage eintragen, mit Komma getrennt, höchstens sechs."
+          }
+        ]
+      }
+    ]
+  },
+  "zahlungsverbindungen": {
+    "titre": "Zahlungsverbindungen",
+    "intro": "Bankkonto und PayPal des Vereins ansehen und ändern.",
+    "schritte": [
+      "Die Kontodaten prüfen, die Mitglieder beim Bezahlen sehen.",
+      "Änderungen speichern. Das kann nur der App-Administrator.",
+      "Die PayPal-Zugangsdaten mit „Verbindung testen“ prüfen."
+    ],
+    "workflows": [
+      {
+        "id": "VERB-01",
+        "rollen": ["super_admin"],
+        "titre": "Bank- oder PayPal-Daten ändern",
+        "wann": "Der Verein wechselt das Konto oder hinterlegt neue PayPal-Zugangsdaten.",
+        "vorher": "Du bist App-Administrator und hast den Kontoauszug oder die Daten aus dem PayPal-Entwicklerbereich vor dir.",
+        "schritte": [
+          "Im Menü unter „Verwaltung“ › „Finanzen & Zahlungen“ die Seite „Zahlungsverbindungen“ öffnen.",
+          "Die Felder ändern. Beim Secret die neue Zeichenfolge eingeben.",
+          "„Speichern“ klicken und bei einer neuen IBAN die Rückfrage bestätigen.",
+          "Bei neuen PayPal-Zugangsdaten auf „Verbindung testen“ klicken."
+        ],
+        "erwartet": [
+          "Die Seite zeigt Bankkonto, PayPal-Adresse und PayPal-Zugang.",
+          "„Speichern“ wird aktiv.",
+          "Es steht dort „Gespeichert“. Finanz- und Admin-Konten bekommen eine Nachricht.",
+          "Es steht dort „Verbindung steht“."
+        ],
+        "danach": "Mitglieder sehen die neuen Daten sofort. Die Änderung steht im Aktivitätsprotokoll, ohne die Werte selbst.",
+        "fehler": [
+          {
+            "problem": "„Diese IBAN ist nicht gültig.“",
+            "loesung": "Vergleiche jede Ziffer mit dem Kontoauszug. Eine deutsche IBAN hat 22 Zeichen."
+          },
+          {
+            "problem": "PayPal nimmt die Zugangsdaten nicht an.",
+            "loesung": "Prüfe, ob Client-ID und Secret zum gewählten Modus (Test oder Live) gehören."
+          },
+          {
+            "problem": "Du bekommst eine Meldung über eine Änderung, die niemand kennt.",
+            "loesung": "Prüfe sofort die IBAN und ändere die Passwörter der Admin-Konten."
+          }
+        ]
       }
     ]
   },

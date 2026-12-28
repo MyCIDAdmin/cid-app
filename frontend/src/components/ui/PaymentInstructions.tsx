@@ -1,59 +1,63 @@
 /**
- * Instructions de paiement hors ligne (virement SEPA / PayPal "Amis & Famille") — retour
- * utilisateur du 2026-09-19 : le paiement en ligne réel (Stripe/PayPal Checkout, webhooks,
- * initier-paiement-en-ligne, voir AHM-46) reste entièrement implémenté côté backend pour une
- * activation future, mais n'est plus proposé aux membres pour le moment. Seuls le virement SEPA
- * et un envoi PayPal manuel sont proposés, tous deux confirmés manuellement par le Directeur
- * Financier (CotisationsEnAttentePage / CommandeViewSet.confirmer_paiement, déjà existants —
- * aucun changement backend nécessaire pour cette confirmation manuelle).
- *
- * Coordonnées de l'association : constantes volontairement en dur ici (pas de valeur secrète,
- * voir CLAUDE.md §5 — c'est une information publique destinée à être communiquée aux membres) et
- * identiques dans toutes les langues, seuls les libellés autour sont traduits (namespace
- * "common", clé paiement_instructions.*).
+ * Zahlungsanweisungen ohne Online-Bezahlung (SEPA-Überweisung, PayPal). Die Angaben kommen seit dem
+ * 28.12.2026 aus der App-Einstellung „Zahlungsverbindungen“ (vorher fest im Code) ; der
+ * Finanzdirektor bestätigt den Eingang weiterhin von Hand.
  */
 import { useTranslation } from "react-i18next";
 
-const COMPTE_BANCAIRE = {
-  titulaire: "Clubistes in Deutschland e.V.",
-  iban: "DE38 1009 000 2891 4900 06",
-};
-
-const COMPTE_PAYPAL = {
-  email: "info@clubistesindeutschland.org",
-};
+import { useZahlungsdaten } from "../../hooks/useZahlungshinweise";
 
 interface PaymentInstructionsProps {
   mode: "virement_sepa" | "paypal";
+  /** Fester Verwendungszweck, damit der Eingang zugeordnet werden kann. */
+  referenz?: string;
   className?: string;
 }
 
-export default function PaymentInstructions({ mode, className = "" }: PaymentInstructionsProps) {
-  const { t } = useTranslation("common");
-
-  if (mode === "virement_sepa") {
-    return (
-      <div
-        className={`rounded-cid border border-text-tertiary/20 bg-bg-tertiary/40 p-3 text-xs ${className}`}
-      >
-        <div className="mb-1 font-semibold text-text-primary">
-          {t("paiement_instructions.virement_titre")}
-        </div>
-        <div className="text-text-secondary">{COMPTE_BANCAIRE.titulaire}</div>
-        <div className="font-mono text-sm text-text-primary">{COMPTE_BANCAIRE.iban}</div>
-      </div>
-    );
-  }
+export default function PaymentInstructions({
+  mode,
+  referenz,
+  className = "",
+}: PaymentInstructionsProps) {
+  const { t, i18n } = useTranslation("common");
+  const { data, isLoading, isError } = useZahlungsdaten();
+  const sepa = mode === "virement_sepa";
+  const wert = sepa ? data?.iban : data?.paypal_email;
+  // Kein PayPal hinterlegt : nichts anzeigen. Eine fehlende IBAN dagegen offen sagen.
+  if (data && !wert && !sepa) return null;
+  const hinweis = i18n.language?.startsWith("fr")
+    ? data?.paypal_hinweis_fr
+    : data?.paypal_hinweis_de;
 
   return (
     <div
       className={`rounded-cid border border-text-tertiary/20 bg-bg-tertiary/40 p-3 text-xs ${className}`}
     >
       <div className="mb-1 font-semibold text-text-primary">
-        {t("paiement_instructions.paypal_titre")}
+        {t(sepa ? "paiement_instructions.virement_titre" : "paiement_instructions.paypal_titre")}
       </div>
-      <div className="font-mono text-sm text-text-primary">{COMPTE_PAYPAL.email}</div>
-      <div className="mt-1 text-status-warningText">{t("paiement_instructions.paypal_note")}</div>
+      {isLoading && <div className="text-text-tertiary">{t("paiement_instructions.laedt")}</div>}
+      {(isError || (data && !wert)) && (
+        <div className="text-status-dangerText">{t("paiement_instructions.fehlt")}</div>
+      )}
+      {data && wert && (
+        <>
+          {sepa && <div className="text-text-secondary">{data.kontoinhaber}</div>}
+          <div className="break-words font-mono text-sm text-text-primary">{wert}</div>
+          {sepa && (data.bic || data.bank) && (
+            <div className="text-text-secondary">
+              {[data.bic && `BIC ${data.bic}`, data.bank].filter(Boolean).join(" · ")}
+            </div>
+          )}
+          {referenz && (
+            <div className="mt-1 text-text-secondary">
+              {t("paiement_instructions.referenz")}{" "}
+              <span className="font-mono text-sm text-text-primary">{referenz}</span>
+            </div>
+          )}
+          {!sepa && hinweis && <div className="mt-1 text-status-warningText">{hinweis}</div>}
+        </>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@ export type TypeNotification =
   | "bienvenue"
   | "paiement_confirme"
   | "relance_cotisation"
+  | "zahlungshinweis"
+  | "zahlungsverbindung"
   | "evenement_invitation"
   | "evenement_rappel"
   | "boutique_commande_confirmee"

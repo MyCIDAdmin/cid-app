@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import ErinnerungsRegeln from "../../components/cotisations/ErinnerungsRegeln";
 import {
   useConfigurationsRelance,
   useCreerConfigurationRelance,
@@ -206,14 +207,18 @@ export default function ConfigurationRelancePage() {
       <h1 className="mb-4 text-xl font-bold text-text-primary">
         {t("configuration_relance.titre")}
       </h1>
-      <p className="mb-4 text-sm text-text-tertiary">{t("configuration_relance.sous_titre")}</p>
-
       {accessible && !modifiable && (
         <p className="mb-4 rounded-cid-lg bg-bg-tertiary px-4 py-2 text-sm text-text-secondary">
           {t("common:acces.lecture_seule_banniere")}
         </p>
       )}
 
+      <ErinnerungsRegeln modifiable={modifiable} />
+
+      <h2 className="text-base font-bold text-text-primary">
+        {t("configuration_relance.jahresbeitrag")}
+      </h2>
+      <p className="mb-3 text-sm text-text-tertiary">{t("configuration_relance.sous_titre")}</p>
       <NouvelleEcheanceForm modifiable={modifiable} />
 
       <div className="overflow-x-auto rounded-cid-lg bg-bg-primary shadow-sm">
