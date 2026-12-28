@@ -495,6 +495,16 @@
     "iban_bestaetigen": "Die neue IBAN gilt sofort für alle Mitglieder. Hast du sie mit dem Kontoauszug verglichen?",
     "speichern": "Speichern",
     "speichert": "Wird gespeichert …",
-    "gespeichert": "Gespeichert. Finanz- und Admin-Konten wurden informiert."
+    "gespeichert": "Gespeichert. Finanz- und Admin-Konten wurden informiert.",
+    "qr": {
+      "bank": "QR-Code Bankkonto",
+      "paypal": "QR-Code PayPal",
+      "keins": "Noch kein Bild",
+      "hochladen": "Bild hochladen",
+      "ersetzen": "Bild ersetzen",
+      "entfernen": "Bild entfernen",
+      "hinweis": "JPG, PNG oder WEBP, höchstens 10 MB. Mitglieder sehen das Bild sofort beim Bezahlen. Scanne es vorher selbst zur Probe.",
+      "wird_entfernt": "Das hinterlegte QR-Bild wird entfernt, weil es noch zu den alten Daten gehört. Lade danach ein neues hoch."
+    }
   }
 }

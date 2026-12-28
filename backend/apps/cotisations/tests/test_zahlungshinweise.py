@@ -1,13 +1,17 @@
 """Tests — Zahlungserinnerungen, Hinweise von Hand, Bank- und PayPal-Daten (2026-12-28)."""
 
+import io
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
 import pytest
 from django.core import mail
+from django.core.files.storage import FileSystemStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.utils import timezone
+from PIL import Image
 from rest_framework.test import APIClient
 
 from apps.accounts.models import AuditLogEntry, Role, User
@@ -336,3 +340,68 @@ def test_paypal_testen_meldet_ergebnis():
     assert admin.post(url).data["ok"] is False
     with patch("apps.cotisations.zahlungshinweis_views.teste_paypal_zugang"):
         assert admin.post(url).data["ok"] is True
+
+
+# --- QR-Bilder ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def _lokaler_speicher(tmp_path):
+    felder = [Zahlungsverbindung._meta.get_field(f) for f in ("qr_bank", "qr_paypal")]
+    vorher = [f.storage for f in felder]
+    for f in felder:
+        f.storage = FileSystemStorage(location=str(tmp_path), base_url="/media-test/")
+    yield tmp_path
+    for f, speicher in zip(felder, vorher):
+        f.storage = speicher
+
+
+def _png(name="qr.png"):
+    puffer = io.BytesIO()
+    Image.new("RGB", (60, 60), "white").save(puffer, "PNG")
+    return SimpleUploadedFile(name, puffer.getvalue(), "image/png")
+
+
+def _dateien(pfad):
+    return [p for p in pfad.rglob("*") if p.is_file()]
+
+
+def test_qr_bild_hochladen_ersetzen_anzeigen_entfernen(_lokaler_speicher):
+    _u, admin = _konto(Role.SUPER_ADMIN, "a@example.de")
+    _u, m = _konto(Role.MEMBRE, "m@example.de")
+    url = f"{VERBINDUNG}qr/bank/"
+    r = admin.post(url, {"bild": _png()}, format="multipart")
+    assert r.status_code == 200 and r.data["qr_bank_url"] and not r.data["qr_paypal_url"]
+    daten = m.get("/api/v1/cotisations/zahlungsdaten/").data
+    assert daten["qr_bank_url"] == r.data["qr_bank_url"] and daten["qr_paypal_url"] == ""
+    admin.post(url, {"bild": _png()}, format="multipart")
+    assert len(_dateien(_lokaler_speicher)) == 1
+    assert admin.delete(url).data["qr_bank_url"] == ""
+    assert not _dateien(_lokaler_speicher)
+    eintraege = AuditLogEntry.objects.filter(action="zahlungsverbindung_geaendert")
+    assert eintraege.count() == 3
+    assert eintraege.first().metadata["felder"] == ["qr_bank"]
+
+
+def test_neue_iban_entfernt_nur_das_bank_bild(_lokaler_speicher):
+    _u, admin = _konto(Role.SUPER_ADMIN, "a@example.de")
+    for art in ("bank", "paypal"):
+        admin.post(f"{VERBINDUNG}qr/{art}/", {"bild": _png()}, format="multipart")
+    unveraendert = admin.patch(VERBINDUNG, {"bank": "Neu"}, format="json")
+    assert unveraendert.data["qr_bank_url"]
+    r = admin.patch(VERBINDUNG, {"iban": "DE89370400440532013000"}, format="json")
+    assert r.data["qr_bank_url"] == "" and r.data["qr_paypal_url"]
+    assert len(_dateien(_lokaler_speicher)) == 1
+
+
+def test_qr_bild_nur_app_admin_und_nur_bilder(_lokaler_speicher):
+    _u, dg = _konto(Role.DIR_FINANCIER, "dg@example.de")
+    _u, admin = _konto(Role.SUPER_ADMIN, "a@example.de")
+    url = f"{VERBINDUNG}qr/paypal/"
+    assert dg.post(url, {"bild": _png()}, format="multipart").status_code == 403
+    assert dg.delete(url).status_code == 403
+    svg = SimpleUploadedFile("qr.png", b"<svg onload='alert(1)'/>", "image/png")
+    assert admin.post(url, {"bild": svg}, format="multipart").status_code == 400
+    falsch = admin.post(f"{VERBINDUNG}qr/iban/", {"bild": _png()}, format="multipart")
+    assert falsch.status_code == 404
+    assert not _dateien(_lokaler_speicher)

@@ -4,6 +4,7 @@
   GET/POST  zahlungshinweise/                 Protokoll bzw. Senden (je Quelle eigene Seite)
   GET       zahlungsdaten/                    IBAN, PayPal-Adresse für alle Angemeldeten
   GET/PATCH zahlungsverbindung/               Finanzdirektor liest, nur App-Administrator ändert
+  POST/DELETE zahlungsverbindung/qr/<bank|paypal>/ QR-Bild, nur App-Administrator
   POST      zahlungsverbindung/paypal-testen/ nur App-Administrator
 Die Zahlungsverbindung steht bewusst nicht in der Rollenmatrix : wer die IBAN ändern kann, kann
 Zahlungen umleiten."""
@@ -18,6 +19,7 @@ from rest_framework.viewsets import GenericViewSet
 
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import log_audit_event, users_role_at_least
+from apps.communaute.validators import valider_et_reencoder_photo
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
 from apps.rbac.models import NiveauAcces
@@ -155,6 +157,16 @@ class ZahlungshinweisView(APIView):
 # --- Bank- und PayPal-Daten -------------------------------------------------------------------
 
 
+def _bild_url(bild) -> str:
+    return bild.url if bild else ""
+
+
+def _bild_entfernen(verbindung, feld) -> None:
+    if getattr(verbindung, feld):
+        getattr(verbindung, feld).delete(save=False)
+        setattr(verbindung, feld, None)
+
+
 class ZahlungsverbindungSerializer(serializers.ModelSerializer):
     # Das Secret wird nur entgegengenommen. Leer lassen = unverändert ; löschen über das Flag.
     paypal_client_secret = serializers.CharField(
@@ -163,6 +175,8 @@ class ZahlungsverbindungSerializer(serializers.ModelSerializer):
     paypal_secret_loeschen = serializers.BooleanField(write_only=True, required=False)
     paypal_secret_gesetzt = serializers.SerializerMethodField()
     paypal_quelle = serializers.SerializerMethodField()
+    qr_bank_url = serializers.SerializerMethodField()
+    qr_paypal_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Zahlungsverbindung
@@ -181,11 +195,19 @@ class ZahlungsverbindungSerializer(serializers.ModelSerializer):
             "paypal_secret_gesetzt",
             "paypal_webhook_id",
             "paypal_quelle",
+            "qr_bank_url",
+            "qr_paypal_url",
             "updated_at",
         ]
         read_only_fields = ["updated_at"]
         # Eingabe mit Leerzeichen erlauben ; geprüft wird die Fassung ohne.
         extra_kwargs = {"iban": {"max_length": 50}}
+
+    def get_qr_bank_url(self, obj) -> str:
+        return _bild_url(obj.qr_bank)
+
+    def get_qr_paypal_url(self, obj) -> str:
+        return _bild_url(obj.qr_paypal)
 
     def get_paypal_secret_gesetzt(self, obj) -> bool:
         return secret_lesbar(obj.paypal_client_secret)
@@ -214,7 +236,33 @@ class ZahlungsverbindungSerializer(serializers.ModelSerializer):
             instance.paypal_client_secret = secret
         elif loeschen:
             instance.paypal_client_secret = ""
+        # Das QR-Bild gehört zum alten Konto : nicht stehen lassen.
+        for feld, qr in (("iban", "qr_bank"), ("paypal_email", "qr_paypal")):
+            if feld in validated_data and validated_data[feld] != getattr(instance, feld):
+                _bild_entfernen(instance, qr)
         return super().update(instance, validated_data)
+
+
+def melde_aenderung(urheber):
+    """Alle Finanz- und Admin-Konten erfahren davon, auch wer selbst geändert hat : so fällt
+    eine Änderung über ein übernommenes Konto auf."""
+    membre = getattr(urheber, "membre", None)
+    name = f"{membre.prenom} {membre.nom}" if membre else urheber.email
+    for konto in users_role_at_least(ROLE_LEVELS[Role.DIR_FINANCIER]):
+        fr = getattr(konto, "langue_preferee", "") == "fr"
+        notifier(
+            konto,
+            TypeNotification.ZAHLUNGSVERBINDUNG,
+            titre=(
+                "Coordonnées de paiement modifiées" if fr else "Zahlungsdaten des Vereins geändert"
+            ),
+            message=(
+                f"{name} a modifié les données bancaires ou PayPal. Merci de vérifier."
+                if fr
+                else f"{name} hat die Bank- oder PayPal-Daten geändert. Bitte prüfen."
+            ),
+            lien="/admin/zahlungsverbindungen",
+        )
 
 
 class ZahlungsverbindungView(APIView):
@@ -241,32 +289,42 @@ class ZahlungsverbindungView(APIView):
             serializer.save(modifie_par=request.user)
             # Nur die Feldnamen, nie Werte.
             log_audit_event("zahlungsverbindung_geaendert", user=request.user, felder=geaendert)
-            self._melden(request.user)
+            melde_aenderung(request.user)
         return Response(ZahlungsverbindungSerializer(Zahlungsverbindung.get_solo()).data)
 
+
+class QrBildSerializer(serializers.Serializer):
+    bild = serializers.ImageField()
+
+    def validate_bild(self, bild):
+        return valider_et_reencoder_photo(bild)
+
+
+class QrBildView(APIView):
+    """QR-Bild fürs Bankkonto oder PayPal hochladen (ersetzt das vorhandene) bzw. entfernen."""
+
+    permission_classes = [ZahlungsverbindungPermission]
+    http_method_names = ["post", "delete", "options"]
+
+    def post(self, request, art):
+        daten = QrBildSerializer(data=request.data)
+        daten.is_valid(raise_exception=True)
+        return self._setzen(request, f"qr_{art}", daten.validated_data["bild"])
+
+    def delete(self, request, art):
+        return self._setzen(request, f"qr_{art}", None)
+
     @staticmethod
-    def _melden(urheber):
-        """Alle Finanz- und Admin-Konten erfahren davon, auch wer selbst geändert hat : so fällt
-        eine Änderung über ein übernommenes Konto auf."""
-        membre = getattr(urheber, "membre", None)
-        name = f"{membre.prenom} {membre.nom}" if membre else urheber.email
-        for konto in users_role_at_least(ROLE_LEVELS[Role.DIR_FINANCIER]):
-            fr = getattr(konto, "langue_preferee", "") == "fr"
-            notifier(
-                konto,
-                TypeNotification.ZAHLUNGSVERBINDUNG,
-                titre=(
-                    "Coordonnées de paiement modifiées"
-                    if fr
-                    else "Zahlungsdaten des Vereins geändert"
-                ),
-                message=(
-                    f"{name} a modifié les données bancaires ou PayPal. Merci de vérifier."
-                    if fr
-                    else f"{name} hat die Bank- oder PayPal-Daten geändert. Bitte prüfen."
-                ),
-                lien="/admin/zahlungsverbindungen",
-            )
+    def _setzen(request, feld, bild):
+        verbindung = Zahlungsverbindung.get_solo()
+        if bild is not None or getattr(verbindung, feld):
+            _bild_entfernen(verbindung, feld)
+            setattr(verbindung, feld, bild)
+            verbindung.modifie_par = request.user
+            verbindung.save(update_fields=[feld, "modifie_par", "updated_at"])
+            log_audit_event("zahlungsverbindung_geaendert", user=request.user, felder=[feld])
+            melde_aenderung(request.user)
+        return Response(ZahlungsverbindungSerializer(verbindung).data)
 
 
 class PayPalTestView(APIView):
@@ -297,5 +355,7 @@ class ZahlungsdatenView(APIView):
                 "paypal_email": v.paypal_email,
                 "paypal_hinweis_de": v.paypal_hinweis_de,
                 "paypal_hinweis_fr": v.paypal_hinweis_fr,
+                "qr_bank_url": _bild_url(v.qr_bank),
+                "qr_paypal_url": _bild_url(v.qr_paypal),
             }
         )

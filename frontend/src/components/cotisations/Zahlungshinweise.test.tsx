@@ -29,6 +29,8 @@ const VERBINDUNG: Zahlungsverbindung = {
   paypal_email: "kasse@example.org",
   paypal_hinweis_de: "Hinweis DE",
   paypal_hinweis_fr: "Hinweis FR",
+  qr_bank_url: "",
+  qr_paypal_url: "",
   paypal_modus: "sandbox",
   paypal_client_id: "",
   paypal_webhook_id: "",
@@ -119,6 +121,26 @@ describe("ZahlungsverbindungPage", () => {
     expect(frage).toHaveBeenCalledTimes(2);
   });
 
+  it("lädt ein QR-Bild hoch und warnt, dass eine neue IBAN es entfernt", async () => {
+    alsRolle("super_admin");
+    const frage = vi.spyOn(window, "confirm").mockReturnValue(false);
+    mock.setzeQrBild.mockResolvedValue({ ...VERBINDUNG, qr_bank_url: "https://bild/qr.png" });
+    renderWithProviders(<ZahlungsverbindungPage />);
+    const datei = new File(["x"], "qr.png", { type: "image/png" });
+    fireEvent.change(await screen.findByLabelText("zahlungsverbindung.qr.bank"), {
+      target: { files: [datei] },
+    });
+    expect(await screen.findByRole("img")).toHaveAttribute("src", "https://bild/qr.png");
+    expect(mock.setzeQrBild).toHaveBeenCalledWith("bank", datei);
+
+    fireEvent.change(screen.getByLabelText("zahlungsverbindung.feld.iban"), {
+      target: { value: "FR1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "zahlungsverbindung.speichern" }));
+    expect(frage.mock.calls[0][0]).toContain("zahlungsverbindung.qr.wird_entfernt");
+    expect(mock.aendereZahlungsverbindung).not.toHaveBeenCalled();
+  });
+
   it("Finanzdirektor sieht die Daten, kann sie aber nicht ändern", async () => {
     alsRolle("dir_financier");
     renderWithProviders(<ZahlungsverbindungPage />);
@@ -133,6 +155,19 @@ describe("PaymentInstructions", () => {
     renderWithProviders(<PaymentInstructions mode="virement_sepa" referenz="CID-1234" />);
     expect(await screen.findByText("DE38 1009")).toBeInTheDocument();
     expect(screen.getByText("CID-1234")).toBeInTheDocument();
+  });
+
+  it("zeigt das passende QR-Bild nur, wenn eines hinterlegt ist", async () => {
+    mock.getZahlungsdaten.mockResolvedValue({
+      ...VERBINDUNG,
+      qr_paypal_url: "https://bild/pp.png",
+    });
+    const { unmount } = renderWithProviders(<PaymentInstructions mode="paypal" />);
+    expect(await screen.findByRole("img")).toHaveAttribute("src", "https://bild/pp.png");
+    unmount();
+    renderWithProviders(<PaymentInstructions mode="virement_sepa" />);
+    await screen.findByText(VERBINDUNG.iban);
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("zeigt bei einem Ladefehler keine veralteten Kontodaten", async () => {

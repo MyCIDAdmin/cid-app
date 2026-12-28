@@ -85,9 +85,9 @@
  * Aufklappen. Eine stornierte oder abgelaufene Mitgliedschaft erscheint als neutrale Karte
  * „Deine letzte Mitgliedschaft“, der Beitragsbereich bleibt für Nicht-Mitglieder eingeklappt.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import Akkordeon from "../../components/adhesions/Akkordeon";
 import FamilienBereich from "../../components/adhesions/FamilienBereich";
@@ -176,6 +176,15 @@ export default function MonAdhesionPage() {
   // (comme le stepper de cotisations) — acceptable pour ce périmètre.
   const campagnesQuery = useCampagnes();
   const mesSouscriptions = useMesSouscriptions();
+
+  // „Bestätigen und bezahlen“, Zahlungshinweise und Beitragsaktionen führen mit ?paiement= bzw.
+  // ?aktion= hierher : den Zahlungsbereich dann aufklappen und in den Blick holen.
+  const [searchParams] = useSearchParams();
+  const zurZahlung = searchParams.has("paiement") || searchParams.has("aktion");
+  const geladen = !campagneActive.isLoading && !mesSouscriptions.isLoading;
+  useEffect(() => {
+    if (zurZahlung && geladen) document.getElementById("beitrag")?.scrollIntoView?.();
+  }, [zurZahlung, geladen]);
   const souscrireMutation = useSouscrire();
   const uploaderJustificatifMutation = useUploaderJustificatif();
   const annulerMutation = useAnnulerSouscription();
@@ -651,8 +660,9 @@ export default function MonAdhesionPage() {
       )}
 
       <Akkordeon
+        id="beitrag"
         titel={t("bereich.beitrag")}
-        offen={!!souscriptionActuelle && !dejaPayee && !beendet}
+        offen={zurZahlung || (!!souscriptionActuelle && !dejaPayee && !beendet)}
       >
         <PaiementStepper />
       </Akkordeon>

@@ -44,7 +44,12 @@ export interface Zahlungsdaten {
   paypal_email: string;
   paypal_hinweis_de: string;
   paypal_hinweis_fr: string;
+  /** Adresse des hochgeladenen QR-Bilds, leer ohne Bild. */
+  qr_bank_url: string;
+  qr_paypal_url: string;
 }
+
+export type QrArt = "bank" | "paypal";
 
 export interface Zahlungsverbindung extends Zahlungsdaten {
   paypal_modus: "sandbox" | "live";
@@ -57,7 +62,10 @@ export interface Zahlungsverbindung extends Zahlungsdaten {
 }
 
 export type ZahlungsverbindungPatch = Partial<
-  Omit<Zahlungsverbindung, "paypal_secret_gesetzt" | "paypal_quelle" | "updated_at">
+  Omit<
+    Zahlungsverbindung,
+    "paypal_secret_gesetzt" | "paypal_quelle" | "qr_bank_url" | "qr_paypal_url" | "updated_at"
+  >
 > & { paypal_client_secret?: string; paypal_secret_loeschen?: boolean };
 
 export interface PayPalTest {

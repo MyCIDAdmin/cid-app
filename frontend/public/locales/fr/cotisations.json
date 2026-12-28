@@ -495,6 +495,16 @@
     "iban_bestaetigen": "Le nouvel IBAN s'applique immédiatement à tous les membres. L'avez-vous comparé avec le relevé de compte ?",
     "speichern": "Enregistrer",
     "speichert": "Enregistrement…",
-    "gespeichert": "Enregistré. Les comptes finances et administration ont été informés."
+    "gespeichert": "Enregistré. Les comptes finances et administration ont été informés.",
+    "qr": {
+      "bank": "QR code du compte bancaire",
+      "paypal": "QR code PayPal",
+      "keins": "Aucune image",
+      "hochladen": "Ajouter une image",
+      "ersetzen": "Remplacer l'image",
+      "entfernen": "Supprimer l'image",
+      "hinweis": "JPG, PNG ou WEBP, 10 Mo au maximum. Les membres voient l'image immédiatement au moment de payer. Scannez-la d'abord vous-même pour vérifier.",
+      "wird_entfernt": "L'image du QR code sera supprimée, car elle correspond aux anciennes données. Ajoutez-en une nouvelle ensuite."
+    }
   }
 }

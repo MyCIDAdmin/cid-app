@@ -957,7 +957,8 @@
     "schritte": [
       "Vérifier les coordonnées que les membres voient au moment de payer.",
       "Enregistrer les modifications. Seul l'administrateur de l'application peut le faire.",
-      "Vérifier les identifiants PayPal avec « Tester la connexion »."
+      "Vérifier les identifiants PayPal avec « Tester la connexion ».",
+      "Si besoin, ajouter une image du QR code après l'avoir scannée soi-même pour vérifier."
     ],
     "workflows": [
       {

@@ -7,6 +7,7 @@ import type {
   ErinnerungsRegelPatch,
   HinweisQuelle,
   HinweisSendenPayload,
+  QrArt,
   ZahlungsverbindungPatch,
 } from "../types/zahlungshinweis";
 
@@ -63,6 +64,17 @@ export function useAendereZahlungsverbindung() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: ZahlungsverbindungPatch) => api.aendereZahlungsverbindung(payload),
+    onSuccess: (daten) => {
+      queryClient.setQueryData(keys.verbindung, daten);
+      return queryClient.invalidateQueries({ queryKey: keys.daten });
+    },
+  });
+}
+
+export function useSetzeQrBild(art: QrArt) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (datei: File | null) => api.setzeQrBild(art, datei),
     onSuccess: (daten) => {
       queryClient.setQueryData(keys.verbindung, daten);
       return queryClient.invalidateQueries({ queryKey: keys.daten });

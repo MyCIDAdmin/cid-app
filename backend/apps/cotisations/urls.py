@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, re_path
 from rest_framework.routers import DefaultRouter
 
 from .views import ArticleCatalogueViewSet, ConfigurationRelanceViewSet, CotisationViewSet
@@ -13,6 +13,7 @@ from .zahlungseingang_views import (
 from .zahlungshinweis_views import (
     ErinnerungsRegelViewSet,
     PayPalTestView,
+    QrBildView,
     ZahlungsdatenView,
     ZahlungshinweisView,
     ZahlungsverbindungView,
@@ -37,6 +38,9 @@ urlpatterns = [
     path("zahlungshinweise/", ZahlungshinweisView.as_view(), name="zahlungshinweise"),
     path("zahlungsdaten/", ZahlungsdatenView.as_view(), name="zahlungsdaten"),
     path("zahlungsverbindung/", ZahlungsverbindungView.as_view(), name="zahlungsverbindung"),
+    re_path(
+        r"^zahlungsverbindung/qr/(?P<art>bank|paypal)/$", QrBildView.as_view(), name="zahlungs-qr"
+    ),
     path("zahlungsverbindung/paypal-testen/", PayPalTestView.as_view(), name="paypal-testen"),
     path(
         "import-zahlungen/pruefen/",

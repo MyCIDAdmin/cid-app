@@ -77,6 +77,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from encrypted_model_fields.fields import EncryptedCharField
 
+from apps.adhesions.storage import JustificatifsStorage
+
 
 class TypeArticle(models.TextChoices):
     """Article payé — FDD §3.2 étape 1 "Sélection" du stepper."""
@@ -741,6 +743,11 @@ class Zahlungshinweis(models.Model):
         return f"{self.get_quelle_display()} {self.objekt_id} — {self.membre}"
 
 
+def zahlungs_qr_pfad(instance, filename):
+    # Privater Bucket (signierte Adressen) ; den Dateinamen vergibt der Validator neu.
+    return f"zahlungs-qr/{filename}"
+
+
 class Zahlungsverbindung(models.Model):
     """Bank- und PayPal-Daten des Vereins, in der App änderbar (nur App-Administrator). Eine Zeile
     (pk=1). Das PayPal-Secret liegt verschlüsselt (SECRET_FIELD_KEY) und verlässt den Server nie
@@ -766,6 +773,15 @@ class Zahlungsverbindung(models.Model):
         max_length=300,
         blank=True,
         default="Merci d'envoyer en tant qu'« Amis et Famille » afin d'éviter des frais.",
+    )
+
+    # QR-Bilder zum Scannen beim Bezahlen (Wunsch Ghazi, 2026-12-28). Ändert sich die IBAN bzw. die
+    # PayPal-Adresse, wird das zugehörige Bild entfernt : es würde sonst aufs alte Konto zeigen.
+    qr_bank = models.ImageField(
+        upload_to=zahlungs_qr_pfad, storage=JustificatifsStorage(), null=True, blank=True
+    )
+    qr_paypal = models.ImageField(
+        upload_to=zahlungs_qr_pfad, storage=JustificatifsStorage(), null=True, blank=True
     )
 
     paypal_modus = models.CharField(

@@ -6,6 +6,7 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import QrBildFeld from "../../components/cotisations/QrBildFeld";
 import {
   useAendereZahlungsverbindung,
   useTestePayPal,
@@ -69,7 +70,13 @@ function Formular({ daten, darfAendern }: { daten: Zahlungsverbindung; darfAende
   function speichern(e: FormEvent) {
     e.preventDefault();
     if (!geaendert) return;
-    if ("iban" in patch && !window.confirm(t("zahlungsverbindung.iban_bestaetigen"))) return;
+    const fragen = [
+      "iban" in patch && t("zahlungsverbindung.iban_bestaetigen"),
+      (("iban" in patch && daten.qr_bank_url) ||
+        ("paypal_email" in patch && daten.qr_paypal_url)) &&
+        t("zahlungsverbindung.qr.wird_entfernt"),
+    ].filter(Boolean);
+    if (fragen.length > 0 && !window.confirm(fragen.join("\n\n"))) return;
     uebernehmen(patch);
   }
 
@@ -97,6 +104,7 @@ function Formular({ daten, darfAendern }: { daten: Zahlungsverbindung; darfAende
         {feld("iban")}
         {feld("bic")}
         {feld("bank")}
+        <QrBildFeld art="bank" url={daten.qr_bank_url} darfAendern={darfAendern} />
       </Karte>
 
       <Karte
@@ -107,6 +115,7 @@ function Formular({ daten, darfAendern }: { daten: Zahlungsverbindung; darfAende
         <div className="hidden md:block" />
         {feld("paypal_hinweis_de")}
         {feld("paypal_hinweis_fr")}
+        <QrBildFeld art="paypal" url={daten.qr_paypal_url} darfAendern={darfAendern} />
       </Karte>
 
       <Karte titel={t("zahlungsverbindung.api_titel")} text={t("zahlungsverbindung.api_text")}>

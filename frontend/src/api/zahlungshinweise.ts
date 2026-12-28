@@ -8,6 +8,7 @@ import type {
   HinweisQuelle,
   HinweisSendenPayload,
   PayPalTest,
+  QrArt,
   Zahlungsdaten,
   Zahlungshinweis,
   Zahlungsverbindung,
@@ -62,4 +63,13 @@ export async function aendereZahlungsverbindung(
 
 export async function testePayPal(): Promise<PayPalTest> {
   return (await apiClient.post<PayPalTest>(`${BASIS}/zahlungsverbindung/paypal-testen/`)).data;
+}
+
+/** `null` entfernt das Bild. */
+export async function setzeQrBild(art: QrArt, datei: File | null): Promise<Zahlungsverbindung> {
+  const url = `${BASIS}/zahlungsverbindung/qr/${art}/`;
+  if (!datei) return (await apiClient.delete<Zahlungsverbindung>(url)).data;
+  const formData = new FormData();
+  formData.append("bild", datei);
+  return (await apiClient.post<Zahlungsverbindung>(url, formData)).data;
 }
