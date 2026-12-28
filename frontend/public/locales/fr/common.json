@@ -85,7 +85,11 @@
     "paypal_titre": "Compte PayPal",
     "laedt": "Chargement…",
     "fehlt": "Ces informations ne sont pas disponibles pour le moment. Merci de réessayer plus tard.",
-    "referenz": "Référence :"
+    "referenz": "Référence :",
+    "qr_bank": "QR code pour le virement",
+    "qr_paypal": "QR code pour PayPal",
+    "qr_bank_text": "Scannez avec votre application bancaire. Vérifiez le montant et la référence.",
+    "qr_paypal_text": "Scannez avec l'appareil photo ou l'application PayPal. Vérifiez le montant."
   },
   "partage": {
     "bouton_aria": "Partager",

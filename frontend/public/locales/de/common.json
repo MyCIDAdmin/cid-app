@@ -85,7 +85,11 @@
     "paypal_titre": "PayPal-Konto",
     "laedt": "Wird geladen …",
     "fehlt": "Die Angaben sind gerade nicht verfügbar. Bitte versuche es später noch einmal.",
-    "referenz": "Verwendungszweck:"
+    "referenz": "Verwendungszweck:",
+    "qr_bank": "QR-Code für die Überweisung",
+    "qr_paypal": "QR-Code für PayPal",
+    "qr_bank_text": "Mit der Banking-App scannen. Prüfe Betrag und Verwendungszweck.",
+    "qr_paypal_text": "Mit der Handy-Kamera oder der PayPal-App scannen. Prüfe den Betrag."
   },
   "partage": {
     "bouton_aria": "Teilen",

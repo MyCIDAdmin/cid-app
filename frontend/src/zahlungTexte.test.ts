@@ -9,7 +9,7 @@ import fr from "../public/locales/fr/cotisations.json";
 
 const QUELLEN = import.meta.glob(
   [
-    "./components/cotisations/{ErinnerungsRegeln,HinweisButton,ZahlungshinweisDialog}.tsx",
+    "./components/cotisations/{ErinnerungsRegeln,HinweisButton,QrBildFeld,ZahlungshinweisDialog}.tsx",
     "./pages/admin/ZahlungsverbindungPage.tsx",
     "./pages/cotisations/CotisationsEnAttentePage.tsx",
   ],

@@ -23,8 +23,9 @@ export default function PaymentInstructions({
   const { data, isLoading, isError } = useZahlungsdaten();
   const sepa = mode === "virement_sepa";
   const wert = sepa ? data?.iban : data?.paypal_email;
+  const qr = sepa ? data?.qr_bank_url : data?.qr_paypal_url;
   // Kein PayPal hinterlegt : nichts anzeigen. Eine fehlende IBAN dagegen offen sagen.
-  if (data && !wert && !sepa) return null;
+  if (data && !wert && !qr && !sepa) return null;
   const hinweis = i18n.language?.startsWith("fr")
     ? data?.paypal_hinweis_fr
     : data?.paypal_hinweis_de;
@@ -37,7 +38,7 @@ export default function PaymentInstructions({
         {t(sepa ? "paiement_instructions.virement_titre" : "paiement_instructions.paypal_titre")}
       </div>
       {isLoading && <div className="text-text-tertiary">{t("paiement_instructions.laedt")}</div>}
-      {(isError || (data && !wert)) && (
+      {(isError || (data && !wert && !qr)) && (
         <div className="text-status-dangerText">{t("paiement_instructions.fehlt")}</div>
       )}
       {data && wert && (
@@ -57,6 +58,21 @@ export default function PaymentInstructions({
           )}
           {!sepa && hinweis && <div className="mt-1 text-status-warningText">{hinweis}</div>}
         </>
+      )}
+      {qr && (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {/* Heller Rand : dunkler Modus und transparente Bilder bleiben scanbar. */}
+          <img
+            src={qr}
+            alt={t(sepa ? "paiement_instructions.qr_bank" : "paiement_instructions.qr_paypal")}
+            className="h-40 w-40 rounded-cid bg-white object-contain p-2"
+          />
+          <span className="max-w-[14rem] text-text-secondary">
+            {t(
+              sepa ? "paiement_instructions.qr_bank_text" : "paiement_instructions.qr_paypal_text",
+            )}
+          </span>
+        </div>
       )}
     </div>
   );

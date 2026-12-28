@@ -966,7 +966,7 @@ describe("MonAdhesionPage", () => {
       isError: false,
     } as unknown as ReturnType<typeof useAdhesionsHooks.useSouscrire>);
 
-    renderWithProviders(<MonAdhesionPage />);
+    const { unmount } = renderWithProviders(<MonAdhesionPage />);
 
     expect(screen.getByText("angebote.letzte_mitgliedschaft")).toBeInTheDocument();
     expect(screen.queryByText("hero.titre")).toBeNull();
@@ -974,6 +974,11 @@ describe("MonAdhesionPage", () => {
     expect(document.querySelector('[data-angebot="o1"]')).not.toBeNull();
     const beitrag = screen.getByText("bereich.beitrag").closest("details");
     expect(beitrag).not.toHaveAttribute("open");
+
+    // Mit ?paiement= (Zahlungshinweis, „Bestätigen und bezahlen“) ist er dagegen offen.
+    unmount();
+    renderWithProviders(<MonAdhesionPage />, { route: "/?paiement=c1" });
+    expect(screen.getByText("bereich.beitrag").closest("details")).toHaveAttribute("open");
   });
 
   it("zeigt den übersetzten Angebotsnamen auch in Statuskachel und Verlauf", () => {

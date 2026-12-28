@@ -957,7 +957,8 @@
     "schritte": [
       "Die Kontodaten prüfen, die Mitglieder beim Bezahlen sehen.",
       "Änderungen speichern. Das kann nur der App-Administrator.",
-      "Die PayPal-Zugangsdaten mit „Verbindung testen“ prüfen."
+      "Die PayPal-Zugangsdaten mit „Verbindung testen“ prüfen.",
+      "Bei Bedarf ein Bild des QR-Codes hochladen und vorher selbst zur Probe scannen."
     ],
     "workflows": [
       {
