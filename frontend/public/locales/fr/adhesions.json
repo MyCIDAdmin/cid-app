@@ -517,7 +517,9 @@
     "adresse": "Adresse",
     "land": "Pays",
     "bestaetigen": "Mes données personnelles sont correctes et à jour.",
-    "pflicht": "Veuillez d'abord confirmer que vos données sont correctes."
+    "pflicht": "Veuillez d'abord confirmer que vos données sont correctes.",
+    "kein_profil": "Votre profil n'a pas pu être chargé. Sans profil, il n'est pas possible de choisir une offre. Réessayez ou contactez le bureau.",
+    "erneut": "Réessayer"
   },
   "erweitern": {
     "titel": "Étendre mon adhésion",

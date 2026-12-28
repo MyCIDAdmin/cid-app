@@ -168,8 +168,8 @@
   },
   "modules_hilfe": {
     "membres": {
-      "lecture": "Eigene Mitgliederkarte ansehen.",
-      "ecriture": "Eigene Karte ändern. Alle Karten sehen, anlegen und löschen regeln die Verwaltungsseiten Mitglieder."
+      "lecture": "Mitgliederkarte über die Mitgliederseiten ansehen. Das eigene Profil („Mein Profil“) sieht und ändert jedes Konto immer.",
+      "ecriture": "Eigene Karte dort ändern. Alle Karten sehen, anlegen und löschen regeln die Verwaltungsseiten Mitglieder."
     },
     "cotisations": {
       "lecture": "Eigene Zahlungen und Fälligkeiten ansehen.",

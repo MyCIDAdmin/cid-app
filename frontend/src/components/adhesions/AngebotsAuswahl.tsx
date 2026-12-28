@@ -170,6 +170,8 @@ export default function AngebotsAuswahl({
   const { t, i18n } = useTranslation("adhesions");
   const [gruppe, setGruppe] = useState<ZielGruppe | null>(null);
   const [typ, setTyp] = useState<TypeRabais | null>(null);
+  const [bestaetigungFehlt, setBestaetigungFehlt] = useState(false);
+  const datenRef = useRef<HTMLDivElement>(null);
   const listeRef = useRef<HTMLDivElement>(null);
   const spalten = useSpalten(listeRef, angebote.length, KACHEL_MIN, KACHEL_ABSTAND);
 
@@ -241,9 +243,21 @@ export default function AngebotsAuswahl({
     : 0;
   const auswahlPreis = auswahlRabatt ? preisNachRabatt(auswahlListe, auswahlRabatt) : auswahlListe;
   const kannAbsenden =
-    !wirdGesendet &&
-    (datenSchonBestaetigt || datenBestaetigt) &&
-    (!auswahl?.ist_familienpaket || familieVollstaendig(familie));
+    !wirdGesendet && (!auswahl?.ist_familienpaket || familieVollstaendig(familie));
+
+  // Fehlt nur noch die Bestätigung der Daten, bleibt der Knopf bedienbar und führt dorthin
+  // (vorher war er ohne Erklärung gesperrt).
+  function absenden() {
+    if (datenSchonBestaetigt || datenBestaetigt) {
+      onAbsenden();
+      return;
+    }
+    setBestaetigungFehlt(true);
+    datenRef.current?.scrollIntoView?.({ block: "center" });
+    datenRef.current
+      ?.querySelector<HTMLInputElement>("input[type=checkbox]")
+      ?.focus({ preventScroll: true });
+  }
 
   return (
     <div>
@@ -362,6 +376,15 @@ export default function AngebotsAuswahl({
             <label
               key={offre.id}
               data-angebot={offre.id}
+              // Der Browser holt das (unsichtbare) Auswahlfeld oben in der Kachel in den Blick, sobald
+              // es den Fokus bekommt : die Seite sprang beim Antippen. Deshalb Fokus ohne Scrollen.
+              onClick={(e) => {
+                const feld = e.currentTarget.control;
+                if (!feld || e.target === feld) return;
+                e.preventDefault();
+                feld.focus({ preventScroll: true });
+                if (!sel) waehlen(offre);
+              }}
               className={`relative flex w-[78%] min-w-[15rem] shrink-0 cursor-pointer snap-start flex-col rounded-cid-lg border-t-4 bg-bg-primary p-4 shadow-sm transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ca sm:w-auto sm:min-w-0 ${
                 akzent >= 0 ? ACCENTS_OFFRE[akzent] : ACCENT_NEUTRE
               } ${sel ? "ring-2 ring-ca" : "hover:shadow-md"} ${
@@ -581,7 +604,13 @@ export default function AngebotsAuswahl({
           )}
 
           {!datenSchonBestaetigt && (
-            <DatenBestaetigung bestaetigt={datenBestaetigt} onAendern={onDatenBestaetigt} />
+            <div ref={datenRef}>
+              <DatenBestaetigung
+                bestaetigt={datenBestaetigt}
+                onAendern={onDatenBestaetigt}
+                fehlt={bestaetigungFehlt && !datenBestaetigt}
+              />
+            </div>
           )}
 
           {fehler != null &&
@@ -638,7 +667,7 @@ export default function AngebotsAuswahl({
             </button>
             <button
               type="button"
-              onClick={onAbsenden}
+              onClick={absenden}
               disabled={!kannAbsenden}
               className="rounded-cid bg-ca px-4 py-2 text-sm font-semibold text-white hover:bg-cad disabled:opacity-40"
             >
