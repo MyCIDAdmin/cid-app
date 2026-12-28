@@ -29,13 +29,22 @@ import type {
   CampagneAdhesion,
   CouleurOffre,
   KartenStil,
+  OffreAdhesion,
   OffreCreatePayload,
 } from "../../types/adhesion";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { KARTEN_STILE } from "./kartenstile";
+import BasisAuswahl from "./BasisAuswahl";
 import FamilieKonfig from "./FamilieKonfig";
 import RabaisManager from "./RabaisManager";
-import { nachPreis, preisNachRabatt, rabaisBezeichnung, rabattWert } from "./angebotsLogik";
+import {
+  basisName,
+  moeglicheBasis,
+  nachPreis,
+  preisNachRabatt,
+  rabaisBezeichnung,
+  rabattWert,
+} from "./angebotsLogik";
 import { formatEuro } from "./familienpreis";
 import VorteileEditor from "./VorteileEditor";
 import { vorteileFuerSpeichern } from "./vorteile";
@@ -61,6 +70,7 @@ function formulaireInitial(
     visible: true,
     ordre: 0,
     avantages: [],
+    basiert_auf: null,
   };
 }
 
@@ -81,14 +91,16 @@ export default function OffresManager({
   const [offreDepliee, setOffreDepliee] = useState<string | null>(null);
   // Vorteile bestehender Angebote : je ein Entwurf, gespeichert erst per Knopf.
   const [vorteileOffen, setVorteileOffen] = useState<string | null>(null);
+  const [basisEntwurf, setBasisEntwurf] = useState<string | null>(null);
   const [vorteileEntwurf, setVorteileEntwurf] = useState<AvantageOffre[]>([]);
 
-  function vorteileOeffnen(offre: { id: string; avantages: AvantageOffre[] }) {
+  function vorteileOeffnen(offre: OffreAdhesion) {
     if (vorteileOffen === offre.id) {
       setVorteileOffen(null);
       return;
     }
     modifierMutation.reset();
+    setBasisEntwurf(offre.basiert_auf ?? null);
     setVorteileEntwurf(
       offre.avantages
         .slice()
@@ -101,7 +113,10 @@ export default function OffresManager({
   function vorteileSpeichern(offreId: string) {
     if (!modifiable) return;
     modifierMutation.mutate(
-      { id: offreId, payload: { avantages: vorteileFuerSpeichern(vorteileEntwurf) } },
+      {
+        id: offreId,
+        payload: { avantages: vorteileFuerSpeichern(vorteileEntwurf), basiert_auf: basisEntwurf },
+      },
       { onSuccess: () => setVorteileOffen(null) },
     );
   }
@@ -166,6 +181,11 @@ export default function OffresManager({
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="flex flex-1 flex-wrap items-center gap-2 font-semibold text-text-primary">
                 {offre.nom}
+                {offre.basiert_auf && (
+                  <span className="rounded-full bg-bg-tertiary px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                    {t("admin_offres.basis_chip", { name: basisName(offre, campagne.offres) })}
+                  </span>
+                )}
                 {/* Rabatte ohne Aufklappen sichtbar, mit dem Preis danach. */}
                 {offre.rabais.map((r) => (
                   <span
@@ -332,8 +352,21 @@ export default function OffresManager({
             </div>
             {vorteileOffen === offre.id && (
               <div className="mt-2 border-t border-text-tertiary/10 pt-2">
+                {!offre.ist_familienpaket && (
+                  <BasisAuswahl
+                    id={`basis-${offre.id}`}
+                    wert={basisEntwurf}
+                    moeglich={moeglicheBasis(campagne.offres, offre)}
+                    onChange={setBasisEntwurf}
+                    disabled={!modifiable}
+                  />
+                )}
                 <h4 className="mb-1 text-[11px] font-bold text-text-primary">
-                  {t("admin_offres.avantages_label")}
+                  {t(
+                    basisEntwurf
+                      ? "admin_offres.vorteile_zusaetzlich"
+                      : "admin_offres.avantages_label",
+                  )}
                 </h4>
                 <VorteileEditor
                   werte={vorteileEntwurf}
@@ -369,6 +402,11 @@ export default function OffresManager({
             {offreDepliee === offre.id && <RabaisManager offre={offre} modifiable={modifiable} />}
           </div>
         ))}
+        {supprimerMutation.isError && (
+          <p role="alert" className="text-xs text-status-dangerText">
+            {extractApiErrorMessage(supprimerMutation.error, t("admin_offres.erreur"))}
+          </p>
+        )}
         {campagne.offres.length === 0 && (
           <p className="text-xs text-text-tertiary">{t("admin_offres.aucune")}</p>
         )}
@@ -426,8 +464,19 @@ export default function OffresManager({
           />
         </div>
         <div className="md:col-span-2">
+          <BasisAuswahl
+            id={`basis-neu-${campagne.id}`}
+            wert={form.basiert_auf ?? null}
+            moeglich={moeglicheBasis(campagne.offres)}
+            onChange={(basiert_auf) => setForm({ ...form, basiert_auf })}
+            disabled={!modifiable}
+          />
           <div className="mb-1 block text-[10px] text-text-tertiary">
-            {t("admin_offres.avantages_label")}
+            {t(
+              form.basiert_auf
+                ? "admin_offres.vorteile_zusaetzlich"
+                : "admin_offres.avantages_label",
+            )}
           </div>
           <VorteileEditor
             werte={form.avantages}

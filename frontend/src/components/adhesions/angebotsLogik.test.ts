@@ -7,6 +7,7 @@ import {
   ersparnis,
   gruppenMitAngebot,
   monateBis,
+  moeglicheBasis,
   monatspreis,
   nachPreis,
   passtZu,
@@ -167,7 +168,7 @@ describe("Preis und Dauer", () => {
 });
 
 describe("Vergleichstabelle", () => {
-  it("gleicht Vorteile über das Symbol ab und fällt bei Häkchen auf den Text zurück", () => {
+  it("gleicht Vorteile über den Text ab, nicht über das Symbol", () => {
     const a = offre({
       id: "a",
       avantages: [
@@ -189,11 +190,31 @@ describe("Vergleichstabelle", () => {
       "Mitgliedskarte",
       "Shop −5 %",
       "Newsletter",
+      "Shop −10 %",
       "Reisen",
     ]);
-    expect(zeilen[1].enthalten).toEqual({ a: true, b: true });
+    expect(zeilen[0].enthalten).toEqual({ a: true, b: true });
+    expect(zeilen[1].enthalten).toEqual({ a: true, b: false });
     expect(zeilen[2].enthalten).toEqual({ a: true, b: false });
     expect(zeilen[3].enthalten).toEqual({ a: false, b: true });
+  });
+
+  it("zeigt geerbte Vorteile auch beim aufbauenden Angebot", () => {
+    const basic = offre({
+      id: "b",
+      avantages: [{ ordre: 1, texte_fr: "Tickets", icone: "ticket" }],
+    });
+    const plus = offre({
+      id: "p",
+      basiert_auf: "b",
+      vorteile_geerbt: [{ ordre: 1, texte_fr: "Tickets", icone: "ticket" }],
+      avantages: [{ ordre: 1, texte_fr: "Abo", icone: "ticket" }],
+    });
+    const zeilen = vergleichsZeilen([basic, plus]);
+    expect(zeilen.map((z) => [z.text, z.enthalten.b, z.enthalten.p])).toEqual([
+      ["Tickets", true, true],
+      ["Abo", false, true],
+    ]);
   });
 });
 
@@ -212,5 +233,19 @@ describe("nachPreis", () => {
     const angebote = [gold, paket, plus, basic];
     expect(nachPreis(angebote).map((o) => o.id)).toEqual(["b", "f", "p", "g"]);
     expect(angebote[0].id).toBe("g");
+  });
+});
+
+describe("moeglicheBasis", () => {
+  it("bietet weder das Angebot selbst, noch aufbauende Angebote, noch Familienpakete an", () => {
+    const basic = offre({ id: "b", prix_plein: "80.00" });
+    const plus = offre({ id: "p", prix_plein: "120.00", basiert_auf: "b" });
+    const gold = offre({ id: "g", prix_plein: "1000.00", basiert_auf: "p" });
+    const paket = offre({ id: "f", ist_familienpaket: true });
+    const alle = [gold, paket, plus, basic];
+    expect(moeglicheBasis(alle, basic).map((o) => o.id)).toEqual([]);
+    expect(moeglicheBasis(alle, plus).map((o) => o.id)).toEqual(["b"]);
+    expect(moeglicheBasis(alle, gold).map((o) => o.id)).toEqual(["b", "p"]);
+    expect(moeglicheBasis(alle).map((o) => o.id)).toEqual(["b", "p", "g"]);
   });
 });

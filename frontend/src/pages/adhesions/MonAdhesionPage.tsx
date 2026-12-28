@@ -90,7 +90,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Akkordeon from "../../components/adhesions/Akkordeon";
-import { nachPreis } from "../../components/adhesions/angebotsLogik";
+import { alleVorteile, nachPreis } from "../../components/adhesions/angebotsLogik";
 import FamilienBereich from "../../components/adhesions/FamilienBereich";
 import AngebotsAuswahl from "../../components/adhesions/AngebotsAuswahl";
 import { LEERE_FAMILIE, type FamilienEingabe } from "../../components/adhesions/familienpreis";
@@ -249,7 +249,10 @@ export default function MonAdhesionPage() {
   const justificatifActuel = souscriptionActuelle?.justificatif ?? null;
 
   const vorteile = souscriptionActuelle
-    ? vorteileMitDarstellung(souscriptionActuelle.snapshot_avantages, offreActuelle?.avantages)
+    ? vorteileMitDarstellung(
+        souscriptionActuelle.snapshot_avantages,
+        offreActuelle && alleVorteile(offreActuelle),
+      )
     : [];
 
   // Auswahl einer Kachel (Radio-Verhalten) ; `null` hebt sie auf. Ein Rabatt aus den Chips über den

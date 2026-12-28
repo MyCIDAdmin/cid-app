@@ -67,7 +67,12 @@ export interface OffreAdhesion {
   nom: string;
   prix_plein: string;
   description: string;
+  /** Nur die eigenen Vorteile ; für alle siehe `alleVorteile` (angebotsLogik). */
   avantages: AvantageOffre[];
+  /** Erben : dieses Angebot enthält alle Vorteile des Basisangebots. */
+  basiert_auf?: string | null;
+  basis_nom?: string;
+  vorteile_geerbt?: AvantageOffre[];
   condition_age_min: number | null;
   condition_age_max: number | null;
   visible: boolean;
@@ -139,6 +144,7 @@ export interface OffreCreatePayload {
   prix_plein: string;
   description?: string;
   avantages?: AvantageOffre[];
+  basiert_auf?: string | null;
   condition_age_min?: number | null;
   condition_age_max?: number | null;
   visible?: boolean;

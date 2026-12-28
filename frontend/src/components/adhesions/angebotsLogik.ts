@@ -167,19 +167,54 @@ export interface VergleichsZeile {
   enthalten: Record<string, boolean>;
 }
 
-/** Schlüssel eines Vorteils für den Abgleich : das Symbol, außer es ist leer oder nur das Häkchen
- * (dann steht dasselbe Symbol für viele verschiedene Vorteile) — dann der kleingeschriebene Text. */
+/** Die eigenen Vorteile eines Angebots in ihrer Reihenfolge. */
+export function eigeneVorteile(o: OffreAdhesion): AvantageOffre[] {
+  return o.avantages.slice().sort((a, b) => a.ordre - b.ordre);
+}
+
+/** Geerbte und eigene Vorteile, neu nummeriert (wie `alle_vorteile` im Backend). */
+export function alleVorteile(o: OffreAdhesion): AvantageOffre[] {
+  const geerbt = o.vorteile_geerbt ?? [];
+  if (geerbt.length === 0) return eigeneVorteile(o);
+  return [...geerbt, ...eigeneVorteile(o)].map((v, i) => ({ ...v, ordre: i + 1 }));
+}
+
+/** Name des Basisangebots, übersetzt sofern es in der Liste steht ; leer ohne Basis. */
+export function basisName(o: OffreAdhesion, alle: OffreAdhesion[]): string {
+  if (!o.basiert_auf) return "";
+  const basis = alle.find((a) => a.id === o.basiert_auf);
+  return basis ? uebersetzt(basis, "nom") : (o.basis_nom ?? "");
+}
+
+/** Angebote, auf denen `o` aufbauen darf : normale Angebote, die nicht selbst auf `o` aufbauen. */
+export function moeglicheBasis(alle: OffreAdhesion[], o?: OffreAdhesion): OffreAdhesion[] {
+  const bautAuf = (a: OffreAdhesion): boolean => {
+    const gesehen = new Set<string>();
+    let aktuell: OffreAdhesion | undefined = a;
+    while (aktuell && !gesehen.has(aktuell.id)) {
+      if (aktuell.id === o?.id) return true;
+      gesehen.add(aktuell.id);
+      const naechste: string | null | undefined = aktuell.basiert_auf;
+      aktuell = alle.find((x) => x.id === naechste);
+    }
+    return false;
+  };
+  return nachPreis(
+    alle.filter((a) => !a.ist_familienpaket && !bautAuf(a)),
+    alle,
+  );
+}
+
+/** Abgleich über den Text : dasselbe Symbol steht oft für verschiedene Vorteile. */
 function vorteilSchluessel(v: AvantageOffre): string {
-  const icone = (v.icone ?? "").trim();
-  return icone && icone !== "check" ? `i:${icone}` : `t:${v.texte_fr.trim().toLowerCase()}`;
+  return v.texte_fr.trim().toLowerCase();
 }
 
 /** Zeilen der Vergleichstabelle in der Reihenfolge ihres ersten Auftretens. */
 export function vergleichsZeilen(angebote: OffreAdhesion[]): VergleichsZeile[] {
   const zeilen = new Map<string, VergleichsZeile>();
   for (const o of angebote) {
-    const sortiert = o.avantages.slice().sort((a, b) => a.ordre - b.ordre);
-    for (const v of sortiert) {
+    for (const v of alleVorteile(o)) {
       const k = vorteilSchluessel(v);
       let z = zeilen.get(k);
       if (!z) {

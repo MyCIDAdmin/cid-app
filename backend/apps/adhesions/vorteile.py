@@ -93,3 +93,64 @@ def pruefe_vorteile(wert: Any) -> list[dict[str, Any]]:
         neu["ziel"] = ziel or ""
         bereinigt.append(neu)
     return bereinigt
+
+
+def basis_kette(offre) -> list:
+    """Basisangebote von nah nach fern (Gold -> [Plus, Basic]). Bricht bei einem Kreis ab."""
+    kette = []
+    gesehen = {offre.pk}
+    basis = offre.basiert_auf
+    while basis is not None and basis.pk not in gesehen:
+        kette.append(basis)
+        gesehen.add(basis.pk)
+        basis = basis.basiert_auf
+    return kette
+
+
+def _sortiert(vorteile: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    return sorted(vorteile or [], key=lambda v: v.get("ordre", 0))
+
+
+def _text(vorteil: dict[str, Any]) -> str:
+    return str(vorteil.get("texte_fr", "")).strip().casefold()
+
+
+def geerbte_vorteile(offre) -> list[dict[str, Any]]:
+    """Vorteile aller Basisangebote, vom untersten Angebot aufwärts, jeder Text nur einmal und
+    ohne die, die das Angebot selbst nennt. Neu nummeriert ab 1."""
+    gesehen = {_text(v) for v in offre.avantages or []}
+    ergebnis: list[dict[str, Any]] = []
+    for basis in reversed(basis_kette(offre)):
+        for vorteil in _sortiert(basis.avantages):
+            if _text(vorteil) in gesehen:
+                continue
+            gesehen.add(_text(vorteil))
+            ergebnis.append({**vorteil, "ordre": len(ergebnis) + 1})
+    return ergebnis
+
+
+def alle_vorteile(offre) -> list[dict[str, Any]]:
+    """Geerbte und eigene Vorteile : das, was ein Mitglied mit diesem Angebot wirklich bekommt.
+    Diese Liste gehört in ``Souscription.snapshot_avantages``."""
+    geerbt = geerbte_vorteile(offre)
+    if not geerbt:
+        return offre.avantages
+    eigene = _sortiert(offre.avantages)
+    return geerbt + [{**v, "ordre": len(geerbt) + i} for i, v in enumerate(eigene, start=1)]
+
+
+def pruefe_basis(*, pk, campagne_id, ist_familienpaket: bool, basis) -> None:
+    """Gleiche Kampagne, kein Familienpaket, kein Kreis."""
+    if basis is None:
+        return
+    fehler = None
+    if ist_familienpaket:
+        fehler = "Ein Familienpaket kann nicht auf einem anderen Angebot aufbauen."
+    elif basis.ist_familienpaket:
+        fehler = "Ein Familienpaket kann keine Vorteile vererben."
+    elif basis.campagne_id != campagne_id:
+        fehler = "Das Basisangebot muss zur selben Kampagne gehören."
+    elif pk is not None and pk in {basis.pk, *(b.pk for b in basis_kette(basis))}:
+        fehler = "Die Angebote würden sich gegenseitig enthalten."
+    if fehler:
+        raise serializers.ValidationError({"basiert_auf": fehler})

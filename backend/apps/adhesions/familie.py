@@ -31,6 +31,7 @@ from .models import (
     StatutSouscription,
     neues_einladungs_token,
 )
+from .vorteile import alle_vorteile
 
 EINWILLIGUNG_VERSION = "2026-10-v1"
 _NAME_MAX = 100
@@ -252,7 +253,7 @@ def buche_paket(
     souscription.haupt_preis_liste = haupt.liste
     souscription.haupt_preis_anteil = haupt.anteil
     souscription.prix_paye = paket.gesamt
-    souscription.snapshot_avantages = haupt.angebot.avantages
+    souscription.snapshot_avantages = alle_vorteile(haupt.angebot)
     return paket
 
 
@@ -389,7 +390,7 @@ def einladung_annehmen(einladung: FamilienErwachsener, membre) -> FamilienErwach
         sub.cotisation = None
         sub.prix_paye = einladung.preis_anteil
         sub.statut = StatutSouscription.PAYEE
-        sub.snapshot_avantages = angebot.avantages
+        sub.snapshot_avantages = alle_vorteile(angebot)
         sub.date_souscription = timezone.now()
         sub.bezahlt_ueber = haupt
         sub.save()

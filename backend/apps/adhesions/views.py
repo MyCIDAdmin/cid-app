@@ -95,6 +95,7 @@ from .serializers import (
 )
 from .services import synchroniser_cotisation
 from .tasks import envoyer_annonce_campagne
+from .vorteile import alle_vorteile
 
 #: Statuts Cotisation considérés "pas encore payés" — même définition que
 #: apps.adhesions.services._STATUTS_COTISATION_NON_PAYEE (non importée : module privé),
@@ -134,7 +135,9 @@ class CampagneAdhesionViewSet(ModelViewSet):
         # jamais voir une campagne brouillon/clôturée, même principe que
         # OffreAdhesionViewSet.get_queryset ci-dessous. `active` filtre déjà sur PUBLIEE de son
         # côté, cette restriction couvre en plus list/retrieve.
-        queryset = CampagneAdhesion.objects.prefetch_related("offres", "offres__rabais").all()
+        queryset = CampagneAdhesion.objects.prefetch_related(
+            "offres", "offres__rabais", "offres__basiert_auf__basiert_auf__basiert_auf"
+        ).all()
         user = self.request.user
         if (
             user
@@ -208,7 +211,9 @@ class OffreAdhesionViewSet(ModelViewSet):
     filterset_class = OffreAdhesionFilter
 
     def get_queryset(self):
-        queryset = OffreAdhesion.objects.select_related("campagne").prefetch_related("rabais")
+        queryset = OffreAdhesion.objects.select_related(
+            "campagne", "basiert_auf__basiert_auf__basiert_auf"
+        ).prefetch_related("rabais")
         user = self.request.user
         if (
             user
@@ -218,6 +223,15 @@ class OffreAdhesionViewSet(ModelViewSet):
             return queryset
         # Un membre normal ne voit que les offres visibles de campagnes publiées.
         return queryset.filter(visible=True, campagne__statut=StatutCampagne.PUBLIEE)
+
+    def perform_destroy(self, instance):
+        # Sonst verlören die aufbauenden Angebote still ihre geerbten Vorteile.
+        erben = list(instance.erben.values_list("nom", flat=True))
+        if erben:
+            raise ValidationError(
+                {"detail": f"Auf diesem Angebot bauen andere auf: {', '.join(erben)}."}
+            )
+        instance.delete()
 
 
 class RabaisOffreViewSet(ModelViewSet):
@@ -359,7 +373,7 @@ class SouscriptionViewSet(ModelViewSet):
         else:
             familie.leere_familie(souscription)
             prix = rabais.calculer_prix(offre.prix_plein) if rabais else offre.prix_plein
-            souscription.snapshot_avantages = offre.avantages
+            souscription.snapshot_avantages = alle_vorteile(offre)
         statut = (
             StatutSouscription.EN_ATTENTE_JUSTIFICATIF
             if rabais and rabais.justificatif_requis
@@ -419,7 +433,7 @@ class SouscriptionViewSet(ModelViewSet):
         familie.leere_familie(souscription)
         souscription.prix_paye = offre.prix_plein
         souscription.statut = StatutSouscription.EN_ATTENTE_PAIEMENT
-        souscription.snapshot_avantages = offre.avantages
+        souscription.snapshot_avantages = alle_vorteile(offre)
         souscription.date_souscription = timezone.now()
         souscription.save()
         synchroniser_cotisation(souscription)

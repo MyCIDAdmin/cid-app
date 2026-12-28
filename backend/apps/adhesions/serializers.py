@@ -27,7 +27,7 @@ from .models import (
     StatutJustificatif,
     StatutSouscription,
 )
-from .vorteile import pruefe_vorteile
+from .vorteile import geerbte_vorteile, pruefe_basis, pruefe_vorteile
 
 # FDD §4.2/§9 : "PDF ou image, max 5 Mo" — validation MIME réelle (magic bytes, jamais
 # l'extension/Content-Type déclarés par le client), même principe que
@@ -76,6 +76,9 @@ class RabaisOffreSerializer(serializers.ModelSerializer):
 
 class OffreAdhesionSerializer(serializers.ModelSerializer):
     rabais = RabaisOffreSerializer(many=True, read_only=True)
+    # Live vom Basisangebot, auch wenn dieses für Mitglieder ausgeblendet ist.
+    basis_nom = serializers.CharField(source="basiert_auf.nom", read_only=True, default="")
+    vorteile_geerbt = serializers.SerializerMethodField()
 
     uebersetzungen = UebersetzungenField()
 
@@ -89,6 +92,9 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
             "prix_plein",
             "description",
             "avantages",
+            "basiert_auf",
+            "basis_nom",
+            "vorteile_geerbt",
             "condition_age_min",
             "condition_age_max",
             "visible",
@@ -108,6 +114,9 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id"]
 
+    def get_vorteile_geerbt(self, offre) -> list:
+        return geerbte_vorteile(offre)
+
     def validate_avantages(self, wert):
         """Vorteile mit optionalem Symbol und Ziel (siehe vorteile.py)."""
         return pruefe_vorteile(wert)
@@ -126,8 +135,19 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
                 "familie_angebot_kinder",
             )
         }
+        kampagne = werte["campagne"]
+        pk = getattr(self.instance, "pk", None)
+        pruefe_basis(
+            pk=pk,
+            campagne_id=getattr(kampagne, "pk", kampagne),
+            ist_familienpaket=bool(werte["ist_familienpaket"]),
+            basis=attrs.get("basiert_auf", getattr(self.instance, "basiert_auf", None)),
+        )
         if werte["ist_familienpaket"]:
-            kampagne = werte["campagne"]
+            if pk is not None and self.instance.erben.exists():
+                raise serializers.ValidationError(
+                    {"ist_familienpaket": "Andere Angebote bauen auf diesem Angebot auf."}
+                )
             pruefe_konfiguration(
                 SimpleNamespace(
                     pk=getattr(self.instance, "pk", None),

@@ -153,6 +153,18 @@ class OffreAdhesion(models.Model):
         ),
     )
 
+    # Erben (Ghazi, 28.12.2026) : „CID Plus = alle Vorteile von CID Basic + weitere“. ``avantages``
+    # enthält nur die eigenen Vorteile, die geerbten kommen immer live vom Basisangebot (siehe
+    # vorteile.alle_vorteile). Preise, Rabatte und Altersgrenzen werden nicht geerbt.
+    basiert_auf = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="erben",
+        help_text=_("Angebot derselben Kampagne, dessen Vorteile dieses Angebot übernimmt."),
+    )
+
     condition_age_min = models.PositiveSmallIntegerField(null=True, blank=True)
     condition_age_max = models.PositiveSmallIntegerField(null=True, blank=True)
 

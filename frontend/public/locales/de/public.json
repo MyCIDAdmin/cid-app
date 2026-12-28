@@ -30,7 +30,9 @@
     "deja_membre_expire_le": "Gültig bis {{date}}",
     "gerer_lien": "Meine Mitgliedschaft verwalten",
     "rabatt": "{{name}}: {{preis}}",
-    "rabatt_nachweis": "{{name}}: {{preis}} mit Nachweis"
+    "rabatt_nachweis": "{{name}}: {{preis}} mit Nachweis",
+    "basis_plus": "Alle Vorteile von {{name}}, dazu:",
+    "basis_alle": "Alle Vorteile von {{name}}"
   },
   "kennzahlen": {
     "donateurs": "Spender",

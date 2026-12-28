@@ -51,6 +51,7 @@ from .models import (
     StatutSouscription,
     neues_einladungs_token,
 )
+from .vorteile import alle_vorteile
 
 _NICHT_AKTIV = (StatutSouscription.ANNULEE, StatutSouscription.EXPIREE)
 _OFFEN = (EinladungStatus.EINGELADEN, EinladungStatus.ZUSTIMMUNG_OFFEN)
@@ -405,7 +406,7 @@ class PersonAngebotView(APIView):
             ).first()
             if sub is not None:
                 sub.offre = angebot
-                sub.snapshot_avantages = angebot.avantages
+                sub.snapshot_avantages = alle_vorteile(angebot)
                 sub.save(update_fields=["offre", "snapshot_avantages", "updated_at"])
         return Response(
             {"id": str(person.id), "angebot": angebot.nom, "angebot_id": str(angebot.id)}
