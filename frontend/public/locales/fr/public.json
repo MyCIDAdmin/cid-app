@@ -30,7 +30,9 @@
     "deja_membre_expire_le": "Valable jusqu'au {{date}}",
     "gerer_lien": "Gérer mon adhésion",
     "rabatt": "{{name}} : {{preis}}",
-    "rabatt_nachweis": "{{name}} : {{preis}} avec justificatif"
+    "rabatt_nachweis": "{{name}} : {{preis}} avec justificatif",
+    "basis_plus": "Tous les avantages de {{name}}, et en plus :",
+    "basis_alle": "Tous les avantages de {{name}}"
   },
   "kennzahlen": {
     "donateurs": "Donateurs",

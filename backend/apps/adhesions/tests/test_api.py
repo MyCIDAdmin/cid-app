@@ -483,6 +483,27 @@ def test_souscrire_sans_rabais(api_client):
     assert resp.data["snapshot_avantages"] == offre.avantages
 
 
+def test_souscrire_friert_geerbte_vorteile_mit_ein(api_client):
+    basis = OffreAdhesionFactory(avantages=[{"ordre": 1, "texte_fr": "Tickets"}])
+    offre = OffreAdhesionFactory(
+        campagne=basis.campagne,
+        basiert_auf=basis,
+        avantages=[{"ordre": 1, "texte_fr": "Trikot"}],
+    )
+    user, _membre = _user_avec_membre(Role.MEMBRE, "membre@example.de")
+    _auth(api_client, user)
+
+    resp = api_client.post(
+        reverse(SOUSCRIRE_URL), {"daten_bestaetigt": True, "offre": str(offre.id)}
+    )
+
+    assert resp.status_code == 200, resp.data
+    assert [(v["ordre"], v["texte_fr"]) for v in resp.data["snapshot_avantages"]] == [
+        (1, "Tickets"),
+        (2, "Trikot"),
+    ]
+
+
 def test_souscrire_prix_toujours_recalcule_cote_serveur(api_client):
     """Le client ne peut pas transmettre son propre prix — seul offre/rabais sont acceptés."""
     offre = OffreAdhesionFactory(prix_plein=Decimal("50.00"))

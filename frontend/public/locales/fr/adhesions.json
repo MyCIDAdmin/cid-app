@@ -81,7 +81,9 @@
     "enthalten": "inclus",
     "nicht_enthalten": "non inclus",
     "vorschau_name": "Ton nom",
-    "letzte_mitgliedschaft": "Ta dernière adhésion"
+    "letzte_mitgliedschaft": "Ta dernière adhésion",
+    "basis_plus": "Tous les avantages de {{name}}, et en plus :",
+    "basis_alle": "Tous les avantages de {{name}}"
   },
   "historique": {
     "titre": "Historique d'adhésion",
@@ -239,7 +241,13 @@
     "vorteile_bearbeiten": "Modifier les avantages",
     "vorteile_ausblenden": "Masquer les avantages",
     "vorteile_ansehen": "Voir les avantages",
-    "vorteile_speichern": "Enregistrer les avantages"
+    "vorteile_speichern": "Enregistrer les avantages",
+    "basis_label": "Basée sur",
+    "basis_keine": "Aucune autre offre",
+    "basis_hinweis": "Cette offre comprend alors automatiquement tous les avantages de l'offre choisie, y compris les modifications ultérieures. Le prix, les rabais et l'âge restent propres à l'offre. Saisis ci-dessous uniquement ce qui s'ajoute.",
+    "basis_uebernommen": "Repris de {{name}} :",
+    "basis_chip": "comprend {{name}}",
+    "vorteile_zusaetzlich": "Avantages supplémentaires"
   },
   "admin_rabais": {
     "titre": "Rabais de cette offre",

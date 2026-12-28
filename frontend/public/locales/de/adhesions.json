@@ -81,7 +81,9 @@
     "enthalten": "enthalten",
     "nicht_enthalten": "nicht enthalten",
     "vorschau_name": "Dein Name",
-    "letzte_mitgliedschaft": "Deine letzte Mitgliedschaft"
+    "letzte_mitgliedschaft": "Deine letzte Mitgliedschaft",
+    "basis_plus": "Alle Vorteile von {{name}}, dazu:",
+    "basis_alle": "Alle Vorteile von {{name}}"
   },
   "historique": {
     "titre": "Mitgliedschaftsverlauf",
@@ -239,7 +241,13 @@
     "vorteile_bearbeiten": "Vorteile bearbeiten",
     "vorteile_ausblenden": "Vorteile ausblenden",
     "vorteile_ansehen": "Vorteile ansehen",
-    "vorteile_speichern": "Vorteile speichern"
+    "vorteile_speichern": "Vorteile speichern",
+    "basis_label": "Baut auf",
+    "basis_keine": "Kein anderes Angebot",
+    "basis_hinweis": "Dieses Angebot enthält dann automatisch alle Vorteile des gewählten Angebots, auch spätere Änderungen. Preis, Rabatte und Alter bleiben eigen. Trage unten nur ein, was zusätzlich dazukommt.",
+    "basis_uebernommen": "Übernommen von {{name}}:",
+    "basis_chip": "enthält {{name}}",
+    "vorteile_zusaetzlich": "Zusätzliche Vorteile"
   },
   "admin_rabais": {
     "titre": "Rabatte dieses Angebots",

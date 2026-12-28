@@ -24,7 +24,9 @@ import { extractApiErrorMessage } from "../../utils/apiError";
 import { lokaleSprache } from "../../utils/datum";
 import { uebersetzt } from "../../utils/uebersetzung";
 import {
+  basisName,
   besterRabatt,
+  eigeneVorteile,
   eingerechneteRabatte,
   empfohlenesAngebot,
   gruppenMitAngebot,
@@ -316,7 +318,8 @@ export default function AngebotsAuswahl({
           const populaer = populaerExplizit
             ? offre.populaire
             : angebote.length >= 3 && index === Math.floor(angebote.length / 2);
-          const vorteile = offre.avantages.slice().sort((a, b) => a.ordre - b.ordre);
+          const vorteile = eigeneVorteile(offre);
+          const basis = basisName(offre, campagne.offres);
           const sichtbar = sel ? vorteile : vorteile.slice(0, VORTEILE_AUF_KACHEL);
           const rest = vorteile.length - sichtbar.length;
           const rabatt = kachelRabatt(offre);
@@ -463,6 +466,13 @@ export default function AngebotsAuswahl({
                   </p>
                 )}
                 {zeigeAlter && <p className="mt-1 text-[11px] text-text-tertiary">{alterText}</p>}
+                {basis && (
+                  <p className="mt-3 text-sm font-semibold text-text-primary">
+                    {t(vorteile.length > 0 ? "angebote.basis_plus" : "angebote.basis_alle", {
+                      name: basis,
+                    })}
+                  </p>
+                )}
                 {sichtbar.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
                     {sichtbar.map((av) => (

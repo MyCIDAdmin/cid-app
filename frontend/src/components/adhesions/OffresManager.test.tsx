@@ -100,7 +100,7 @@ describe("OffresManager", () => {
   it("affiche les offres existantes de la campagne", () => {
     renderWithProviders(<OffresManager campagne={campagne()} />);
 
-    expect(screen.getByText("Basic")).toBeInTheDocument();
+    expect(screen.getByText("Basic", { selector: "span" })).toBeInTheDocument();
   });
 
   it("Familienpaket: speichert Zuweisungen, Rabatt und Obergrenzen in einem Schritt", () => {
@@ -236,7 +236,36 @@ describe("OffresManager", () => {
             ziel: "shop",
           },
         ],
+        basiert_auf: null,
       },
+    });
+  });
+
+  it("Erben: Basisangebot wählen, übernommene Vorteile sehen, zusammen speichern", () => {
+    const modifierMutate = vi.fn();
+    vi.mocked(useAdhesionsHooks.useModifierOffre).mockReturnValue({
+      mutate: modifierMutate,
+      reset: vi.fn(),
+      isPending: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useAdhesionsHooks.useModifierOffre>);
+    const basic = offre({
+      prix_plein: "80.00",
+      avantages: [{ ordre: 1, texte_fr: "Tickets", texte_de: "", texte_ar: "" }],
+    });
+    const plus = offre({ id: "o2", nom: "Plus", prix_plein: "120.00", avantages: [] });
+    renderWithProviders(<OffresManager campagne={campagne({ offres: [basic, plus] })} />);
+
+    fireEvent.click(screen.getAllByText("admin_offres.vorteile_bearbeiten")[1]);
+    fireEvent.change(screen.getAllByLabelText("admin_offres.basis_label")[0], {
+      target: { value: "o1" },
+    });
+    expect(screen.getByText("✓ Tickets")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("admin_offres.vorteile_speichern"));
+
+    expect(modifierMutate.mock.calls[0][0]).toEqual({
+      id: "o2",
+      payload: { avantages: [], basiert_auf: "o1" },
     });
   });
 

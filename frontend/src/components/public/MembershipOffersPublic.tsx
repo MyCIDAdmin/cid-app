@@ -15,6 +15,8 @@ import { Link } from "react-router-dom";
 
 import type { CampagneAdhesion, OffreAdhesion } from "../../types/adhesion";
 import {
+  basisName,
+  eigeneVorteile,
   nachPreis,
   preisNachRabatt,
   rabaisBezeichnung,
@@ -59,7 +61,8 @@ export default function MembershipOffersPublic({ campagne }: MembershipOffersPub
 
       <div className="mt-6 flex flex-wrap justify-center gap-4">
         {offres.map((offre, index) => {
-          const avantages = offre.avantages.slice().sort((a, b) => a.ordre - b.ordre);
+          const avantages = eigeneVorteile(offre);
+          const basis = basisName(offre, campagne.offres);
           const populaire = markiert ? offre.populaire : index === indexMitte;
           const preis = startpreis(offre, campagne.offres);
           const rabatte = wahlRabatte(offre).filter((r) => rabattWert(r));
@@ -103,6 +106,13 @@ export default function MembershipOffersPublic({ campagne }: MembershipOffersPub
                   </p>
                 )}
 
+                {basis && (
+                  <p className="mt-4 text-sm font-semibold text-text-primary">
+                    {t(avantages.length > 0 ? "membership.basis_plus" : "membership.basis_alle", {
+                      name: basis,
+                    })}
+                  </p>
+                )}
                 {avantages.length > 0 && (
                   <ul className="mt-4 space-y-1.5">
                     {avantages.map((av) => (

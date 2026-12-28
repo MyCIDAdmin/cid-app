@@ -39,6 +39,7 @@ from apps.adhesions.models import (
     StatutCampagne,
     StatutSouscription,
 )
+from apps.adhesions.vorteile import alle_vorteile
 from apps.cotisations.models import Cotisation, ModePaiement, StatutCotisation, TypeArticle
 
 from .import_gemeinsam import (
@@ -453,7 +454,7 @@ def _schreibe_souscription(membre: Membre, d: BeitragsDaten, kampagne, offre, im
     souscription.prix_paye = d.betrag
     souscription.statut = StatutSouscription.PAYEE
     souscription.date_souscription = _utc_mittag(d.datum)
-    souscription.snapshot_avantages = offre.avantages
+    souscription.snapshot_avantages = alle_vorteile(offre)
     souscription.save()
 
     libelle = f"Adhésion {kampagne.nom} — {offre.nom}"
