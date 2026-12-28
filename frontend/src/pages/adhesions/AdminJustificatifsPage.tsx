@@ -33,6 +33,7 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { telechargerJustificatif } from "../../api/adhesions";
+import AntraegeBuero from "../../components/adhesions/AntraegeBuero";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { useMembre } from "../../hooks/useMembres";
 import {
@@ -406,6 +407,10 @@ export default function AdminJustificatifsPage() {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-6">
+        <AntraegeBuero modifiable={modifiable} />
       </div>
 
       <HistoriqueJustificatifs campagnesById={campagnesById} />

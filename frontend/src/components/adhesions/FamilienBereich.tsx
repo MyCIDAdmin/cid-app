@@ -198,7 +198,7 @@ export default function FamilienBereich({
       <h2 className={eingebettet ? "sr-only" : "mb-1 text-xs font-bold text-text-primary"}>
         {t("familie.titel")}
       </h2>
-      {info && (
+      {info && Number(info.rabatt_pct) > 0 && (
         <p className="text-sm text-text-secondary">
           {t("familie.gesamt_zeile", {
             preis: formatEuro(info.gesamtpreis),

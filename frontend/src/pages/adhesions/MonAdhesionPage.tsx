@@ -95,6 +95,7 @@ import FamilienBereich from "../../components/adhesions/FamilienBereich";
 import AngebotsAuswahl from "../../components/adhesions/AngebotsAuswahl";
 import { LEERE_FAMILIE, type FamilienEingabe } from "../../components/adhesions/familienpreis";
 import MitgliedsKarteAbschnitt from "../../components/adhesions/MitgliedsKarteAbschnitt";
+import MitgliedschaftErweitern from "../../components/adhesions/MitgliedschaftErweitern";
 import NaechsterSchritt from "../../components/adhesions/NaechsterSchritt";
 import { schrittArt, type SchrittZiel } from "../../components/adhesions/naechsterSchritt";
 import PaiementStepper from "../../components/adhesions/PaiementStepper";
@@ -143,6 +144,11 @@ const STATUT_STYLES: Record<StatutSouscription, string> = {
 
 function formatMontant(montant: string | number): string {
   return `${Number(montant).toFixed(2).replace(".", ",")} €`;
+}
+
+/** Offene Rechnung samt weiterer Personen, sonst der eigene Beitrag. */
+function zuZahlen(s: Souscription): string {
+  return s.offener_betrag ?? s.prix_paye;
 }
 
 /** Ganze Tage von heute bis einschließlich `isoDatum` (nie negativ). */
@@ -247,6 +253,10 @@ export default function MonAdhesionPage() {
   // (RabaisOffre.instructions_fr) au-dessus du formulaire d'upload.
   const rabaisActuel = offreActuelle?.rabais.find((r) => r.id === souscriptionActuelle?.rabais);
   const justificatifActuel = souscriptionActuelle?.justificatif ?? null;
+
+  const hatWeiterePersonen =
+    (souscriptionActuelle?.kinder?.length ?? 0) + (souscriptionActuelle?.erwachsene?.length ?? 0) >
+    0;
 
   const vorteile = souscriptionActuelle
     ? vorteileMitDarstellung(
@@ -403,7 +413,7 @@ export default function MonAdhesionPage() {
         <NaechsterSchritt
           art={art}
           tage={tage}
-          betrag={souscriptionActuelle ? formatMontant(souscriptionActuelle.prix_paye) : undefined}
+          betrag={souscriptionActuelle ? formatMontant(zuZahlen(souscriptionActuelle)) : undefined}
           onZiel={schrittAktion}
         />
       )}
@@ -535,7 +545,7 @@ export default function MonAdhesionPage() {
         <ZahlungsInfoDialog
           angebot={offreActuelle ? uebersetzt(offreActuelle, "nom") : "—"}
           kampagne={campagne?.nom}
-          betrag={souscriptionActuelle.prix_paye}
+          betrag={zuZahlen(souscriptionActuelle)}
           nachweisOffen={souscriptionActuelle.statut === "en_attente_justificatif"}
           onClose={() => setZahlungsInfoOffen(false)}
         />
@@ -602,11 +612,11 @@ export default function MonAdhesionPage() {
       )}
 
       {souscriptionActuelle &&
-        offreActuelle?.ist_familienpaket &&
+        (offreActuelle?.ist_familienpaket || hatWeiterePersonen) &&
         souscriptionActuelle.statut !== "annulee" &&
         souscriptionActuelle.statut !== "expiree" && (
           <Akkordeon
-            titel={t("familie.titel")}
+            titel={t(offreActuelle?.ist_familienpaket ? "familie.titel" : "familie.titel_personen")}
             offen={
               !dejaPayee ||
               (souscriptionActuelle.erwachsene ?? []).some((e) => e.status !== "angenommen")
@@ -619,6 +629,16 @@ export default function MonAdhesionPage() {
               eingebettet
             />
           </Akkordeon>
+        )}
+
+      {campagne &&
+        souscriptionActuelle &&
+        ["en_attente_paiement", "en_attente_justificatif", "payee"].includes(
+          souscriptionActuelle.statut,
+        ) && (
+          <div className="mb-4">
+            <MitgliedschaftErweitern souscription={souscriptionActuelle} campagne={campagne} />
+          </div>
         )}
 
       {!dejaPayee && (

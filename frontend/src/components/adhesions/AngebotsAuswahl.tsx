@@ -11,7 +11,7 @@
  * erfassen) unverändert bleibt. Alle Preise sind nur eine Vorschau ; der Server rechnet beim
  * Beitritt neu (CLAUDE.md §8).
  */
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type {
@@ -53,6 +53,7 @@ import {
   type FamilienEingabe,
 } from "./familienpreis";
 import MitgliedsKarte from "./MitgliedsKarte";
+import { useSpalten } from "./useSpalten";
 import VorteilSymbol from "./VorteilSymbol";
 
 // Gleiche feste Palette wie bisher auf der Seite (index.css, validierte Kategorienfarben).
@@ -143,6 +144,10 @@ function Zaehler({
   );
 }
 
+/** Schmalste Kachel und Abstand in Pixeln (gap-3), in der alle Texte lesbar bleiben. */
+const KACHEL_MIN = 216;
+const KACHEL_ABSTAND = 12;
+
 export default function AngebotsAuswahl({
   campagne,
   angebote,
@@ -165,6 +170,8 @@ export default function AngebotsAuswahl({
   const { t, i18n } = useTranslation("adhesions");
   const [gruppe, setGruppe] = useState<ZielGruppe | null>(null);
   const [typ, setTyp] = useState<TypeRabais | null>(null);
+  const listeRef = useRef<HTMLDivElement>(null);
+  const spalten = useSpalten(listeRef, angebote.length, KACHEL_MIN, KACHEL_ABSTAND);
 
   const auswahl = angebote.find((o) => o.id === auswahlId) ?? null;
   const gruppen = gruppenMitAngebot(angebote);
@@ -306,9 +313,15 @@ export default function AngebotsAuswahl({
 
       {/* Kacheln */}
       <div
+        ref={listeRef}
         role="radiogroup"
         aria-label={t("angebote.liste_aria")}
-        className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-3 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] sm:overflow-visible sm:px-0"
+        style={
+          spalten
+            ? ({ "--spalten": `repeat(${spalten}, minmax(0, 1fr))` } as CSSProperties)
+            : undefined
+        }
+        className="-mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-3 sm:mx-0 sm:grid sm:[grid-template-columns:var(--spalten,repeat(auto-fit,minmax(14rem,1fr)))] sm:overflow-visible sm:px-0"
       >
         {angebote.map((offre, index) => {
           const sel = offre.id === auswahlId;
@@ -371,7 +384,7 @@ export default function AngebotsAuswahl({
               {/* Kartenvorschau mit Rabattband */}
               <div className="relative">
                 {band && (
-                  <span className="absolute -top-2 right-3 z-10 rounded-full bg-status-successText px-2.5 py-0.5 text-[11px] font-bold text-bg-primary shadow">
+                  <span className="absolute -top-3 right-1 z-10 rounded-full bg-status-successText px-2.5 py-0.5 text-[11px] font-bold text-bg-primary shadow">
                     {t("angebote.bis_rabatt", { wert: rabattWert(band) })}
                   </span>
                 )}
@@ -658,7 +671,10 @@ export default function AngebotsAuswahl({
             </svg>
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full min-w-[28rem] text-sm">
+            <table
+              className="w-full text-sm"
+              style={{ minWidth: `${12 + angebote.length * 5.5}rem` }}
+            >
               <thead>
                 <tr className="border-b border-text-tertiary/20 text-left text-xs uppercase text-text-tertiary">
                   <th className="py-2 pr-2 font-medium">{t("offres.avantages_titre")}</th>

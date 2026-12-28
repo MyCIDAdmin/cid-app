@@ -76,7 +76,11 @@ def notifier_paiement_confirme(cotisation: Cotisation) -> None:
         user,
         TypeNotification.PAIEMENT_CONFIRME,
         titre="Paiement confirmé",
-        message=f"Votre cotisation {cotisation.annee} a bien été enregistrée comme payée.",
+        message=(
+            f"Votre cotisation {cotisation.annee} a bien été enregistrée comme payée."
+            if cotisation.annee
+            else f"Votre paiement a bien été enregistré : {cotisation.libelle}."
+        ),
         # Corrigé le 2026-09-19 (retour utilisateur, clic sur notification sans effet) : la route
         # frontend est "/cotisation" (singulier, voir App.tsx), jamais "/cotisations".
         lien="/cotisation",
@@ -94,17 +98,26 @@ def notifier_paiement_confirme(cotisation: Cotisation) -> None:
         # normalement une seule Souscription non payée par Cotisation liée en pratique (voir
         # apps.adhesions.services.synchroniser_cotisation), mais on couvre le queryset entier par
         # robustesse plutôt que .first().
-        for souscription in cotisation.souscription_adhesion.exclude(
-            statut=StatutSouscription.PAYEE
-        ):
+        souscriptions = list(cotisation.souscription_adhesion.select_related("campagne"))
+        for souscription in souscriptions:
+            if souscription.statut == StatutSouscription.PAYEE:
+                continue
             souscription.statut = StatutSouscription.PAYEE
             souscription.save(update_fields=["statut", "updated_at"])
+        # Upgrade und weitere Personen (apps.adhesions.antraege) : erst jetzt übernehmen.
+        from apps.adhesions.antraege import nach_zahlung
+
+        nach_zahlung(cotisation)
+        if not souscriptions and cotisation.mitgliedschafts_antraege.exists():
+            return  # reine Zusatzzahlung, die eigene Mitgliedschaft war schon aktiv
         # Demande utilisateur du 2026-10-05 (point 4) : adhésion approuvée ET payée -> le compte
         # devient immédiatement membre actif (plus de validation manuelle séparée).
         date_effet = cotisation.date_paiement or timezone.now()
         enregistrer_statut_annuel(
             cotisation.membre,
-            cotisation.annee or date_effet.year,
+            # Jahr der Kampagne : wer im Dezember für das Folgejahr zahlt, ist dort Mitglied.
+            cotisation.annee
+            or (souscriptions[0].campagne.annee if souscriptions else date_effet.year),
             StatutMembre.ACTIF,
             RaisonChangementStatut.PAIEMENT_CONFIRME,
             date_effet=date_effet,

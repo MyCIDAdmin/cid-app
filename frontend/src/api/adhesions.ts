@@ -4,6 +4,9 @@
 import { apiClient } from "./client";
 import type { CursorPage } from "../types/membre";
 import type {
+  AntraegeUebersicht,
+  AntragBuero,
+  AntragPayload,
   CampagneAdhesion,
   CampagneCreatePayload,
   Einladung,
@@ -323,4 +326,41 @@ export async function downloadFamilienberichtCsv(campagne?: string): Promise<Blo
     responseType: "blob",
   });
   return data;
+}
+
+/** Offene Anträge, mögliche Upgrades (mit Aufpreis) und Angebote für weitere Personen. */
+export async function getAntraege(souscriptionId: string): Promise<AntraegeUebersicht> {
+  const { data } = await apiClient.get<AntraegeUebersicht>(
+    `/adhesions/souscriptions/${souscriptionId}/antraege/`,
+  );
+  return data;
+}
+
+export async function antragStellen(
+  souscriptionId: string,
+  payload: AntragPayload,
+): Promise<AntraegeUebersicht> {
+  const { data } = await apiClient.post<AntraegeUebersicht>(
+    `/adhesions/souscriptions/${souscriptionId}/antraege/`,
+    payload,
+  );
+  return data;
+}
+
+export async function antragZurueckziehen(id: string): Promise<void> {
+  await apiClient.delete(`/adhesions/antraege/${id}/`);
+}
+
+/** Büro : Anträge, die auf eine Entscheidung warten. */
+export async function listAntraegeBuero(): Promise<AntragBuero[]> {
+  const { data } = await apiClient.get<AntragBuero[]>("/adhesions/antraege/");
+  return data;
+}
+
+export async function antragEntscheiden(
+  id: string,
+  zustimmen: boolean,
+  grund?: string,
+): Promise<void> {
+  await apiClient.post(`/adhesions/antraege/${id}/entscheiden/`, { zustimmen, grund });
 }

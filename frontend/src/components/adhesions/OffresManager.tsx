@@ -57,6 +57,9 @@ const OPTIONS_COULEUR: CouleurOffre[] = ["", "cat_1", "cat_2", "cat_3"];
 // Look der digitalen Mitgliedskarte (2026-10-06) — leer = Rubin (CID-Rot).
 const OPTIONS_KARTENSTIL: KartenStil[] = [...KARTEN_STILE];
 
+// Änderungen während der Kampagne (28.12.2026), je Angebot einstellbar.
+const SCHALTER = ["upgrade_moeglich", "fuer_weitere_personen", "buero_zustimmung"] as const;
+
 function formulaireInitial(
   campagneId: string,
 ): OffreCreatePayload & { avantages: AvantageOffre[] } {
@@ -158,6 +161,11 @@ export default function OffresManager({
   function togglePopulaire(offreId: string, populaire: boolean) {
     if (!modifiable) return;
     modifierMutation.mutate({ id: offreId, payload: { populaire } });
+  }
+
+  function schalterAendern(offreId: string, feld: (typeof SCHALTER)[number], an: boolean) {
+    if (!modifiable) return;
+    modifierMutation.mutate({ id: offreId, payload: { [feld]: an } });
   }
 
   function handleIconeChange(offreId: string, e: ChangeEvent<HTMLInputElement>) {
@@ -338,6 +346,36 @@ export default function OffresManager({
                 />
                 {t("admin_offres.populaire_label")}
               </label>
+              {!offre.ist_familienpaket && (
+                <fieldset className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-cid bg-bg-tertiary/40 p-2">
+                  <legend className="sr-only">
+                    {t("admin_offres.waehrend_kampagne")} — {offre.nom}
+                  </legend>
+                  <span aria-hidden="true" className="text-[10px] font-semibold text-text-primary">
+                    {t("admin_offres.waehrend_kampagne")}
+                  </span>
+                  {SCHALTER.map((feld) => (
+                    <label
+                      key={feld}
+                      className="flex items-center gap-1 text-[10px] text-text-secondary"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={offre[feld] ?? false}
+                        onChange={(e) => schalterAendern(offre.id, feld, e.target.checked)}
+                        disabled={
+                          !modifiable ||
+                          (feld === "buero_zustimmung" &&
+                            !offre.upgrade_moeglich &&
+                            !offre.fuer_weitere_personen)
+                        }
+                        title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                      />
+                      {t(`admin_offres.${feld}`)}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <FamilieKonfig
                 key={`${offre.id}-${offre.ist_familienpaket}`}
                 offre={offre}

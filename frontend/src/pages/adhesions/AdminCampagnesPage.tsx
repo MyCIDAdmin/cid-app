@@ -390,7 +390,7 @@ export default function AdminCampagnesPage() {
 
       {(() => {
         const mitFamilie = (campagnes.data?.results ?? []).filter((c) =>
-          c.offres.some((o) => o.ist_familienpaket),
+          c.offres.some((o) => o.ist_familienpaket || o.fuer_weitere_personen),
         );
         return mitFamilie.length > 0 ? (
           <FamilienpaketeBuero campagnen={mitFamilie} modifiable={modifiable} />

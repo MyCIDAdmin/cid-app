@@ -247,7 +247,11 @@
     "basis_hinweis": "Cette offre comprend alors automatiquement tous les avantages de l'offre choisie, y compris les modifications ultérieures. Le prix, les rabais et l'âge restent propres à l'offre. Saisis ci-dessous uniquement ce qui s'ajoute.",
     "basis_uebernommen": "Repris de {{name}} :",
     "basis_chip": "comprend {{name}}",
-    "vorteile_zusaetzlich": "Avantages supplémentaires"
+    "vorteile_zusaetzlich": "Avantages supplémentaires",
+    "waehrend_kampagne": "Pour les membres existants :",
+    "upgrade_moeglich": "Passage à cette offre possible",
+    "fuer_weitere_personen": "Disponible pour d'autres personnes",
+    "buero_zustimmung": "Accord du bureau requis"
   },
   "admin_rabais": {
     "titre": "Rabais de cette offre",
@@ -364,13 +368,14 @@
     "erneut_senden": "Renvoyer l'invitation",
     "erneut_gesendet": "L'invitation a été renvoyée.",
     "speichern": "Enregistrer",
-    "mitglied_titel": "Payé via un forfait famille",
-    "mitglied_text": "Ton adhésion est payée via le forfait famille de {{hauptperson}}. Offre {{liste}}, ta part après remise famille {{anteil}}.",
+    "mitglied_titel": "Payée par une autre personne",
+    "mitglied_text": "Votre adhésion a été payée par {{hauptperson}}. Offre {{liste}}, votre part {{anteil}}.",
     "anonymisiert": "Personne (anonymisée)",
     "ueber_hoechstalter": "{{name}} dépasse l'âge maximum de cette campagne. Jusqu'à la fin de la campagne, rien ne change. À la prochaine campagne, vous pourrez inscrire la personne comme adulte supplémentaire.",
     "vorjahr_hinweis": "« {{kampagne}} » contient {{anzahl}} personnes. Vous pouvez les reprendre, puis les vérifier ou les modifier.",
     "vorjahr_uebernehmen": "Reprendre la famille de l'an dernier",
-    "vorjahr_geprueft": "Merci de vérifier toutes les informations. Pour les enfants, le consentement doit être donné à nouveau. Les enfants au-dessus de l'âge maximum ({{aelter}}) figurent maintenant comme adultes et ont encore besoin d'une adresse e-mail."
+    "vorjahr_geprueft": "Merci de vérifier toutes les informations. Pour les enfants, le consentement doit être donné à nouveau. Les enfants au-dessus de l'âge maximum ({{aelter}}) figurent maintenant comme adultes et ont encore besoin d'une adresse e-mail.",
+    "titel_personen": "Autres personnes"
   },
   "familie_buero": {
     "titel": "Forfaits famille",
@@ -389,11 +394,11 @@
     "ueber_hoechstalter": "Au-dessus de l'âge maximum de la campagne"
   },
   "einladung": {
-    "titel": "Invitation au forfait famille",
+    "titel": "Invitation à l'adhésion",
     "ungueltig": "Cette invitation est invalide ou a expiré.",
-    "text": "{{hauptperson}} t'invite dans un forfait famille ({{kampagne}}). Ton offre : {{angebot}}. {{hauptperson}} prend les frais en charge.",
-    "noch_nicht": "L'invitation n'est pas encore active. Elle sera activée après le paiement du forfait.",
-    "angenommen": "Tu fais partie du forfait famille. Bienvenue !",
+    "text": "{{hauptperson}} vous invite à adhérer ({{kampagne}}). Votre offre : {{angebot}}. Les frais sont pris en charge par {{hauptperson}}.",
+    "noch_nicht": "L'invitation n'est pas encore active. Elle le sera après le paiement.",
+    "angenommen": "Vous êtes maintenant membre. Bienvenue !",
     "abgelehnt": "Tu as refusé l'invitation.",
     "konflikt": "Tu as déjà ta propre adhésion payée. Le bureau de l'association te contactera.",
     "annehmen": "Accepter l'invitation",
@@ -404,8 +409,8 @@
     "datenschutz": "Rien n'est lié sans ton accord. En acceptant, tu deviens membre de l'association avec droit de vote.",
     "fehler": "L'invitation n'a pas pu être traitée.",
     "zur_mitgliedschaft": "Vers mon adhésion",
-    "banner_titel": "Invitation à un forfait famille",
-    "banner_zeile": "{{hauptperson}} t'a invité dans le forfait famille ({{kampagne}}).",
+    "banner_titel": "Invitation à l'adhésion",
+    "banner_zeile": "{{hauptperson}} vous a invité·e à adhérer ({{kampagne}}).",
     "ansehen": "Voir"
   },
   "familie_bericht": {
@@ -513,5 +518,54 @@
     "land": "Pays",
     "bestaetigen": "Mes données personnelles sont correctes et à jour.",
     "pflicht": "Veuillez d'abord confirmer que vos données sont correctes."
+  },
+  "erweitern": {
+    "titel": "Étendre mon adhésion",
+    "hinweis": "Changer d'offre et ajouter des personnes",
+    "offen_titel": "Demandes en cours",
+    "zeile_upgrade": "Changement : {{von}} → {{nach}}",
+    "zeile_person": "{{name}} · {{angebot}}",
+    "grund": "Motif : {{grund}}",
+    "status_beantragt": "En attente du bureau",
+    "status_zahlung_offen": "Paiement en attente",
+    "status_abgelehnt": "Refusée",
+    "zurueckziehen": "Retirer",
+    "zurueckziehen_titel": "Retirer la demande ?",
+    "zurueckziehen_text": "La demande et les informations saisies seront supprimées. Tu pourras faire une nouvelle demande plus tard.",
+    "gemeinsame_rechnung": "Le montant est inclus dans ta facture en cours. Tu paies tout en une fois.",
+    "bezahlen": "Payer {{betrag}}",
+    "fehler": "Cela n'a pas fonctionné. Merci de réessayer.",
+    "upgrade_titel": "Passer à une offre supérieure",
+    "upgrade_text": "Tu paies uniquement la différence avec ta cotisation actuelle.",
+    "rabatt_bleibt": "Ton rabais est déjà pris en compte.",
+    "upgrade_knopf": "Passer à {{name}}",
+    "upgrade_beantragen": "Demander {{name}}",
+    "upgrade_frage": "Passer à {{name}} ?",
+    "upgrade_ablauf": "Tu paies {{betrag}}. La nouvelle offre est valable dès que ton paiement est confirmé. D'ici là, rien ne change.",
+    "upgrade_ablauf_buero": "Le bureau examine d'abord ta demande. Ensuite, tu paies {{betrag}}. La nouvelle offre est valable dès que ton paiement est confirmé.",
+    "personen_titel": "Inscrire d'autres personnes",
+    "personen_text": "Inscris des enfants ou des adultes depuis ton compte, tu paies pour tout le monde. Les enfants n'ont pas besoin de compte. Les adultes reçoivent une invitation par e-mail après le paiement.",
+    "personen_text_kinder": "Inscris tes enfants depuis ton compte. Ils n'ont pas besoin de compte et reçoivent leur propre carte de membre.",
+    "art_kind": "Enfant",
+    "art_erwachsener": "Adulte",
+    "angebot": "Offre",
+    "kein_angebot": "Aucune offre ne correspond à cet âge.",
+    "kind_hinzufuegen": "Ajouter un enfant",
+    "erwachsenen_hinzufuegen": "Ajouter un adulte",
+    "einwilligung": "Je détiens l'autorité parentale et j'accepte que l'association enregistre le prénom, le nom, l'année de naissance et le lien de parenté de mon enfant pour gérer l'adhésion (carte de membre, aperçu pour le bureau). Je peux retirer cet accord en supprimant l'enfant.",
+    "ablauf_buero": "Le bureau examine la demande, ensuite tu pourras payer.",
+    "ablauf_direkt": "Le paiement se fait à l'étape suivante. L'inscription est valable dès que le paiement est confirmé.",
+    "ablauf_rechnung": "Le montant s'ajoute à ta facture en cours.",
+    "anmelden_one": "Inscrire {{count}} personne · {{betrag}}",
+    "anmelden_other": "Inscrire {{count}} personnes · {{betrag}}"
+  },
+  "antraege_buero": {
+    "titel": "Changements d'offre et autres personnes",
+    "text": "Ces demandes nécessitent l'accord du bureau. Après validation, le membre peut payer.",
+    "leer": "Aucune demande en cours.",
+    "genehmigen": "Accepter",
+    "ablehnen": "Refuser",
+    "grund": "Motif (visible par le membre)",
+    "ablehnung_senden": "Envoyer le refus"
   }
 }

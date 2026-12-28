@@ -185,7 +185,7 @@ class FamilienpaketeView(APIView):
         if not _darf_buero_lesen(request.user):
             raise PermissionDenied()
         pakete = (
-            Souscription.objects.filter(offre__ist_familienpaket=True)
+            Souscription.objects.filter(familie.mit_familie())
             .exclude(statut__in=_NICHT_AKTIV)
             .select_related("membre", "offre", "campagne", "hauptperson_angebot")
             .prefetch_related("kinder__angebot", "erwachsene__angebot")

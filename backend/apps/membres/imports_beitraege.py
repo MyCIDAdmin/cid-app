@@ -474,6 +474,10 @@ def _schreibe_souscription(membre: Membre, d: BeitragsDaten, kampagne, offre, im
             souscription.cotisation = cotisation
             souscription.save(update_fields=["cotisation", "updated_at"])
 
+    from apps.adhesions.antraege import ohne_rechnung_nachholen
+
+    ohne_rechnung_nachholen(souscription)
+
 
 def schreibe_beitrag_zeile(zeile: ZeileAnalyse, ueberschreiben: bool, importeur) -> ZeilenErgebnis:
     d: BeitragsDaten = zeile.daten

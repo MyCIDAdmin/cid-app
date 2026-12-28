@@ -247,7 +247,11 @@
     "basis_hinweis": "Dieses Angebot enthält dann automatisch alle Vorteile des gewählten Angebots, auch spätere Änderungen. Preis, Rabatte und Alter bleiben eigen. Trage unten nur ein, was zusätzlich dazukommt.",
     "basis_uebernommen": "Übernommen von {{name}}:",
     "basis_chip": "enthält {{name}}",
-    "vorteile_zusaetzlich": "Zusätzliche Vorteile"
+    "vorteile_zusaetzlich": "Zusätzliche Vorteile",
+    "waehrend_kampagne": "Für bestehende Mitglieder:",
+    "upgrade_moeglich": "Upgrade auf dieses Angebot",
+    "fuer_weitere_personen": "Für weitere Personen buchbar",
+    "buero_zustimmung": "Büro muss zustimmen"
   },
   "admin_rabais": {
     "titre": "Rabatte dieses Angebots",
@@ -364,13 +368,14 @@
     "erneut_senden": "Einladung erneut senden",
     "erneut_gesendet": "Einladung wurde erneut gesendet.",
     "speichern": "Speichern",
-    "mitglied_titel": "Über ein Familienpaket bezahlt",
-    "mitglied_text": "Ihre Mitgliedschaft ist über das Familienpaket von {{hauptperson}} bezahlt. Angebot {{liste}}, Ihr Anteil nach Familienrabatt {{anteil}}.",
+    "mitglied_titel": "Über eine andere Person bezahlt",
+    "mitglied_text": "Ihre Mitgliedschaft hat {{hauptperson}} bezahlt. Angebot {{liste}}, Ihr Anteil {{anteil}}.",
     "anonymisiert": "Person (anonymisiert)",
     "ueber_hoechstalter": "{{name}} ist älter als das Höchstalter dieser Kampagne. Bis zum Kampagnenende bleibt alles unverändert. Zur nächsten Kampagne kannst du die Person als weitere erwachsene Person anmelden.",
     "vorjahr_hinweis": "Aus „{{kampagne}}“ liegen {{anzahl}} Personen vor. Du kannst sie übernehmen und danach prüfen oder ändern.",
     "vorjahr_uebernehmen": "Familie aus dem Vorjahr übernehmen",
-    "vorjahr_geprueft": "Bitte prüfe alle Angaben. Für Kinder musst du die Einwilligung neu erteilen. Kinder über dem Höchstalter ({{aelter}}) stehen jetzt als Erwachsene da und brauchen noch eine E-Mail-Adresse."
+    "vorjahr_geprueft": "Bitte prüfe alle Angaben. Für Kinder musst du die Einwilligung neu erteilen. Kinder über dem Höchstalter ({{aelter}}) stehen jetzt als Erwachsene da und brauchen noch eine E-Mail-Adresse.",
+    "titel_personen": "Weitere Personen"
   },
   "familie_buero": {
     "titel": "Familienpakete",
@@ -389,11 +394,11 @@
     "ueber_hoechstalter": "Über dem Höchstalter der Kampagne"
   },
   "einladung": {
-    "titel": "Einladung ins Familienpaket",
+    "titel": "Einladung zur Mitgliedschaft",
     "ungueltig": "Diese Einladung ist ungültig oder abgelaufen.",
-    "text": "{{hauptperson}} lädt Sie in ein Familienpaket ({{kampagne}}) ein. Ihr Angebot: {{angebot}}. Die Kosten trägt {{hauptperson}}.",
-    "noch_nicht": "Die Einladung ist noch nicht aktiv. Sie wird nach der Zahlung des Pakets freigeschaltet.",
-    "angenommen": "Sie sind Mitglied im Familienpaket. Willkommen!",
+    "text": "{{hauptperson}} lädt Sie zur Mitgliedschaft ({{kampagne}}) ein. Ihr Angebot: {{angebot}}. Die Kosten trägt {{hauptperson}}.",
+    "noch_nicht": "Die Einladung ist noch nicht aktiv. Sie wird nach der Zahlung freigeschaltet.",
+    "angenommen": "Sie sind jetzt Mitglied. Willkommen!",
     "abgelehnt": "Sie haben die Einladung abgelehnt.",
     "konflikt": "Sie haben bereits eine eigene bezahlte Mitgliedschaft. Das Vereinsbüro meldet sich.",
     "annehmen": "Einladung annehmen",
@@ -404,8 +409,8 @@
     "datenschutz": "Nichts wird ohne Ihre Zustimmung verknüpft. Mit der Annahme werden Sie stimmberechtigtes Mitglied des Vereins.",
     "fehler": "Die Einladung konnte nicht verarbeitet werden.",
     "zur_mitgliedschaft": "Zu meiner Mitgliedschaft",
-    "banner_titel": "Einladung zu einem Familienpaket",
-    "banner_zeile": "{{hauptperson}} hat Sie in das Familienpaket ({{kampagne}}) eingeladen.",
+    "banner_titel": "Einladung zur Mitgliedschaft",
+    "banner_zeile": "{{hauptperson}} hat Sie zur Mitgliedschaft ({{kampagne}}) eingeladen.",
     "ansehen": "Ansehen"
   },
   "familie_bericht": {
@@ -513,5 +518,54 @@
     "land": "Land",
     "bestaetigen": "Meine persönlichen Daten sind korrekt und aktuell.",
     "pflicht": "Bitte bestätige zuerst, dass deine Daten stimmen."
+  },
+  "erweitern": {
+    "titel": "Mitgliedschaft erweitern",
+    "hinweis": "Upgrade und weitere Personen",
+    "offen_titel": "Offene Anträge",
+    "zeile_upgrade": "Upgrade: {{von}} → {{nach}}",
+    "zeile_person": "{{name}} · {{angebot}}",
+    "grund": "Grund: {{grund}}",
+    "status_beantragt": "Wartet auf das Büro",
+    "status_zahlung_offen": "Zahlung offen",
+    "status_abgelehnt": "Abgelehnt",
+    "zurueckziehen": "Zurückziehen",
+    "zurueckziehen_titel": "Antrag zurückziehen?",
+    "zurueckziehen_text": "Der Antrag und die eingetragenen Angaben werden entfernt. Du kannst später einen neuen Antrag stellen.",
+    "gemeinsame_rechnung": "Der Betrag ist in deiner offenen Rechnung enthalten. Du zahlst alles zusammen.",
+    "bezahlen": "{{betrag}} bezahlen",
+    "fehler": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "upgrade_titel": "Upgrade",
+    "upgrade_text": "Wechsle auf ein höheres Angebot. Du zahlst nur die Differenz zu deinem bisherigen Beitrag.",
+    "rabatt_bleibt": "Dein Rabatt ist schon berücksichtigt.",
+    "upgrade_knopf": "Auf {{name}} wechseln",
+    "upgrade_beantragen": "{{name}} beantragen",
+    "upgrade_frage": "Auf {{name}} wechseln?",
+    "upgrade_ablauf": "Du zahlst {{betrag}}. Das neue Angebot gilt, sobald deine Zahlung bestätigt ist. Bis dahin bleibt alles wie bisher.",
+    "upgrade_ablauf_buero": "Das Büro prüft zuerst deinen Antrag. Danach zahlst du {{betrag}}. Das neue Angebot gilt, sobald deine Zahlung bestätigt ist.",
+    "personen_titel": "Weitere Personen anmelden",
+    "personen_text": "Melde Kinder oder Erwachsene über dein Konto an, du zahlst für alle. Kinder brauchen kein eigenes Konto. Erwachsene bekommen nach der Zahlung eine Einladung per E-Mail.",
+    "personen_text_kinder": "Melde deine Kinder über dein Konto an. Sie brauchen kein eigenes Konto und bekommen eine eigene Mitgliedskarte.",
+    "art_kind": "Kind",
+    "art_erwachsener": "Erwachsene Person",
+    "angebot": "Angebot",
+    "kein_angebot": "Für dieses Alter gibt es kein passendes Angebot.",
+    "kind_hinzufuegen": "Kind hinzufügen",
+    "erwachsenen_hinzufuegen": "Erwachsene Person hinzufügen",
+    "einwilligung": "Ich bin sorgeberechtigt und willige ein, dass der Verein Vor- und Nachnamen, Geburtsjahr und Beziehung meines Kindes für die Verwaltung der Mitgliedschaft (Mitgliedskarte, Übersicht für das Vereinsbüro) speichert. Ich kann das widerrufen, indem ich das Kind wieder entferne.",
+    "ablauf_buero": "Das Büro prüft den Antrag, danach kannst du bezahlen.",
+    "ablauf_direkt": "Im nächsten Schritt bezahlst du. Die Anmeldung gilt, sobald die Zahlung bestätigt ist.",
+    "ablauf_rechnung": "Der Betrag kommt auf deine offene Rechnung.",
+    "anmelden_one": "{{count}} Person anmelden · {{betrag}}",
+    "anmelden_other": "{{count}} Personen anmelden · {{betrag}}"
+  },
+  "antraege_buero": {
+    "titel": "Upgrades und weitere Personen",
+    "text": "Diese Anträge brauchen die Zustimmung des Büros. Nach der Genehmigung kann das Mitglied bezahlen.",
+    "leer": "Keine offenen Anträge.",
+    "genehmigen": "Genehmigen",
+    "ablehnen": "Ablehnen",
+    "grund": "Grund (sieht das Mitglied)",
+    "ablehnung_senden": "Ablehnung senden"
   }
 }

@@ -232,6 +232,19 @@ class OffreAdhesion(models.Model):
     max_erwachsene = models.PositiveSmallIntegerField(default=0)
     max_kinder = models.PositiveSmallIntegerField(default=0)
 
+    # Änderungen während der Kampagne (28.12.2026), siehe antraege.py.
+    upgrade_moeglich = models.BooleanField(
+        default=False, help_text=_("Mitglieder können gegen Aufpreis auf dieses Angebot wechseln.")
+    )
+    fuer_weitere_personen = models.BooleanField(
+        default=False,
+        help_text=_("Mitglieder können Kinder oder Erwachsene mit diesem Angebot anmelden."),
+    )
+    buero_zustimmung = models.BooleanField(
+        default=False,
+        help_text=_("Upgrade und weitere Personen erst nach Zustimmung des Büros bezahlbar."),
+    )
+
     class Meta:
         db_table = "adhesions_offres"
         verbose_name = _("Offre d'adhésion")
@@ -561,6 +574,95 @@ class FamilienErwachsener(models.Model):
     @property
     def anonymisiert(self) -> bool:
         return self.anonymisiert_am is not None
+
+
+class AntragArt(models.TextChoices):
+    UPGRADE = "upgrade", _("Upgrade")
+    KIND = "kind", _("Kind")
+    ERWACHSENER = "erwachsener", _("Weitere erwachsene Person")
+
+
+class AntragStatus(models.TextChoices):
+    BEANTRAGT = "beantragt", _("Wartet auf das Büro")
+    ZAHLUNG_OFFEN = "zahlung_offen", _("Zahlung offen")
+    ERLEDIGT = "erledigt", _("Bezahlt und übernommen")
+    ABGELEHNT = "abgelehnt", _("Abgelehnt")
+    STORNIERT = "storniert", _("Zurückgezogen")
+
+    @classmethod
+    def offene(cls):
+        return (cls.BEANTRAGT, cls.ZAHLUNG_OFFEN)
+
+
+class MitgliedschaftsAntrag(models.Model):
+    """Upgrade oder weitere Person zu einer Mitgliedschaft (Regeln : antraege.py). Personendaten
+    stehen hier nur, solange der Antrag offen ist ; danach gehören sie zu FamilienKind bzw.
+    FamilienErwachsener oder werden geleert."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    souscription = models.ForeignKey(
+        Souscription, on_delete=models.CASCADE, related_name="antraege"
+    )
+    art = models.CharField(max_length=20, choices=AntragArt.choices)
+    status = models.CharField(max_length=20, choices=AntragStatus.choices)
+    offre = models.ForeignKey(OffreAdhesion, on_delete=models.PROTECT, related_name="+")
+    von_offre = models.ForeignKey(
+        OffreAdhesion, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    rabais = models.ForeignKey(
+        RabaisOffre, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    betrag = models.DecimalField(
+        max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))]
+    )
+    cotisation = models.ForeignKey(
+        "cotisations.Cotisation",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="mitgliedschafts_antraege",
+    )
+
+    vorname = models.CharField(max_length=100, blank=True)
+    nachname = models.CharField(max_length=100, blank=True)
+    email = models.EmailField(blank=True)
+    geburtsjahr = models.PositiveSmallIntegerField(null=True, blank=True)
+    beziehung = models.CharField(max_length=20, choices=Beziehung.choices, blank=True)
+    einwilligung_am = models.DateTimeField(null=True, blank=True)
+    einwilligung_von = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    einwilligung_version = models.CharField(max_length=20, blank=True)
+
+    ablehnungsgrund = models.CharField(max_length=500, blank=True)
+    entschieden_von = models.ForeignKey(
+        "membres.Membre", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    entschieden_am = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "adhesions_antraege"
+        ordering = ["created_at", "id"]
+        indexes = [models.Index(fields=["status"])]
+
+    def __str__(self):
+        return f"{self.get_art_display()} {self.offre.nom} — {self.get_status_display()}"
+
+    def _personendaten_leeren(self):
+        self.vorname = self.nachname = self.email = ""
+        self.einwilligung_von = None
+
+    def abschliessen(self):
+        self.status = AntragStatus.ERLEDIGT
+        self._personendaten_leeren()
+        self.save()
+
+    def stornieren(self):
+        self.status = AntragStatus.STORNIERT
+        self._personendaten_leeren()
+        self.save()
 
 
 class StatutJustificatif(models.TextChoices):
