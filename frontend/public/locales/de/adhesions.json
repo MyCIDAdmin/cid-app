@@ -254,7 +254,9 @@
     "valeur_label": "Wert",
     "instructions_placeholder": "Hinweise für das Mitglied (erwarteter Nachweis)",
     "erreur": "Der Rabatt konnte nicht gespeichert werden.",
-    "ajouter": "Rabatt hinzufügen"
+    "ajouter": "Rabatt hinzufügen",
+    "neu": "Rabatt anlegen",
+    "weiterer": "Weiteren Rabatt anlegen"
   },
   "type_rabais": {
     "etudiant": "Student",

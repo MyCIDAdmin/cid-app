@@ -28,7 +28,9 @@
     "choisir": "Mitglied werden",
     "deja_membre_titre": "Deine Mitgliedschaft",
     "deja_membre_expire_le": "Gültig bis {{date}}",
-    "gerer_lien": "Meine Mitgliedschaft verwalten"
+    "gerer_lien": "Meine Mitgliedschaft verwalten",
+    "rabatt": "{{name}}: {{preis}}",
+    "rabatt_nachweis": "{{name}}: {{preis}} mit Nachweis"
   },
   "kennzahlen": {
     "donateurs": "Spender",

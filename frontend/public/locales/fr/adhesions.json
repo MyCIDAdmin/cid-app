@@ -254,7 +254,9 @@
     "valeur_label": "Valeur",
     "instructions_placeholder": "Instructions pour le membre (justificatif attendu)",
     "erreur": "Le rabais n'a pas pu être enregistré.",
-    "ajouter": "Ajouter ce rabais"
+    "ajouter": "Ajouter ce rabais",
+    "neu": "Ajouter un rabais",
+    "weiterer": "Ajouter un autre rabais"
   },
   "type_rabais": {
     "etudiant": "Étudiant",

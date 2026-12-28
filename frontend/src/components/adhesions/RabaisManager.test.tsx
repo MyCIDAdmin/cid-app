@@ -99,6 +99,9 @@ describe("RabaisManager", () => {
     } as unknown as ReturnType<typeof useAdhesionsHooks.useCreerRabais>);
 
     renderWithProviders(<RabaisManager offre={offre({ rabais: [] })} />);
+    // Das Formular erscheint erst nach dem Klick.
+    expect(screen.queryByLabelText("admin_rabais.label_fr_label")).toBeNull();
+    fireEvent.click(screen.getByText("admin_rabais.neu"));
 
     fireEvent.change(screen.getByLabelText("admin_rabais.label_fr_label"), {
       target: { value: "Réduction famille" },
@@ -126,6 +129,9 @@ describe("RabaisManager", () => {
     } as unknown as ReturnType<typeof useAdhesionsHooks.useCreerRabais>);
 
     renderWithProviders(<RabaisManager offre={offre({ rabais: [] })} />);
+    // Das Formular erscheint erst nach dem Klick.
+    expect(screen.queryByLabelText("admin_rabais.label_fr_label")).toBeNull();
+    fireEvent.click(screen.getByText("admin_rabais.neu"));
 
     fireEvent.change(screen.getByLabelText("admin_rabais.label_fr_label"), {
       target: { value: "Réduction senior" },
@@ -197,6 +203,7 @@ describe("RabaisManager", () => {
     expect(modifierMutate).not.toHaveBeenCalled();
 
     expect(screen.getByLabelText("admin_rabais.supprimer — Réduction étudiant")).toBeDisabled();
-    expect(screen.getByText("admin_rabais.ajouter")).toBeDisabled();
+    expect(screen.queryByText("admin_rabais.weiterer")).toBeNull();
+    expect(screen.queryByText("admin_rabais.ajouter")).toBeNull();
   });
 });

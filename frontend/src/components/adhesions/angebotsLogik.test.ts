@@ -8,6 +8,7 @@ import {
   gruppenMitAngebot,
   monateBis,
   monatspreis,
+  nachPreis,
   passtZu,
   preisNachRabatt,
   rabaisBezeichnung,
@@ -193,5 +194,23 @@ describe("Vergleichstabelle", () => {
     expect(zeilen[1].enthalten).toEqual({ a: true, b: true });
     expect(zeilen[2].enthalten).toEqual({ a: true, b: false });
     expect(zeilen[3].enthalten).toEqual({ a: false, b: true });
+  });
+});
+
+describe("nachPreis", () => {
+  it("sortiert nach dem angezeigten Preis, Familienpaket nach Einstiegspreis", () => {
+    const gold = offre({ id: "g", prix_plein: "1000.00" });
+    const basic = offre({ id: "b", prix_plein: "80.00" });
+    const plus = offre({ id: "p", prix_plein: "120.00" });
+    const paket = offre({
+      id: "f",
+      prix_plein: "0.00",
+      ist_familienpaket: true,
+      familie_angebot_hauptperson: "p",
+      familie_rabatt_pct: "20.00",
+    });
+    const angebote = [gold, paket, plus, basic];
+    expect(nachPreis(angebote).map((o) => o.id)).toEqual(["b", "f", "p", "g"]);
+    expect(angebote[0].id).toBe("g");
   });
 });

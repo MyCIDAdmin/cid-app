@@ -53,13 +53,13 @@ function campagne(offres: OffreAdhesion[]): CampagneAdhesion {
 }
 
 describe("MembershipOffersPublic", () => {
-  it("n'affiche que les offres visibles, triées par ordre", () => {
+  it("n'affiche que les offres visibles, triées par prix", () => {
     renderWithProviders(
       <MembershipOffersPublic
         campagne={campagne([
-          offre({ id: "o2", nom: "CID Plus", ordre: 1 }),
+          offre({ id: "o2", nom: "CID Plus", prix_plein: "120.00", ordre: 0 }),
           offre({ id: "o3", nom: "Masquée", visible: false }),
-          offre({ id: "o1", nom: "CID Basic", ordre: 0 }),
+          offre({ id: "o1", nom: "CID Basic", prix_plein: "80.00", ordre: 1 }),
         ])}
       />,
     );
@@ -94,6 +94,55 @@ describe("MembershipOffersPublic", () => {
       />,
     );
     expect(screen.getByText("membership.badge_populaire")).toBeInTheDocument();
+  });
+
+  it("sortiert vom günstigsten zum teuersten, „Beliebt“ folgt der Markierung", () => {
+    renderWithProviders(
+      <MembershipOffersPublic
+        campagne={campagne([
+          offre({ id: "o1", nom: "CID Basic", prix_plein: "80.00" }),
+          offre({ id: "o2", nom: "CID Gold", prix_plein: "1000.00" }),
+          offre({ id: "o3", nom: "CID Junior", prix_plein: "20.00" }),
+          offre({ id: "o4", nom: "CID Plus", prix_plein: "120.00", populaire: true }),
+        ])}
+      />,
+    );
+    expect(screen.getAllByText(/^CID /).map((el) => el.textContent)).toEqual([
+      "CID Junior",
+      "CID Basic",
+      "CID Plus",
+      "CID Gold",
+    ]);
+    const kachel = screen.getByText("membership.badge_populaire").parentElement;
+    expect(kachel).toHaveTextContent("CID Plus");
+  });
+
+  it("zeigt den Studierendenrabatt, einen Familienrabatt aber nicht", () => {
+    const rabais = {
+      id: "r1",
+      offre: "o1",
+      type_rabais: "etudiant" as const,
+      label_fr: "Studierende",
+      label_de: "",
+      label_ar: "",
+      montant_reduction: "30.00",
+      pct_reduction: null,
+      justificatif_requis: true,
+      instructions_fr: "",
+      instructions_de: "",
+      instructions_ar: "",
+    };
+    renderWithProviders(
+      <MembershipOffersPublic
+        campagne={campagne([
+          offre({
+            prix_plein: "80.00",
+            rabais: [rabais, { ...rabais, id: "r2", type_rabais: "famille" }],
+          }),
+        ])}
+      />,
+    );
+    expect(screen.getAllByText("membership.rabatt_nachweis")).toHaveLength(1);
   });
 
   it("ne rend rien quand aucune offre n'est visible", () => {

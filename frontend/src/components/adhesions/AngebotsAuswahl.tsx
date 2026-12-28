@@ -39,6 +39,7 @@ import {
   vergleichsZeilen,
   wahlRabatte,
   type ZielGruppe,
+  startpreis,
 } from "./angebotsLogik";
 import CompleterProfilIdentite, { estErreurProfilIncomplet } from "./CompleterProfilIdentite";
 import DatenBestaetigung from "./DatenBestaetigung";
@@ -319,9 +320,7 @@ export default function AngebotsAuswahl({
           const sichtbar = sel ? vorteile : vorteile.slice(0, VORTEILE_AUF_KACHEL);
           const rest = vorteile.length - sichtbar.length;
           const rabatt = kachelRabatt(offre);
-          const liste = offre.ist_familienpaket
-            ? (berechnePaket(offre, campagne.offres, 0, 0)?.gesamt ?? Number(offre.prix_plein))
-            : Number(offre.prix_plein);
+          const liste = startpreis(offre, campagne.offres);
           const preis = rabatt ? preisNachRabatt(liste, rabatt) : liste;
           const band = besterRabatt(offre);
           const chips = wahlRabatte(offre);
