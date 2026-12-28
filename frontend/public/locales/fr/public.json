@@ -28,7 +28,9 @@
     "choisir": "Devenir membre",
     "deja_membre_titre": "Votre adhésion",
     "deja_membre_expire_le": "Valable jusqu'au {{date}}",
-    "gerer_lien": "Gérer mon adhésion"
+    "gerer_lien": "Gérer mon adhésion",
+    "rabatt": "{{name}} : {{preis}}",
+    "rabatt_nachweis": "{{name}} : {{preis}} avec justificatif"
   },
   "kennzahlen": {
     "donateurs": "Donateurs",

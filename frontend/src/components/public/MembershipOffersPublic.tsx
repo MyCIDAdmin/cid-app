@@ -14,6 +14,15 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { CampagneAdhesion, OffreAdhesion } from "../../types/adhesion";
+import {
+  nachPreis,
+  preisNachRabatt,
+  rabaisBezeichnung,
+  rabattWert,
+  startpreis,
+  wahlRabatte,
+} from "../adhesions/angebotsLogik";
+import { formatEuro } from "../adhesions/familienpreis";
 import { uebersetzt } from "../../utils/uebersetzung";
 
 const ACCENTS = ["border-t-cat-1", "border-t-cat-2", "border-t-cat-3"] as const;
@@ -23,27 +32,23 @@ function accentOffre(index: number): string {
   return ACCENTS[index] ?? ACCENT_NEUTRE;
 }
 
-function formatMontant(montant: string): string {
-  return `${Number(montant).toFixed(2).replace(".", ",")} €`;
-}
-
 interface MembershipOffersPublicProps {
   campagne: CampagneAdhesion;
 }
 
 export default function MembershipOffersPublic({ campagne }: MembershipOffersPublicProps) {
-  const { t } = useTranslation("public");
-  const offres: OffreAdhesion[] = campagne.offres
-    .filter((o) => o.visible)
-    .slice()
-    .sort((a, b) => a.ordre - b.ordre);
+  const { t, i18n } = useTranslation("public");
+  const offres: OffreAdhesion[] = nachPreis(
+    campagne.offres.filter((o) => o.visible),
+    campagne.offres,
+  );
 
   if (offres.length === 0) return null;
 
-  // Repère cosmétique "Beliebt" (mycid.org/membership) — l'offre du milieu quand il y en a au
-  // moins 3, jamais un champ backend dédié (aucun n'existe, voir OffreAdhesion.models) : purement
-  // décoratif, ne change ni le prix ni le contenu de l'offre.
-  const indexPopulaire = offres.length >= 3 ? Math.floor(offres.length / 2) : -1;
+  // „Beliebt“ : das in der Verwaltung markierte Angebot ; ohne Markierung wie bisher das mittlere
+  // ab drei Angeboten (gleiche Regel wie in „Meine Mitgliedschaft“).
+  const markiert = offres.some((o) => o.populaire);
+  const indexMitte = offres.length >= 3 ? Math.floor(offres.length / 2) : -1;
 
   return (
     <div>
@@ -55,14 +60,18 @@ export default function MembershipOffersPublic({ campagne }: MembershipOffersPub
       <div className="mt-6 flex flex-wrap justify-center gap-4">
         {offres.map((offre, index) => {
           const avantages = offre.avantages.slice().sort((a, b) => a.ordre - b.ordre);
-          const populaire = index === indexPopulaire;
+          const populaire = markiert ? offre.populaire : index === indexMitte;
+          const preis = startpreis(offre, campagne.offres);
+          const rabatte = wahlRabatte(offre).filter((r) => rabattWert(r));
 
           return (
             <div
               key={offre.id}
-              className={`relative flex flex-col rounded-cid-lg border-t-4 bg-bg-primary p-5 shadow-sm w-full sm:w-[calc(50%_-_0.5rem)] lg:w-[calc(33.333%_-_0.667rem)] ${accentOffre(
-                index,
-              )} ${populaire ? "ring-2 ring-ca" : ""}`}
+              className={`relative flex flex-col rounded-cid-lg border-t-4 bg-bg-primary p-5 shadow-sm w-full sm:w-[calc(50%_-_0.5rem)] ${
+                offres.length === 4
+                  ? "lg:w-[calc(25%_-_0.75rem)]"
+                  : "lg:w-[calc(33.333%_-_0.667rem)]"
+              } ${accentOffre(index)} ${populaire ? "ring-2 ring-ca" : ""}`}
             >
               {populaire && (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-ca px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
@@ -73,8 +82,19 @@ export default function MembershipOffersPublic({ campagne }: MembershipOffersPub
                 {uebersetzt(offre, "nom")}
               </div>
               <div className="mt-2 text-center font-display text-3xl font-bold text-text-primary">
-                {formatMontant(offre.prix_plein)}
+                {formatEuro(preis)}
               </div>
+              {rabatte.map((r) => (
+                <div
+                  key={r.id}
+                  className="mt-1.5 self-center rounded-full bg-status-successBg px-2.5 py-0.5 text-center text-xs font-semibold text-status-successText"
+                >
+                  {t(r.justificatif_requis ? "membership.rabatt_nachweis" : "membership.rabatt", {
+                    name: rabaisBezeichnung(r, i18n.language ?? "de"),
+                    preis: formatEuro(preisNachRabatt(preis, r)),
+                  })}
+                </div>
+              ))}
               {/* Mitte füllt den freien Platz, damit der Button in jeder Kachel unten sitzt. */}
               <div className="flex flex-1 flex-col">
                 {offre.description && (

@@ -90,6 +90,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 
 import Akkordeon from "../../components/adhesions/Akkordeon";
+import { nachPreis } from "../../components/adhesions/angebotsLogik";
 import FamilienBereich from "../../components/adhesions/FamilienBereich";
 import AngebotsAuswahl from "../../components/adhesions/AngebotsAuswahl";
 import { LEERE_FAMILIE, type FamilienEingabe } from "../../components/adhesions/familienpreis";
@@ -222,7 +223,10 @@ export default function MonAdhesionPage() {
   const tage = campagne ? tageBis(campagne.date_fin) : null;
   const art = schrittArt({ hatKampagne: !!campagne, souscription: souscriptionActuelle, tage });
 
-  const offresVisibles: OffreAdhesion[] = (campagne?.offres ?? []).filter((o) => o.visible);
+  const offresVisibles: OffreAdhesion[] = nachPreis(
+    (campagne?.offres ?? []).filter((o) => o.visible),
+    campagne?.offres ?? [],
+  );
   // Retour utilisateur du 2026-09-29 ("Verwaltung der Mitgliedschaftskampagnen" : "3. Tags
   // hinzufügen wie... der Tag 'Popular'") — dès qu'une offre visible porte le tag "Populaire"
   // explicite (OffreAdhesion.populaire, défini côté admin), il remplace entièrement le repère

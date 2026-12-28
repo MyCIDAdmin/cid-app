@@ -50,6 +50,7 @@ export default function RabaisManager({
   const supprimerMutation = useSupprimerRabais();
 
   const [form, setForm] = useState(() => formulaireInitial(offre.id));
+  const [neuOffen, setNeuOffen] = useState(false);
 
   function handleAjouter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,7 +61,12 @@ export default function RabaisManager({
         montant_reduction: type_valeur === "montant" ? payload.montant_reduction || "0" : null,
         pct_reduction: type_valeur === "pct" ? payload.pct_reduction || "0" : null,
       },
-      { onSuccess: () => setForm(formulaireInitial(offre.id)) },
+      {
+        onSuccess: () => {
+          setForm(formulaireInitial(offre.id));
+          setNeuOffen(false);
+        },
+      },
     );
   }
 
@@ -117,120 +123,131 @@ export default function RabaisManager({
         )}
       </div>
 
-      <form onSubmit={handleAjouter} className="mt-2 flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-end gap-2">
-          <div>
-            <label
-              htmlFor={`rabais-type-${offre.id}`}
-              className="block text-[10px] text-text-tertiary"
-            >
-              {t("admin_rabais.type_label")}
-            </label>
-            <select
-              id={`rabais-type-${offre.id}`}
-              value={form.type_rabais}
-              onChange={(e) => setForm({ ...form, type_rabais: e.target.value as TypeRabais })}
-              className="rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
-            >
-              {TYPES_RABAIS.map((tr) => (
-                <option key={tr} value={tr}>
-                  {t(`type_rabais.${tr}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label
-              htmlFor={`rabais-label-${offre.id}`}
-              className="block text-[10px] text-text-tertiary"
-            >
-              {t("admin_rabais.label_fr_label")}
-            </label>
-            <input
-              id={`rabais-label-${offre.id}`}
-              required
-              value={form.label_fr}
-              onChange={(e) => setForm({ ...form, label_fr: e.target.value })}
-              className="w-32 rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor={`rabais-valeur-type-${offre.id}`}
-              className="block text-[10px] text-text-tertiary"
-            >
-              {t("admin_rabais.valeur_type_label")}
-            </label>
-            <select
-              id={`rabais-valeur-type-${offre.id}`}
-              value={form.type_valeur}
-              onChange={(e) => setForm({ ...form, type_valeur: e.target.value as TypeValeur })}
-              className="rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
-            >
-              <option value="montant">{t("admin_rabais.type_montant")}</option>
-              <option value="pct">{t("admin_rabais.type_pct")}</option>
-            </select>
-          </div>
-          <div>
-            <label
-              htmlFor={`rabais-valeur-${offre.id}`}
-              className="block text-[10px] text-text-tertiary"
-            >
-              {t("admin_rabais.valeur_label")}
-            </label>
-            <input
-              id={`rabais-valeur-${offre.id}`}
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              value={
-                form.type_valeur === "montant"
-                  ? (form.montant_reduction ?? "")
-                  : (form.pct_reduction ?? "")
-              }
-              onChange={(e) =>
-                setForm(
-                  form.type_valeur === "montant"
-                    ? { ...form, montant_reduction: e.target.value }
-                    : { ...form, pct_reduction: e.target.value },
-                )
-              }
-              className="w-20 rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
-            />
-          </div>
-          <label className="flex items-center gap-1 text-[10px] text-text-secondary">
-            <input
-              type="checkbox"
-              checked={form.justificatif_requis}
-              onChange={(e) => setForm({ ...form, justificatif_requis: e.target.checked })}
-            />
-            {t("admin_rabais.justificatif_requis_label")}
-          </label>
-        </div>
-        {form.justificatif_requis && (
-          <input
-            value={form.instructions_fr}
-            onChange={(e) => setForm({ ...form, instructions_fr: e.target.value })}
-            placeholder={t("admin_rabais.instructions_placeholder")}
-            aria-label={t("admin_rabais.instructions_placeholder")}
-            className="w-full rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
-          />
-        )}
-        {creerMutation.isError && (
-          <p className="text-[11px] text-status-dangerText">
-            {extractApiErrorMessage(creerMutation.error, t("admin_rabais.erreur"))}
-          </p>
-        )}
+      {modifiable && !neuOffen && (
         <button
-          type="submit"
-          disabled={creerMutation.isPending || !modifiable}
-          title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
-          className="self-start rounded-cid bg-ca px-2.5 py-1 text-xs font-medium text-white hover:bg-cad disabled:opacity-40"
+          type="button"
+          onClick={() => setNeuOffen(true)}
+          className="mt-2 rounded-cid border border-ca px-2.5 py-1 text-xs font-medium text-ca hover:bg-cal"
         >
-          {t("admin_rabais.ajouter")}
+          {t(offre.rabais.length > 0 ? "admin_rabais.weiterer" : "admin_rabais.neu")}
         </button>
-      </form>
+      )}
+      {neuOffen && (
+        <form onSubmit={handleAjouter} className="mt-2 flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-end gap-2">
+            <div>
+              <label
+                htmlFor={`rabais-type-${offre.id}`}
+                className="block text-[10px] text-text-tertiary"
+              >
+                {t("admin_rabais.type_label")}
+              </label>
+              <select
+                id={`rabais-type-${offre.id}`}
+                value={form.type_rabais}
+                onChange={(e) => setForm({ ...form, type_rabais: e.target.value as TypeRabais })}
+                className="rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
+              >
+                {TYPES_RABAIS.map((tr) => (
+                  <option key={tr} value={tr}>
+                    {t(`type_rabais.${tr}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor={`rabais-label-${offre.id}`}
+                className="block text-[10px] text-text-tertiary"
+              >
+                {t("admin_rabais.label_fr_label")}
+              </label>
+              <input
+                id={`rabais-label-${offre.id}`}
+                required
+                value={form.label_fr}
+                onChange={(e) => setForm({ ...form, label_fr: e.target.value })}
+                className="w-32 rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`rabais-valeur-type-${offre.id}`}
+                className="block text-[10px] text-text-tertiary"
+              >
+                {t("admin_rabais.valeur_type_label")}
+              </label>
+              <select
+                id={`rabais-valeur-type-${offre.id}`}
+                value={form.type_valeur}
+                onChange={(e) => setForm({ ...form, type_valeur: e.target.value as TypeValeur })}
+                className="rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
+              >
+                <option value="montant">{t("admin_rabais.type_montant")}</option>
+                <option value="pct">{t("admin_rabais.type_pct")}</option>
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor={`rabais-valeur-${offre.id}`}
+                className="block text-[10px] text-text-tertiary"
+              >
+                {t("admin_rabais.valeur_label")}
+              </label>
+              <input
+                id={`rabais-valeur-${offre.id}`}
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                value={
+                  form.type_valeur === "montant"
+                    ? (form.montant_reduction ?? "")
+                    : (form.pct_reduction ?? "")
+                }
+                onChange={(e) =>
+                  setForm(
+                    form.type_valeur === "montant"
+                      ? { ...form, montant_reduction: e.target.value }
+                      : { ...form, pct_reduction: e.target.value },
+                  )
+                }
+                className="w-20 rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
+              />
+            </div>
+            <label className="flex items-center gap-1 text-[10px] text-text-secondary">
+              <input
+                type="checkbox"
+                checked={form.justificatif_requis}
+                onChange={(e) => setForm({ ...form, justificatif_requis: e.target.checked })}
+              />
+              {t("admin_rabais.justificatif_requis_label")}
+            </label>
+          </div>
+          {form.justificatif_requis && (
+            <input
+              value={form.instructions_fr}
+              onChange={(e) => setForm({ ...form, instructions_fr: e.target.value })}
+              placeholder={t("admin_rabais.instructions_placeholder")}
+              aria-label={t("admin_rabais.instructions_placeholder")}
+              className="w-full rounded-cid border border-text-tertiary/30 px-1.5 py-1 text-xs"
+            />
+          )}
+          {creerMutation.isError && (
+            <p className="text-[11px] text-status-dangerText">
+              {extractApiErrorMessage(creerMutation.error, t("admin_rabais.erreur"))}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={creerMutation.isPending || !modifiable}
+            title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+            className="self-start rounded-cid bg-ca px-2.5 py-1 text-xs font-medium text-white hover:bg-cad disabled:opacity-40"
+          >
+            {t("admin_rabais.ajouter")}
+          </button>
+        </form>
+      )}
     </div>
   );
 }

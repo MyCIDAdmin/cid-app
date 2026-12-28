@@ -6,6 +6,7 @@
  * berechnet (CLAUDE.md §8, SouscriptionViewSet.souscrire).
  */
 import { uebersetzt } from "../../utils/uebersetzung";
+import { berechnePaket } from "./familienpreis";
 import type { AvantageOffre, OffreAdhesion, RabaisOffre, TypeRabais } from "../../types/adhesion";
 
 export type ZielGruppe = "ich" | "familie" | "kind";
@@ -14,6 +15,18 @@ export type ZielGruppe = "ich" | "familie" | "kind";
 const KIND_MAX_ALTER = 18;
 
 const runden = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** Angezeigter Einstiegspreis : beim Familienpaket der Preis für die Hauptperson allein. */
+export function startpreis(offre: OffreAdhesion, alle: OffreAdhesion[]): number {
+  const voll = Number(offre.prix_plein);
+  return offre.ist_familienpaket ? (berechnePaket(offre, alle, 0, 0)?.gesamt ?? voll) : voll;
+}
+
+/** Vom günstigsten zum teuersten Angebot (Wunsch Ghazi, 2026-12-28) ; bei gleichem Preis bleibt
+ * die Reihenfolge des Servers. */
+export function nachPreis(angebote: OffreAdhesion[], alle = angebote): OffreAdhesion[] {
+  return angebote.slice().sort((a, b) => startpreis(a, alle) - startpreis(b, alle));
+}
 
 /** Kinderangebot = kein Familienpaket und Altersobergrenze höchstens 18. */
 export function istKinderAngebot(offre: OffreAdhesion): boolean {

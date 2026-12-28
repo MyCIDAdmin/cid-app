@@ -35,6 +35,8 @@ import { extractApiErrorMessage } from "../../utils/apiError";
 import { KARTEN_STILE } from "./kartenstile";
 import FamilieKonfig from "./FamilieKonfig";
 import RabaisManager from "./RabaisManager";
+import { nachPreis, preisNachRabatt, rabaisBezeichnung, rabattWert } from "./angebotsLogik";
+import { formatEuro } from "./familienpreis";
 import VorteileEditor from "./VorteileEditor";
 import { vorteileFuerSpeichern } from "./vorteile";
 
@@ -69,7 +71,7 @@ export default function OffresManager({
   campagne: CampagneAdhesion;
   modifiable?: boolean;
 }) {
-  const { t } = useTranslation(["adhesions", "common"]);
+  const { t, i18n } = useTranslation(["adhesions", "common"]);
   const creerMutation = useCreerOffre();
   const modifierMutation = useModifierOffre();
   const supprimerMutation = useSupprimerOffre();
@@ -156,13 +158,25 @@ export default function OffresManager({
       <h3 className="mb-2 text-xs font-bold text-text-primary">{t("admin_offres.titre")}</h3>
 
       <div className="space-y-2">
-        {campagne.offres.map((offre) => (
+        {nachPreis(campagne.offres).map((offre) => (
           <div
             key={offre.id}
             className="rounded-cid border border-text-tertiary/20 bg-bg-primary p-2"
           >
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="flex-1 font-semibold text-text-primary">{offre.nom}</span>
+              <span className="flex flex-1 flex-wrap items-center gap-2 font-semibold text-text-primary">
+                {offre.nom}
+                {/* Rabatte ohne Aufklappen sichtbar, mit dem Preis danach. */}
+                {offre.rabais.map((r) => (
+                  <span
+                    key={r.id}
+                    className="rounded-full bg-status-successBg px-2 py-0.5 text-[11px] font-medium text-status-successText"
+                  >
+                    {rabaisBezeichnung(r, i18n.language ?? "de")} {rabattWert(r)} →{" "}
+                    {formatEuro(preisNachRabatt(Number(offre.prix_plein), r))}
+                  </span>
+                ))}
+              </span>
               <label className="flex items-center gap-1 text-[10px] text-text-secondary">
                 {t("admin_offres.prix_label")}
                 <input
