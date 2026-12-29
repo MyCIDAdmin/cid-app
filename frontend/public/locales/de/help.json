@@ -431,7 +431,7 @@
     "schritte": [
       "Eine Kampagne mit Zeitraum und Beschreibung anlegen.",
       "Über „Angebote verwalten“ die Mitgliedschaftsstufen mit Preisen und Vorteilen hinzufügen.",
-      "Bei Bedarf ein Angebot als „Familienpaket“ einrichten: festlegen, welche bestehenden Angebote Hauptperson, weitere Erwachsene und Kinder erhalten, dazu Familienrabatt in Prozent und Obergrenzen. Das Höchstalter eines Kindes stellst du je Kampagne ein. Ein Wechsel auf das Paket gilt erst ab der nächsten Kampagne.",
+      "Bei Bedarf ein Angebot als „Familienpaket“ einrichten: Vorauswahl der Angebote für Hauptperson, weitere Erwachsene und Kinder festlegen, dazu Familienrabatt in Prozent und Obergrenzen. Das Mitglied wählt beim Buchen für jede Person selbst ein Angebot; mit dem Häkchen „Im Familienpaket wählbar“ bestimmst du je Angebot, ob es zur Wahl steht. Das Höchstalter eines Kindes stellst du je Kampagne ein. Ein Wechsel auf das Paket gilt erst ab der nächsten Kampagne.",
       "Im Abschnitt „Familienpakete“ siehst du Pakete mit Personen und Einladungsstatus und darunter einen Bericht mit Zahlen je Kampagne (Altersgruppen, Rabatt), der sich als CSV exportieren lässt. Nach Ablauf der Aufbewahrungsfrist werden Personendaten automatisch anonymisiert – der Bericht bleibt vollständig.",
       "Kampagne veröffentlichen, damit Interessierte sie auf der Startseite und unter „Meine Mitgliedschaft“ sehen."
     ],
@@ -517,10 +517,10 @@
           "In der Kampagnenverwaltung bei der Kampagne „Höchstalter Kind (Familienpaket)“ festlegen (Kampagnenjahr minus Geburtsjahr).",
           "Im Angebot das Häkchen „Familienpaket“ setzen.",
           "„Familienrabatt (%)“, „Max. Erwachsene“ und „Max. Kinder“ eintragen.",
-          "Für „Angebot Hauptperson“, „Angebot weitere Erwachsene“ und „Angebot Kinder“ je ein vorhandenes Angebot der Kampagne wählen.",
+          "Für „Vorauswahl Hauptperson“, „Vorauswahl weitere Erwachsene“ und „Vorauswahl Kinder“ je ein vorhandenes Angebot der Kampagne wählen.",
           "Auf „Familienpaket speichern“ klicken."
         ],
-        "danach": "Jede Person erhält das zugewiesene Angebot, der Preis ist die Summe minus Familienrabatt. Bereits bezahlte Pakete bleiben unverändert. Ein Wechsel mitten in der Kampagne ist nicht möglich.",
+        "danach": "Das Mitglied kann für jede Person ein anderes Angebot wählen, wenn dort „Im Familienpaket wählbar“ angehakt ist. Der Preis ist die Summe minus Familienrabatt. Bereits bezahlte Pakete bleiben unverändert. Ein Wechsel mitten in der Kampagne ist nicht möglich.",
         "vorher": "Die Kampagne und die Angebote für Hauptperson, Erwachsene und Kinder existieren (Karten KAMP-01 und KAMP-02).",
         "erwartet": [
           "Die Kampagne zeigt „Max. Alter Kind: …“.",
@@ -536,7 +536,7 @@
           },
           {
             "problem": "Der Preis weicht ab.",
-            "loesung": "Preis = Summe der drei Angebote minus Rabatt. Prüfe die Angebote und den Rabatt."
+            "loesung": "Preis = Summe der gewählten Angebote aller Personen minus Rabatt. Prüfe die Angebote und den Rabatt."
           },
           {
             "problem": "Ein Kind ist zu alt.",

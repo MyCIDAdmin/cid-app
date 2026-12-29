@@ -229,6 +229,11 @@ class OffreAdhesion(models.Model):
     familie_angebot_kinder = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # Die drei Angebote oben sind nur die Vorauswahl : das Mitglied wählt je Person selbst unter
+    # den normalen Angeboten der Kampagne, die hier freigegeben sind.
+    familie_waehlbar = models.BooleanField(
+        default=True, help_text=_("Im Familienpaket für einzelne Personen wählbar.")
+    )
     max_erwachsene = models.PositiveSmallIntegerField(default=0)
     max_kinder = models.PositiveSmallIntegerField(default=0)
 

@@ -6,13 +6,10 @@
  * berechnet (CLAUDE.md §8, SouscriptionViewSet.souscrire).
  */
 import { uebersetzt } from "../../utils/uebersetzung";
-import { berechnePaket } from "./familienpreis";
+import { KIND_MAX_ALTER, berechnePaket } from "./familienpreis";
 import type { AvantageOffre, OffreAdhesion, RabaisOffre, TypeRabais } from "../../types/adhesion";
 
 export type ZielGruppe = "ich" | "familie" | "kind";
-
-/** Ab dieser Obergrenze gilt ein Angebot nicht mehr als Kinderangebot. */
-const KIND_MAX_ALTER = 18;
 
 const runden = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 

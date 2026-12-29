@@ -92,6 +92,8 @@ export interface OffreAdhesion {
   familie_angebot_hauptperson: string | null;
   familie_angebot_erwachsene: string | null;
   familie_angebot_kinder: string | null;
+  /** Normales Angebot : im Familienpaket für einzelne Personen wählbar. */
+  familie_waehlbar?: boolean;
   max_erwachsene: number;
   max_kinder: number;
   /** Änderungen während der Kampagne : Upgrade, weitere Personen, Zustimmung des Büros. */
@@ -163,6 +165,7 @@ export interface OffreCreatePayload {
   familie_angebot_hauptperson?: string | null;
   familie_angebot_erwachsene?: string | null;
   familie_angebot_kinder?: string | null;
+  familie_waehlbar?: boolean;
   max_erwachsene?: number;
   max_kinder?: number;
   upgrade_moeglich?: boolean;
@@ -228,6 +231,7 @@ export interface FamilienKind {
   kartennummer: string;
   /** Name des zugewiesenen Angebots und dessen Kartenstil. */
   angebot: string;
+  angebot_id?: string | null;
   kartenstil: KartenStil | "";
   preis_liste: string;
   preis_anteil: string;
@@ -247,6 +251,7 @@ export interface FamilienErwachsener {
   beziehung: Beziehung;
   status: EinladungStatus;
   angebot: string;
+  angebot_id?: string | null;
   preis_liste: string;
   preis_anteil: string;
   anonymisiert: boolean;
@@ -254,6 +259,8 @@ export interface FamilienErwachsener {
 
 /** Eingabe beim Buchen (wird mit der Souscription in einem Schritt gesendet). */
 export interface ErwachsenerPayload {
+  /** Gewähltes Angebot dieser Person. */
+  angebot?: string;
   vorname: string;
   nachname: string;
   email: string;
@@ -261,6 +268,7 @@ export interface ErwachsenerPayload {
 }
 
 export interface KindPayload {
+  angebot?: string;
   vorname: string;
   nachname: string;
   geburtsjahr: number;
@@ -275,6 +283,7 @@ export type FamilienInfo =
       rabatt_pct: string;
       gesamtpreis: string;
       angebot: string;
+      angebot_id?: string | null;
       kartenstil: KartenStil | "";
     }
   | { rolle: "mitglied"; hauptperson: string; listenpreis: string; anteil: string };
@@ -429,6 +438,8 @@ export interface SouscrirePayload {
   /** Nur bei Familienpaketen : alle weiteren Personen, in einem Schritt mit der Buchung. */
   erwachsene?: ErwachsenerPayload[];
   kinder?: KindPayload[];
+  /** Gewähltes Angebot der Hauptperson im Familienpaket. */
+  hauptperson_angebot?: string;
 }
 
 /**

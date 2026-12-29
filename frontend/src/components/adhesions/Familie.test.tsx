@@ -13,7 +13,13 @@ import FamilienBereich from "./FamilienBereich";
 import FamilienBericht from "./FamilienBericht";
 import FamilienErfassung from "./FamilienErfassung";
 import FamilienpaketeBuero from "./FamilienpaketeBuero";
-import { LEERE_FAMILIE, berechnePaket, familieVollstaendig } from "./familienpreis";
+import {
+  LEERE_FAMILIE,
+  berechnePaket,
+  familieVollstaendig,
+  paketWahl,
+  waehlbareAngebote,
+} from "./familienpreis";
 
 vi.mock("../../hooks/useAdhesions", async () => {
   const actual = await vi.importActual<typeof useAdhesionsHooks>("../../hooks/useAdhesions");
@@ -137,6 +143,56 @@ describe("berechnePaket", () => {
     const leer = { ...PAKET, familie_angebot_erwachsene: null, familie_angebot_hauptperson: null };
     expect(berechnePaket(leer, ANGEBOTE, 0, 0)).toBeNull();
     expect(berechnePaket({ ...PAKET, familie_angebot_kinder: null }, ANGEBOTE, 0, 1)).toBeNull();
+  });
+});
+
+describe("freie Wahl der Angebote", () => {
+  const GOLD = angebot("o4", "GOLD", "200.00", { familie_waehlbar: false });
+  const JUGEND = angebot("o5", "JUGEND", "20.00", { condition_age_min: 12, condition_age_max: 18 });
+  const kampagne = { ...KAMPAGNE, offres: [...ANGEBOTE, GOLD, JUGEND] };
+  const namen = (rolle: "haupt" | "erwachsener" | "kind", jahr?: string) =>
+    waehlbareAngebote(PAKET, kampagne, rolle, jahr).map((a) => a.nom);
+
+  it("bietet nur freigegebene Angebote an, die zum Alter passen, nach Preis sortiert", () => {
+    expect(namen("erwachsener")).toEqual(["CID-JUNIOR", "CID-PLUS"]);
+    expect(namen("kind", "2012")).toEqual(["CID-JUNIOR", "JUGEND", "CID-PLUS"]);
+    expect(namen("kind", "2020")).toEqual(["CID-JUNIOR", "CID-PLUS"]);
+  });
+
+  it("rechnet mit der Wahl je Person und fällt auf die Vorauswahl zurück", () => {
+    const kind = { vorname: "A", nachname: "M", beziehung: "kind" as const, angebot: "o5" };
+    const wahl = paketWahl(PAKET, kampagne, {
+      hauptAngebot: "o3",
+      erwachsene: [{ vorname: "", nachname: "", email: "", beziehung: "", angebot: "o4" }],
+      kinder: [
+        { ...kind, geburtsjahr: "2012" },
+        { ...kind, geburtsjahr: "2020" },
+      ],
+      einwilligung: false,
+    });
+    expect(wahl).toEqual({ haupt: "o3", erwachsene: ["o2"], kinder: ["o5", "o3"] });
+    const paket = berechnePaket(PAKET, kampagne.offres, wahl.erwachsene, wahl.kinder, wahl.haupt);
+    expect(paket?.gesamt).toBe(81); // (10 + 50 + 20 + 10) − 10 %
+  });
+
+  it("meldet die Wahl aus dem Formular", () => {
+    vorjahr(undefined);
+    const onChange = vi.fn();
+    renderWithProviders(
+      <FamilienErfassung
+        offre={PAKET}
+        campagne={kampagne}
+        wert={{
+          ...LEERE_FAMILIE,
+          kinder: [{ vorname: "A", nachname: "M", geburtsjahr: "2012", beziehung: "kind" }],
+        }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("familie.angebot"), { target: { value: "o5" } });
+    expect(onChange.mock.calls[0][0].kinder[0].angebot).toBe("o5");
+    fireEvent.change(screen.getByLabelText("familie.dein_angebot"), { target: { value: "o3" } });
+    expect(onChange.mock.calls[1][0].hauptAngebot).toBe("o3");
   });
 });
 

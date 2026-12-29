@@ -333,11 +333,28 @@ class SouscriptionViewSet(ModelViewSet):
 
         with transaction.atomic():
             return self._souscrire(
-                request, membre, offre, rabais, campagne, erwachsene, kinder, daten_bestaetigt
+                request,
+                membre,
+                offre,
+                rabais,
+                campagne,
+                erwachsene,
+                kinder,
+                daten_bestaetigt,
+                serializer.validated_data["hauptperson_angebot"],
             )
 
     def _souscrire(
-        self, request, membre, offre, rabais, campagne, erwachsene, kinder, daten_bestaetigt=False
+        self,
+        request,
+        membre,
+        offre,
+        rabais,
+        campagne,
+        erwachsene,
+        kinder,
+        daten_bestaetigt=False,
+        haupt_wahl="",
     ):
         souscription, _created = Souscription.objects.get_or_create(
             membre=membre,
@@ -368,7 +385,7 @@ class SouscriptionViewSet(ModelViewSet):
         if offre.ist_familienpaket:
             # Alle Personen und Preise werden vom Server berechnet ; die Zahlung folgt erst
             # danach (das Frontend zeigt die Zahlungsinfos nach dieser Antwort).
-            familie.buche_paket(souscription, offre, erwachsene, kinder, request.user)
+            familie.buche_paket(souscription, offre, erwachsene, kinder, request.user, haupt_wahl)
             prix = souscription.prix_paye
         else:
             familie.leere_familie(souscription)

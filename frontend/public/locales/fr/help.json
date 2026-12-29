@@ -431,7 +431,7 @@
     "schritte": [
       "Créez une campagne avec sa période et sa description.",
       "Avec « Gérer les offres », ajoutez les niveaux d'adhésion avec prix et avantages.",
-      "Au besoin, configurez une offre comme « forfait famille » : définissez quelles offres existantes reçoivent la personne principale, les adultes supplémentaires et les enfants, avec une remise famille en pourcentage et des plafonds. L'âge maximum d'un enfant se règle par campagne. Le passage au forfait ne vaut qu'à partir de la prochaine campagne.",
+      "Au besoin, configurez une offre comme « forfait famille » : définissez la présélection des offres pour la personne principale, les adultes supplémentaires et les enfants, avec une remise famille en pourcentage et des plafonds. À la réservation, le membre choisit lui-même une offre pour chaque personne ; la case « Au choix dans le forfait famille » indique pour chaque offre si elle est proposée. L'âge maximum d'un enfant se règle par campagne. Le passage au forfait ne vaut qu'à partir de la prochaine campagne.",
       "Dans la section « Forfaits famille », tu vois les forfaits avec les personnes et l'état des invitations, puis un rapport chiffré par campagne (tranches d'âge, remise) exportable en CSV. Après le délai de conservation, les données personnelles sont anonymisées automatiquement – le rapport reste complet.",
       "Publiez la campagne pour qu'elle apparaisse sur la page d'accueil et dans « Mon adhésion »."
     ],
@@ -517,10 +517,10 @@
           "Dans la gestion des campagnes, définir pour la campagne l'« Âge maximum d'un enfant (forfait famille) » (année de la campagne moins année de naissance).",
           "Dans l'offre, cocher « Forfait famille ».",
           "Saisir « Remise famille (%) », « Adultes max. » et « Enfants max. ».",
-          "Choisir pour « Offre de la personne principale », « Offre des adultes supplémentaires » et « Offre des enfants » une offre existante de la campagne.",
+          "Choisir pour « Présélection personne principale », « Présélection autres adultes » et « Présélection enfants » une offre existante de la campagne.",
           "Cliquer sur « Enregistrer le forfait famille »."
         ],
-        "danach": "Chaque personne reçoit l'offre attribuée, le prix est la somme moins la remise famille. Les forfaits déjà payés restent inchangés. Un changement en cours de campagne n'est pas possible.",
+        "danach": "Le membre peut choisir une autre offre pour chaque personne si la case « Au choix dans le forfait famille » est cochée. Le prix est la somme moins la remise famille. Les forfaits déjà payés restent inchangés. Un changement en cours de campagne n'est pas possible.",
         "vorher": "La campagne et les offres pour personne principale, adultes et enfants existent (cartes KAMP-01 et KAMP-02).",
         "erwartet": [
           "La campagne affiche « Âge max. enfant : … ».",
@@ -536,7 +536,7 @@
           },
           {
             "problem": "Le prix diffère.",
-            "loesung": "Prix = somme des trois offres moins la remise. Vérifiez les offres et la remise."
+            "loesung": "Prix = somme des offres choisies pour toutes les personnes moins la remise. Vérifiez les offres et la remise."
           },
           {
             "problem": "Un enfant est trop âgé.",

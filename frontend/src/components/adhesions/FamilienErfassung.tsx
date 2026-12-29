@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useVorjahrFamilie } from "../../hooks/useAdhesions";
+import { uebersetzt } from "../../utils/uebersetzung";
 import {
   BEZIEHUNGEN,
   KIND_BEZIEHUNGEN,
@@ -15,6 +16,8 @@ import {
 import {
   berechnePaket,
   formatEuro,
+  paketWahl,
+  waehlbareAngebote,
   type ErwachsenerEingabe,
   type FamilienEingabe,
   type KindEingabe,
@@ -25,6 +28,56 @@ export type { ErwachsenerEingabe, FamilienEingabe, KindEingabe };
 const FELD =
   "w-full rounded-cid border border-text-tertiary/30 px-2 py-1.5 text-sm bg-bg-primary text-text-primary";
 const LABEL = "mb-1 block text-[11px] text-text-tertiary";
+
+/** Angebot einer Person, mit dem Preis nach Familienrabatt. Weicht die Wahl vom günstigsten Angebot
+ * ab, steht die Beschreibung darunter (dort nennt der Verein z. B. Voraussetzungen). */
+function AngebotWahl({
+  id,
+  label,
+  angebote,
+  wert,
+  rabattPct,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  angebote: OffreAdhesion[];
+  wert: string;
+  rabattPct: number;
+  onChange: (id: string) => void;
+}) {
+  if (angebote.length < 2) return null;
+  const gewaehlt = angebote.find((a) => a.id === wert);
+  const hinweis =
+    gewaehlt && gewaehlt !== angebote[0] && gewaehlt.description
+      ? uebersetzt(gewaehlt, "description")
+      : "";
+  return (
+    <div>
+      <label className={LABEL} htmlFor={id}>
+        {label}
+      </label>
+      <select
+        id={id}
+        className={FELD}
+        value={wert}
+        onChange={(ev) => onChange(ev.target.value)}
+        aria-describedby={hinweis ? `${id}-hinweis` : undefined}
+      >
+        {angebote.map((a) => (
+          <option key={a.id} value={a.id}>
+            {uebersetzt(a, "nom")} · {formatEuro(Number(a.prix_plein) * (1 - rabattPct / 100))}
+          </option>
+        ))}
+      </select>
+      {hinweis && (
+        <p id={`${id}-hinweis`} className="mt-1 text-[11px] text-text-tertiary">
+          {hinweis}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function FamilienErfassung({
   offre,
@@ -38,7 +91,8 @@ export default function FamilienErfassung({
   onChange: (w: FamilienEingabe) => void;
 }) {
   const { t } = useTranslation("adhesions");
-  const paket = berechnePaket(offre, campagne.offres, wert.erwachsene.length, wert.kinder.length);
+  const wahl = paketWahl(offre, campagne, wert);
+  const paket = berechnePaket(offre, campagne.offres, wahl.erwachsene, wahl.kinder, wahl.haupt);
   const minJahr = campagne.annee - campagne.familie_max_alter_kind;
   const vorjahr = useVorjahrFamilie(campagne.id).data;
   const [uebernommen, setUebernommen] = useState(false);
@@ -63,7 +117,7 @@ export default function FamilienErfassung({
     const kinder: KindEingabe[] = vorjahr.kinder
       .map((k) => ({ ...k, geburtsjahr: String(k.geburtsjahr) }))
       .slice(0, offre.max_kinder);
-    onChange({ erwachsene, kinder, einwilligung: false });
+    onChange({ ...wert, erwachsene, kinder, einwilligung: false });
     setUebernommen(true);
   }
 
@@ -102,6 +156,17 @@ export default function FamilienErfassung({
           })}
         </p>
       )}
+
+      <div>
+        <AngebotWahl
+          id="haupt-angebot"
+          label={t("familie.dein_angebot")}
+          angebote={waehlbareAngebote(offre, campagne, "haupt")}
+          wert={wahl.haupt}
+          rabattPct={Number(offre.familie_rabatt_pct)}
+          onChange={(angebot) => onChange({ ...wert, hauptAngebot: angebot })}
+        />
+      </div>
 
       <section aria-label={t("familie.erwachsene_titel")}>
         <h3 className="text-xs font-semibold uppercase text-text-tertiary">
@@ -165,6 +230,16 @@ export default function FamilienErfassung({
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <AngebotWahl
+                id={`erw-angebot-${i}`}
+                label={t("familie.angebot")}
+                angebote={waehlbareAngebote(offre, campagne, "erwachsener")}
+                wert={wahl.erwachsene[i]}
+                rabattPct={Number(offre.familie_rabatt_pct)}
+                onChange={(angebot) => erwAendern(i, { angebot })}
+              />
             </div>
             <div className="sm:col-span-2">
               <button
@@ -269,6 +344,16 @@ export default function FamilienErfassung({
               </select>
             </div>
             <div className="sm:col-span-2">
+              <AngebotWahl
+                id={`kind-angebot-${i}`}
+                label={t("familie.angebot")}
+                angebote={waehlbareAngebote(offre, campagne, "kind", k.geburtsjahr)}
+                wert={wahl.kinder[i]}
+                rabattPct={Number(offre.familie_rabatt_pct)}
+                onChange={(angebot) => kindAendern(i, { angebot })}
+              />
+            </div>
+            <div className="sm:col-span-2">
               <button
                 type="button"
                 onClick={() => onChange({ ...wert, kinder: wert.kinder.filter((_, n) => n !== i) })}
@@ -315,7 +400,7 @@ export default function FamilienErfassung({
             {paket.positionen.map((p, i) => (
               <li key={i} className="flex justify-between gap-2">
                 <span>
-                  {t(`familie.rolle_${p.rolle}`)} · {p.angebot.nom}
+                  {t(`familie.rolle_${p.rolle}`)} · {uebersetzt(p.angebot, "nom")}
                 </span>
                 <span className="tabular-nums">{formatEuro(p.anteil)}</span>
               </li>

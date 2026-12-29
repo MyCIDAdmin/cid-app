@@ -231,13 +231,13 @@
     "familie_label": "Familienpaket",
     "familie_max_erwachsene": "Max. Erwachsene",
     "familie_max_kinder": "Max. Kinder",
-    "familie_angebot_hauptperson": "Angebot Hauptperson",
-    "familie_angebot_erwachsene": "Angebot weitere Erwachsene",
-    "familie_angebot_kinder": "Angebot Kinder",
+    "familie_angebot_hauptperson": "Vorauswahl Hauptperson",
+    "familie_angebot_erwachsene": "Vorauswahl weitere Erwachsene",
+    "familie_angebot_kinder": "Vorauswahl Kinder",
     "familie_kein_angebot": "— Angebot wählen —",
     "familie_rabatt": "Familienrabatt (%)",
     "familie_speichern": "Familienpaket speichern",
-    "familie_hinweis": "Jede Person erhält das zugewiesene Angebot. Preis = Summe der Angebote minus Familienrabatt.",
+    "familie_hinweis": "Das Mitglied wählt für jede Person selbst ein Angebot. Hier legst du nur die Vorauswahl fest. Welche Angebote zur Wahl stehen, bestimmt das Häkchen „Im Familienpaket wählbar“ beim jeweiligen Angebot. Preis = Summe der gewählten Angebote minus Familienrabatt.",
     "vorteile_bearbeiten": "Vorteile bearbeiten",
     "vorteile_ausblenden": "Vorteile ausblenden",
     "vorteile_ansehen": "Vorteile ansehen",
@@ -251,7 +251,8 @@
     "waehrend_kampagne": "Für bestehende Mitglieder:",
     "upgrade_moeglich": "Upgrade auf dieses Angebot",
     "fuer_weitere_personen": "Für weitere Personen buchbar",
-    "buero_zustimmung": "Büro muss zustimmen"
+    "buero_zustimmung": "Büro muss zustimmen",
+    "familie_waehlbar": "Im Familienpaket wählbar"
   },
   "admin_rabais": {
     "titre": "Rabatte dieses Angebots",
@@ -335,7 +336,7 @@
     "entfernen_message": "{{name}} wird aus dem Familienpaket entfernt und die Daten werden gelöscht.",
     "erreur": "Die Änderung konnte nicht gespeichert werden.",
     "kombination": "{{pct}} % Familienrabatt · bis zu {{erwachsene}} weitere Erwachsene und {{kinder}} Kinder",
-    "erfassung_hinweis": "Tragen Sie alle Personen ein. Danach folgt die Zahlung. Erwachsene erhalten eine Einladung per E-Mail und ergänzen ihre Daten selbst.",
+    "erfassung_hinweis": "Trage alle Personen ein und wähle für jede das passende Angebot. Danach folgt die Zahlung. Erwachsene erhalten eine Einladung per E-Mail und ergänzen ihre Daten selbst.",
     "erwachsene_titel": "Weitere Erwachsene",
     "kinder_titel_kurz": "Kinder",
     "kinder_alter_hinweis": "Kinder dürfen in diesem Jahr höchstens {{alter}} Jahre alt sein.",
@@ -376,7 +377,9 @@
     "vorjahr_hinweis": "Aus „{{kampagne}}“ liegen {{anzahl}} Personen vor. Du kannst sie übernehmen und danach prüfen oder ändern.",
     "vorjahr_uebernehmen": "Familie aus dem Vorjahr übernehmen",
     "vorjahr_geprueft": "Bitte prüfe alle Angaben. Für Kinder musst du die Einwilligung neu erteilen. Kinder über dem Höchstalter ({{aelter}}) stehen jetzt als Erwachsene da und brauchen noch eine E-Mail-Adresse.",
-    "titel_personen": "Weitere Personen"
+    "titel_personen": "Weitere Personen",
+    "dein_angebot": "Dein Angebot",
+    "angebot": "Angebot"
   },
   "familie_buero": {
     "titel": "Familienpakete",

@@ -231,13 +231,13 @@
     "familie_label": "Forfait famille",
     "familie_max_erwachsene": "Adultes max.",
     "familie_max_kinder": "Enfants max.",
-    "familie_angebot_hauptperson": "Offre de la personne principale",
-    "familie_angebot_erwachsene": "Offre des adultes supplémentaires",
-    "familie_angebot_kinder": "Offre des enfants",
+    "familie_angebot_hauptperson": "Présélection personne principale",
+    "familie_angebot_erwachsene": "Présélection autres adultes",
+    "familie_angebot_kinder": "Présélection enfants",
     "familie_kein_angebot": "— Choisir une offre —",
     "familie_rabatt": "Remise famille (%)",
     "familie_speichern": "Enregistrer le forfait famille",
-    "familie_hinweis": "Chaque personne reçoit l'offre attribuée. Prix = somme des offres moins la remise famille.",
+    "familie_hinweis": "Le membre choisit lui-même une offre pour chaque personne. Tu ne définis ici que la présélection. Les offres proposées dépendent de la case « Au choix dans le forfait famille » de chaque offre. Prix = somme des offres choisies moins la remise famille.",
     "vorteile_bearbeiten": "Modifier les avantages",
     "vorteile_ausblenden": "Masquer les avantages",
     "vorteile_ansehen": "Voir les avantages",
@@ -251,7 +251,8 @@
     "waehrend_kampagne": "Pour les membres existants :",
     "upgrade_moeglich": "Passage à cette offre possible",
     "fuer_weitere_personen": "Disponible pour d'autres personnes",
-    "buero_zustimmung": "Accord du bureau requis"
+    "buero_zustimmung": "Accord du bureau requis",
+    "familie_waehlbar": "Au choix dans le forfait famille"
   },
   "admin_rabais": {
     "titre": "Rabais de cette offre",
@@ -335,7 +336,7 @@
     "entfernen_message": "{{name}} est retiré du forfait famille et les données sont supprimées.",
     "erreur": "La modification n'a pas pu être enregistrée.",
     "kombination": "{{pct}} % de remise famille · jusqu'à {{erwachsene}} adultes supplémentaires et {{kinder}} enfants",
-    "erfassung_hinweis": "Saisis toutes les personnes. Le paiement suit ensuite. Les adultes reçoivent une invitation par e-mail et complètent leurs données eux-mêmes.",
+    "erfassung_hinweis": "Saisis toutes les personnes et choisis l'offre qui convient à chacune. Le paiement suit ensuite. Les adultes reçoivent une invitation par e-mail et complètent leurs données eux-mêmes.",
     "erwachsene_titel": "Adultes supplémentaires",
     "kinder_titel_kurz": "Enfants",
     "kinder_alter_hinweis": "Les enfants ne doivent pas avoir plus de {{alter}} ans cette année.",
@@ -376,7 +377,9 @@
     "vorjahr_hinweis": "« {{kampagne}} » contient {{anzahl}} personnes. Vous pouvez les reprendre, puis les vérifier ou les modifier.",
     "vorjahr_uebernehmen": "Reprendre la famille de l'an dernier",
     "vorjahr_geprueft": "Merci de vérifier toutes les informations. Pour les enfants, le consentement doit être donné à nouveau. Les enfants au-dessus de l'âge maximum ({{aelter}}) figurent maintenant comme adultes et ont encore besoin d'une adresse e-mail.",
-    "titel_personen": "Autres personnes"
+    "titel_personen": "Autres personnes",
+    "dein_angebot": "Ton offre",
+    "angebot": "Offre"
   },
   "familie_buero": {
     "titel": "Forfaits famille",
