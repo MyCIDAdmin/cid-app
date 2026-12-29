@@ -472,21 +472,21 @@ export default function PaiementStepper() {
     <section className="mt-8">
       <h2 className="mb-4 text-lg font-bold text-text-primary">{t("article.titre")}</h2>
 
-      <div className="mb-5 flex items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <EtapeIndicateur
           numero={1}
           label={t("etape.choisir")}
           active={etape === 1}
           franchie={etape > 1}
         />
-        <div className="h-px w-8 bg-text-tertiary/30" />
+        <div className="hidden h-px w-8 bg-text-tertiary/30 sm:block" />
         <EtapeIndicateur
           numero={2}
           label={t("etape.paiement")}
           active={etape === 2}
           franchie={etape > 2}
         />
-        <div className="h-px w-8 bg-text-tertiary/30" />
+        <div className="hidden h-px w-8 bg-text-tertiary/30 sm:block" />
         <EtapeIndicateur
           numero={3}
           label={t("etape.confirmation")}

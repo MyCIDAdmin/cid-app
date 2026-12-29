@@ -273,7 +273,7 @@ export default function CovoituragePage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-text-primary">{t("covoiturage.titre")}</h1>
         <button
           type="button"
