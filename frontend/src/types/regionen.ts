@@ -234,6 +234,9 @@ export interface FanRegistrierung {
   land_de?: string;
   standort?: string | null;
   consentement_rgpd: true;
+  /** Unsichtbare Mensch-Prüfung, siehe hooks/useMensch.ts. */
+  mensch?: { aufgabe: string; loesung: string };
+  website?: string;
 }
 
 export interface FanAenderung {

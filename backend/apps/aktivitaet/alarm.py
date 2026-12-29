@@ -22,6 +22,7 @@ logger = logging.getLogger("apps.aktivitaet")
 
 LINK = "/admin/aktivitaet?ansicht=auffaelligkeiten"
 MAX_ZEILEN = 5
+SOFORT = ("konto_gesperrt", "ip_gesperrt", "verdacht_admin", "verdacht_ip")
 
 
 def speichern(funde) -> list[Auffaelligkeit]:
@@ -57,6 +58,15 @@ def _zeilen(neu, sprache) -> list[str]:
     return zeilen
 
 
+def _titel(neu, sprache) -> str:
+    """Eine einzelne wichtige Sperre steht schon im Titel, sonst die Anzahl."""
+    if len(neu) == 1 and neu[0].regel in SOFORT:
+        return regeln.text_von(neu[0].regel, neu[0].details)[sprache][:200]
+    if sprache == "fr":
+        return f"{len(neu)} anomalie(s) dans le journal d'activité"
+    return f"{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll"
+
+
 def melden(neu: list[Auffaelligkeit]) -> int:
     """Benachrichtigt alle aktiven App-Admins ; gibt die Zahl der Empfänger zurück."""
     if not neu:
@@ -67,10 +77,7 @@ def melden(neu: list[Auffaelligkeit]) -> int:
     for user in empfaenger:
         sprache = _sprache(user)
         zeilen = _zeilen(neu, sprache)
-        if sprache == "fr":
-            titel = f"{len(neu)} anomalie(s) dans le journal d'activité"
-        else:
-            titel = f"{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll"
+        titel = _titel(neu, sprache)
         notifier(
             user,
             TypeNotification.AKTIVITAET_AUFFAELLIGKEIT,
@@ -88,19 +95,19 @@ def _mail(user, neu, wichtig) -> None:
     fr = _zeilen(neu, "fr")
     textes = {
         "de": Texte(
-            titre=f"{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll",
+            titre=_titel(neu, "de"),
             paragraphes=de,
             cta="Protokoll öffnen",
         ),
         "fr": Texte(
-            titre=f"{len(neu)} anomalie(s) dans le journal d'activité",
+            titre=_titel(neu, "fr"),
             paragraphes=fr,
             cta="Ouvrir le journal",
         ),
     }
     prefix = "[CID] Wichtig: " if wichtig else "[CID] "
     envoyer_email_cid(
-        sujet=f"{prefix}{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll",
+        sujet=f"{prefix}{_titel(neu, 'de')}",
         destinataire=user.email,
         textes=textes,
         lien=LINK,

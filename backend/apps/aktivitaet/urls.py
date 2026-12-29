@@ -17,6 +17,8 @@ from .views import (
     PflegeView,
     ReviewDetailView,
     ReviewListeView,
+    SperreAufhebenView,
+    SperrenView,
     TotpErinnerungView,
     UebersichtView,
 )
@@ -29,6 +31,8 @@ urlpatterns = [
     path("journal/export/", ExportView.as_view(), name="export"),
     path("auffaelligkeiten/", AuffaelligkeitenView.as_view(), name="auffaelligkeiten"),
     path("auffaelligkeiten/<uuid:pk>/erledigen/", ErledigenView.as_view(), name="erledigen"),
+    path("sperren/", SperrenView.as_view(), name="sperren"),
+    path("sperren/<uuid:pk>/aufheben/", SperreAufhebenView.as_view(), name="sperre-aufheben"),
     path("nutzung/", NutzungView.as_view(), name="nutzung"),
     path("berichte/", BerichteView.as_view(), name="berichte"),
     path("berichte/<int:jahr>/<int:monat>/", BerichtDetailView.as_view(), name="bericht"),

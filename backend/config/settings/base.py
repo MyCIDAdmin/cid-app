@@ -196,6 +196,9 @@ AUTHENTICATION_BACKENDS = [
     "apps.accounts.backends.EmailBackend",
 ]
 
+# --- Mensch-Prüfung bei der Registrierung (apps.accounts.mensch) : Notschalter ---
+MENSCH_PRUEFUNG = os.environ.get("MENSCH_PRUEFUNG", "True") == "True"
+
 # --- django-axes : protection brute force (SCD §3.5) ---
 AXES_FAILURE_LIMIT = 10
 AXES_COOLOFF_TIME = 1  # heure
@@ -426,6 +429,7 @@ DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
 # Anschrift des Vereins (Fußzeile von Bekanntmachungen und Aushang), z. B. "Musterstraße 1 · 12345
 # Musterstadt". Nur über die Umgebung gesetzt, nie im Code.
 VEREIN_ANSCHRIFT = os.environ.get("VEREIN_ANSCHRIFT", "")
+VEREIN_EMAIL = os.environ.get("VEREIN_EMAIL", "info@clubistesindeutschland.org")
 # GIFs im Chat (GIPHY über unseren Server) — ohne Schlüssel bleibt die GIF-Auswahl ausgeblendet.
 GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
 

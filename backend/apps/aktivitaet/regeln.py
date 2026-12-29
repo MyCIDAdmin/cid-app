@@ -16,6 +16,30 @@ from .services import name_von
 
 # Regel → (Gewicht, Text DE, Text FR) ; Platzhalter aus den Details des Fundes.
 REGELN = {
+    "konto_gesperrt": (
+        "wichtig",
+        "Konto gesperrt: {name} ({n} auffällige Vorgänge in {minuten} Minuten)",
+        "Compte bloqué : {name} ({n} opérations suspectes en {minuten} minutes)",
+    ),
+    "ip_gesperrt": (
+        "wichtig",
+        "IP-Adresse {ip} für 24 Stunden gesperrt ({n} auffällige Versuche in {minuten} Minuten)",
+        "Adresse IP {ip} bloquée pendant 24 heures ({n} tentatives suspectes en {minuten} minutes)",
+    ),
+    "verdacht_admin": (
+        "wichtig",
+        "Verdächtig, aber nicht gesperrt, weil App-Admin: {name} ({n} Vorgänge in {minuten} "
+        "Minuten)",
+        "Suspect mais non bloqué, car administrateur : {name} ({n} opérations en {minuten} "
+        "minutes)",
+    ),
+    "verdacht_ip": (
+        "wichtig",
+        "Verdächtig, aber nicht gesperrt, weil mehrere Mitglieder diese Adresse nutzen: {ip} ({n} "
+        "Versuche in {minuten} Minuten)",
+        "Suspect mais non bloquée, car plusieurs membres utilisent cette adresse : {ip} ({n} "
+        "tentatives en {minuten} minutes)",
+    ),
     "bruteforce": (
         "warnung",
         "{n} fehlgeschlagene Anmeldungen von {ip} in {minuten} Minuten",
@@ -115,8 +139,12 @@ def _bruteforce(jetzt):
         .annotate(n=Count("id"))
         .filter(n__gte=BRUTEFORCE_N)
     )
+    from .sperren import ip_gesperrt
+
     for z in zeilen:
         ip = z["ip_address"]
+        if ip_gesperrt(ip):  # schon gesperrt und gemeldet
+            continue
         yield _fund("bruteforce", f"{ip}:{_stunde(jetzt)}", ip=ip, n=z["n"], minuten=BRUTEFORCE_MIN)
 
 

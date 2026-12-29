@@ -356,5 +356,24 @@
       "leer": "Pas encore d'événements.",
       "alles": "Tout voir dans le journal"
     }
+  },
+  "sperren": {
+    "titel": "Blocages actifs",
+    "leer": "Aucun blocage en ce moment.",
+    "hinweis": "L'application a bloqué automatiquement ces comptes et adresses en raison d'opérations suspectes. Vérifiez-les dans le journal avant de les débloquer.",
+    "bis": "jusqu'au {{zeit}}",
+    "freigeben": "Débloquer",
+    "frage_titel": "Lever le blocage ?",
+    "frage_konto": "{{name}} pourra de nouveau se connecter et recevra un e-mail.",
+    "frage_ip": "Les connexions depuis l'adresse {{name}} seront de nouveau possibles.",
+    "grund": {
+      "loeschungen": "{{n}} suppressions en {{minuten}} minutes",
+      "exporte": "{{n}} exports en {{minuten}} minutes",
+      "beitragsflut": "{{n}} publications en {{minuten}} minutes",
+      "ausspaehen": "Nombreux accès à des données d'autrui",
+      "fehlversuche": "{{n}} échecs de connexion en {{minuten}} minutes",
+      "bots": "{{n}} inscriptions de robots refusées",
+      "registrierungen": "{{n}} inscriptions en {{minuten}} minutes"
+    }
   }
 }

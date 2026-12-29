@@ -12,6 +12,7 @@ urlpatterns = [
         views.DeviceAwareTokenRefreshView.as_view(),
         name="token-refresh",
     ),
+    path("mensch/", views.MenschAufgabeView.as_view(), name="mensch"),
     path("register/", views.RegisterView.as_view(), name="register"),
     path("register/confirm/", views.RegisterConfirmView.as_view(), name="register-confirm"),
     path(

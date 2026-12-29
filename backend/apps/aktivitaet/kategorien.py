@@ -37,6 +37,21 @@ AKTIONEN = {
         "Anmeldung gesperrt (zu viele Versuche)",
         "Connexion bloquée (trop de tentatives)",
     ),
+    "konto_gesperrt": ("konto", "wichtig", "Konto automatisch gesperrt", "Compte bloqué"),
+    "ip_gesperrt": ("konto", "wichtig", "IP-Adresse automatisch gesperrt", "Adresse IP bloquée"),
+    "sperre_aufgehoben": ("konto", "wichtig", "Sperre aufgehoben", "Blocage levé"),
+    "bot_abgewehrt": (
+        "konto",
+        "warnung",
+        "Registrierung ohne bestandene Mensch-Prüfung",
+        "Inscription refusée par le contrôle anti-robot",
+    ),
+    "fremdzugriff": (
+        "konto",
+        "warnung",
+        "Viele Zugriffe auf fremde Datensätze",
+        "Nombreux accès à des données d'autrui",
+    ),
     "login_2fa_required": (
         "anmeldung",
         "info",

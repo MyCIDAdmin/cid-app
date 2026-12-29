@@ -122,6 +122,18 @@ export interface Person {
   email: string;
 }
 
+/** Automatische Sperre eines Kontos (bis zur Freigabe) oder einer IP-Adresse (bis `bis`). */
+export interface Sperre {
+  id: string;
+  user: { id: string; name: string; email: string } | null;
+  ip: string | null;
+  grund: string;
+  anzahl: number | null;
+  minuten: number | null;
+  erstellt_am: string;
+  bis: string | null;
+}
+
 export interface Auffaelligkeit {
   id: string;
   regel: string;

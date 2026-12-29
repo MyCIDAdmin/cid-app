@@ -6,8 +6,9 @@
  * est saisie dès l'inscription — elle est créée côté backend en même temps
  * que le compte, statut `en_attente` (RegisterSerializer). Trois étapes :
  * formulaire -> confirmation du code reçu par email -> succès. Le compte
- * reste inactif jusqu'à la validation d'un rôle RH/Admin (AHM-48), qui ne
- * voit la demande qu'une fois l'email confirmé.
+ * est actif dès que le code est confirmé, sans validation par RH/Admin.
+ * La connexion renvoie ici avec `state.bestaetigen` (email) : l'étape du code
+ * s'ouvre alors directement.
  */
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,8 +23,10 @@ import {
   resendRegistrationCode,
 } from "../api/auth";
 import DatenschutzhinweisModal from "../components/auth/DatenschutzhinweisModal";
+import MenschFalle from "../components/auth/MenschFalle";
 import BrandLogo from "../components/ui/BrandLogo";
 import { useEinladung } from "../hooks/useAdhesions";
+import { useMensch } from "../hooks/useMensch";
 import { BUNDESLANDER } from "../types/membre";
 import { extractApiErrorMessage } from "../utils/apiError";
 
@@ -98,11 +101,14 @@ export default function RegisterPage() {
   const location = useLocation();
   // Einladung ins Familienpaket (R35) : Link /register?einladung=<token> füllt Name und E-Mail vor ;
   // die Adresse bleibt fest, weil die Einladung an sie gebunden ist.
-  const einladungToken = useSearchParams()[0].get("einladung") ?? "";
+  const [parameter] = useSearchParams();
+  const einladungToken = parameter.get("einladung") ?? "";
   const einladung = useEinladung(einladungToken);
+  const zuBestaetigen = (location.state as { bestaetigen?: string } | null)?.bestaetigen ?? "";
+  const { mitPruefung, falle } = useMensch();
 
-  const [step, setStep] = useState<Step>("form");
-  const [emailInscrit, setEmailInscrit] = useState("");
+  const [step, setStep] = useState<Step>(zuBestaetigen ? "confirm" : "form");
+  const [emailInscrit, setEmailInscrit] = useState(zuBestaetigen);
   const [erreurServeur, setErreurServeur] = useState<string | null>(null);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [messageRenvoi, setMessageRenvoi] = useState<string | null>(null);
@@ -161,11 +167,11 @@ export default function RegisterPage() {
     setErreurServeur(null);
     setEnvoiEnCours(true);
     try {
-      await registerCompte({
+      const eingabe = {
         email: values.email,
         password: values.password,
         langue_preferee: values.langue_preferee,
-        consentement_rgpd: true,
+        consentement_rgpd: true as const,
         prenom: values.prenom,
         nom: values.nom,
         date_naissance: values.date_naissance,
@@ -180,7 +186,8 @@ export default function RegisterPage() {
         ville_origine_tn: values.ville_origine_tn || undefined,
         gouvernorat_tn: values.gouvernorat_tn || undefined,
         einladung_token: einladungToken || undefined,
-      });
+      };
+      await mitPruefung((extra) => registerCompte({ ...eingabe, ...extra }));
       setEmailInscrit(values.email);
       setStep("confirm");
     } catch (error) {
@@ -280,6 +287,7 @@ export default function RegisterPage() {
 
         {step === "form" && (
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+            <MenschFalle feld={falle} />
             <section>
               <h2 className="mb-2 text-xs font-semibold uppercase text-text-tertiary">
                 {t("register.section_personnelles")}

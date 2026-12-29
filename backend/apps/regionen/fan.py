@@ -21,6 +21,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts import mensch
 from apps.accounts import services as account_services
 from apps.accounts.models import Role, User
 from apps.accounts.tasks import send_email_verification_code
@@ -153,6 +154,7 @@ class FanRegistrierenView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        mensch.pruefen(request)
         serializer = FanRegistrierenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
@@ -176,6 +178,7 @@ class FanRegistrierenView(APIView):
                 UserRoleAssignment.objects.get_or_create(user=user, role=rolle)
         code = account_services.generate_email_otp(user, purpose="email_verification")
         send_email_verification_code.delay(str(user.id), code)
+        mensch.verbrauchen(request)
         account_services.log_audit_event("register_fan", user=user, ip_address=_ip(request))
         return Response(
             {"message": "Inscription reçue. Un code de vérification vient d'être envoyé."},

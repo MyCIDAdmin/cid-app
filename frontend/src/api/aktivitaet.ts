@@ -14,6 +14,7 @@ import type {
   Pflege,
   PflegeErgebnis,
   Review,
+  Sperre,
   ReviewKopf,
   ReviewListe,
   ReviewPosition,
@@ -73,6 +74,15 @@ export async function erledigeAuffaelligkeit(id: string): Promise<Auffaelligkeit
     `/aktivitaet/auffaelligkeiten/${id}/erledigen/`,
   );
   return data;
+}
+
+export async function getSperren(): Promise<Sperre[]> {
+  const { data } = await apiClient.get<Sperre[]>("/aktivitaet/sperren/");
+  return data;
+}
+
+export async function hebeSperreAuf(id: string): Promise<void> {
+  await apiClient.post(`/aktivitaet/sperren/${id}/aufheben/`);
 }
 
 export async function getNutzung(tage: number): Promise<Nutzung> {

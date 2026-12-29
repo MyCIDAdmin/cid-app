@@ -161,11 +161,17 @@ def notifier_nouvelle_inscription_rh(user_id):
     membre = getattr(user, "membre", None)
     nom = f"{membre.prenom} {membre.nom}".strip() if membre else user.email
     for destinataire in users_role_at_least(ROLE_LEVELS[Role.RH]):
+        fr = destinataire.langue_preferee == "fr"
         notifier(
             destinataire,
             TypeNotification.ACCOUNTS_NOUVELLE_INSCRIPTION,
-            titre="Nouvelle inscription à valider",
-            message=f"{nom} a confirmé son inscription et attend une décision.",
+            titre="Nouvelle inscription" if fr else "Neue Registrierung",
+            message=(
+                f"{nom} a confirmé son adresse e-mail. Le compte est actif, rien à faire."
+                if fr
+                else f"{nom} hat die E-Mail-Adresse bestätigt. Das Konto ist aktiv, es ist nichts "
+                "zu tun."
+            ),
             lien="/inscriptions",
         )
 

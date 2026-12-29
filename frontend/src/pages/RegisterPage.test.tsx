@@ -15,6 +15,15 @@ vi.mock("../api/auth", async () => {
   };
 });
 
+// Rechenaufgabe und Wartezeit : eigener Test in utils/mensch.test.ts.
+const mensch = { aufgabe: "a", loesung: "1" };
+vi.mock("../hooks/useMensch", () => ({
+  useMensch: () => ({
+    falle: { current: null },
+    mitPruefung: (senden: (x: unknown) => Promise<void>) => senden({ mensch }),
+  }),
+}));
+
 // { exact: false } : les champs requis ajoutent un "*" dans le même <label>
 // (voir Champ dans RegisterPage.tsx), donc le texte accessible complet est
 // "register.xxx *", pas juste la clé de traduction.
@@ -134,6 +143,7 @@ describe("RegisterPage", () => {
 
     await waitFor(() =>
       expect(authApi.register).toHaveBeenCalledWith({
+        mensch,
         email: "nouveau@example.com",
         password: "Password123!",
         langue_preferee: "fr",
@@ -245,5 +255,16 @@ describe("RegisterPage", () => {
       expect(authApi.resendRegistrationCode).toHaveBeenCalledWith("nouveau@example.com"),
     );
     expect(await screen.findByText("Nouveau code envoyé.")).toBeInTheDocument();
+  });
+
+  it("ouvre directement la saisie du code quand la connexion y renvoie", async () => {
+    vi.mocked(authApi.resendRegistrationCode).mockResolvedValue({ message: "renvoyé" });
+    renderWithProviders(<RegisterPage />, {
+      route: { pathname: "/register", state: { bestaetigen: "a@x.de" } },
+      path: "/register",
+    });
+    fireEvent.click(screen.getByText("register.confirm_renvoyer"));
+    expect(await screen.findByText("renvoyé")).toBeInTheDocument();
+    expect(authApi.resendRegistrationCode).toHaveBeenCalledWith("a@x.de");
   });
 });

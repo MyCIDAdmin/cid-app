@@ -12,6 +12,7 @@ import logging
 import re
 
 from django.core.cache import cache
+from django.http import JsonResponse
 
 from . import kategorien as kat
 from . import nutzung
@@ -19,6 +20,13 @@ from . import nutzung
 logger = logging.getLogger("apps.aktivitaet")
 
 _PRAEFIX = "/api/v1/"
+_ANMELDEN = (
+    "auth/login",
+    "auth/register",
+    "auth/2fa",
+    "auth/passkeys/login",
+    "auth/password-reset",
+)
 _ID = re.compile(
     r"^(\d+|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
 )
@@ -38,7 +46,7 @@ _IGNORIERT = {
 _SCHREIBEND = {"POST": "erstellt", "PUT": "geaendert", "PATCH": "geaendert", "DELETE": "geloescht"}
 
 
-def _ip(request):
+def client_ip(request):
     xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
     return (xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR")) or None
 
@@ -88,6 +96,9 @@ class AktivitaetMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        gesperrt = self._ip_sperre(request)
+        if gesperrt is not None:
+            return gesperrt
         response = self.get_response(request)
         try:
             self._protokollieren(request, response)
@@ -95,9 +106,52 @@ class AktivitaetMiddleware:
             logger.exception("Aktivitätsprotokoll fehlgeschlagen")
         return response
 
+    def _ip_sperre(self, request):
+        """Gesperrte IP-Adressen : keine Anmeldung und keine Eingaben ohne Konto. Lesen bleibt
+        möglich, laufende Sitzungen (Bearer-Token, Erneuern, Abmelden) ebenfalls."""
+        if request.method in ("GET", "HEAD", "OPTIONS") or not request.path.startswith(_PRAEFIX):
+            return None
+        rest = request.path[len(_PRAEFIX) :]
+        if rest.startswith(("auth/token/refresh", "auth/logout")):
+            return None
+        if request.META.get("HTTP_AUTHORIZATION") and not rest.startswith(_ANMELDEN):
+            return None
+        from .sperren import ip_gesperrt
+
+        try:
+            if not ip_gesperrt(client_ip(request)):
+                return None
+        except Exception:  # pragma: no cover — die Prüfung darf die App nie lahmlegen
+            logger.exception("IP-Sperre nicht geprüft")
+            return None
+        return JsonResponse(
+            {
+                "code": "ip_gesperrt",
+                "message": (
+                    "Von diesem Anschluss kamen zu viele auffällige Versuche. Bitte versuche es "
+                    "später noch einmal oder wende dich an den Verein. / Trop de tentatives "
+                    "suspectes depuis cette connexion. Réessayez plus tard."
+                ),
+            },
+            status=403,
+        )
+
+    def _fremdzugriff(self, request):
+        user = getattr(request, "user", None)
+        if not getattr(user, "is_authenticated", False):
+            return
+        letzter = request.path.rstrip("/").rsplit("/", 1)[-1]
+        if not _ID.match(letzter):  # nur Datensätze selbst, nicht Unteradressen wie /photo/
+            return
+        from .sperren import fremdzugriff_zaehlen
+
+        fremdzugriff_zaehlen(user, request.path, client_ip(request))
+
     def _protokollieren(self, request, response):
         if response.status_code >= 500:
             return self._serverfehler(request, response)
+        if response.status_code in (403, 404) and request.path.startswith(_PRAEFIX):
+            return self._fremdzugriff(request)
         if not 200 <= response.status_code < 300:
             return
         user = getattr(request, "user", None)
@@ -119,7 +173,7 @@ class AktivitaetMiddleware:
         log_audit_event(
             aktion,
             user=user,
-            ip_address=_ip(request),
+            ip_address=client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
             **metadata,
         )
@@ -143,7 +197,7 @@ class AktivitaetMiddleware:
         log_audit_event(
             "server_fehler",
             user=user if getattr(user, "is_authenticated", False) else None,
-            ip_address=_ip(request),
+            ip_address=client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
             methode=request.method,
             pfad=pfad,

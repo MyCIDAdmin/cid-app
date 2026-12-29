@@ -45,7 +45,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from apps.membres.models import Membre, StatutMembre
 from apps.membres.rapprochement import lier_automatiquement
 
-from . import services
+from . import mensch, services
 from .models import RegistrationDecision, Role
 from .permissions import HasInscriptionsAdminAccess, HasInscriptionsAdminWriteAccess, IsSuperAdmin
 from .serializers import (
@@ -136,13 +136,7 @@ class LoginView(APIView):
             raise AuthenticationFailed("Email ou mot de passe incorrect.")
 
         if not user.is_active:
-            return Response(
-                {
-                    "code": "account_inactive",
-                    "message": "Votre compte est en attente de validation par un RH ou Admin.",
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            return Response(services.inaktiv_hinweis(user), status=status.HTTP_403_FORBIDDEN)
 
         ip = _client_ip(request)
         fp_raw = data.get("device_fingerprint", "")
@@ -259,18 +253,28 @@ class Verify2FAView(APIView):
         return Response({**tokens, "user": UserSerializer(user).data})
 
 
+class MenschAufgabeView(APIView):
+    """Unsichtbare Rechenaufgabe für die Registrierung (apps.accounts.mensch)."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(mensch.neue_aufgabe())
+
+
 class RegisterView(generics.CreateAPIView):
     """
     Inscription membre (FDD §3.1, F-002, AHM-50) — crée le compte ET la
     fiche Membre (statut en_attente), tous deux inactifs. La prochaine
-    étape est la confirmation du code reçu par email (RegisterConfirmView)
-    — RH ne voit la demande qu'une fois l'email confirmé.
+    étape est la confirmation du code reçu par email (RegisterConfirmView),
+    qui active le compte : aucune validation par RH/Admin (depuis le 2026-10-05).
     """
 
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
 
     def create(self, request, *args, **kwargs):
+        mensch.pruefen(request)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
@@ -290,6 +294,7 @@ class RegisterView(generics.CreateAPIView):
                 UserRoleAssignment.objects.get_or_create(user=user, role=role_membre)
         code = services.generate_email_otp(user, purpose="email_verification")
         send_email_verification_code.delay(str(user.id), code)
+        mensch.verbrauchen(request)
         services.log_audit_event("register", user=user, ip_address=_client_ip(request))
         return Response(
             {

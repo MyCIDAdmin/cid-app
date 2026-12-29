@@ -15,6 +15,7 @@ const keys = {
   pflege: () => [...keys.all, "pflege"] as const,
   reviews: () => [...keys.all, "reviews"] as const,
   review: (id: string) => [...keys.all, "review", id] as const,
+  sperren: () => [...keys.all, "sperren"] as const,
   auffaelligkeiten: (status: AuffaelligkeitStatus) =>
     [...keys.all, "auffaelligkeiten", status] as const,
 };
@@ -55,6 +56,18 @@ export function useAuffaelligkeitErledigen() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: aktivitaetApi.erledigeAuffaelligkeit,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.all }),
+  });
+}
+
+export function useSperren() {
+  return useQuery({ queryKey: keys.sperren(), queryFn: aktivitaetApi.getSperren });
+}
+
+export function useSperreAufheben() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: aktivitaetApi.hebeSperreAuf,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.all }),
   });
 }

@@ -33,8 +33,8 @@ from apps.accounts.services import log_audit_event
 
 from . import bericht, erinnerung
 from . import kategorien as kat
-from . import nutzung, pflege, regeln, review
-from .models import Auffaelligkeit, Monatsbericht, RechtePosition, RechteReview
+from . import nutzung, pflege, regeln, review, sperren
+from .models import Auffaelligkeit, Monatsbericht, RechtePosition, RechteReview, Sperre
 from .services import ERLAUBTE_TAGE, eintrag_dict, journal_filtern, name_von, person_dict
 
 PRO_SEITE = 50
@@ -249,6 +249,37 @@ class ErledigenView(APIView):
                 request, "auffaelligkeit_erledigt", dedupe=False, regel=a.regel, objekt_id=str(a.id)
             )
         return Response(auffaelligkeit_dict(a))
+
+
+def sperre_dict(s: Sperre) -> dict:
+    return {
+        "id": str(s.id),
+        "user": person_dict(s.user),
+        "ip": s.ip_address,
+        "grund": s.grund,
+        "anzahl": s.details.get("n"),
+        "minuten": s.details.get("minuten"),
+        "erstellt_am": s.erstellt_am,
+        "bis": s.bis,
+    }
+
+
+class SperrenView(APIView):
+    """Alle derzeit gesperrten Konten und IP-Adressen."""
+
+    permission_classes = [IsSuperAdmin]
+
+    def get(self, request):
+        return Response([sperre_dict(s) for s in Sperre.aktive().select_related("user")])
+
+
+class SperreAufhebenView(APIView):
+    permission_classes = [IsSuperAdmin]
+
+    def post(self, request, pk):
+        sperre = get_object_or_404(Sperre.objects.select_related("user"), pk=pk)
+        sperren.aufheben(sperre, durch=request.user)
+        return Response(status=204)
 
 
 class NutzungView(APIView):

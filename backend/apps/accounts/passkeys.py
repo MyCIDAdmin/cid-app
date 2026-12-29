@@ -263,13 +263,7 @@ class PasskeyLoginVerifyView(APIView):
             raise AuthenticationFailed("Passkey ungültig.")
 
         if not user.is_active:
-            return Response(
-                {
-                    "code": "account_inactive",
-                    "message": "Votre compte est en attente de validation par un RH ou Admin.",
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            return Response(services.inaktiv_hinweis(user), status=status.HTTP_403_FORBIDDEN)
 
         passkey.sign_count = verified.new_sign_count
         passkey.last_used_at = timezone.now()

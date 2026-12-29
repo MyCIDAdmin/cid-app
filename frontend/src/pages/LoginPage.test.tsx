@@ -27,26 +27,20 @@ describe("LoginPage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("affiche le message précis du backend pour un compte pas encore activé", async () => {
-    // Simule la réponse 403 account_inactive de LoginView — le message
-    // vient du backend, pas d'un texte générique masquant la vraie raison.
+  it.each([
+    ["konto_gesperrt", false],
+    ["ip_gesperrt", false],
+    ["account_inactive", false],
+    ["email_nicht_bestaetigt", true],
+  ])("erklärt %s statt „falsches Passwort“", async (code, mitCodeLink) => {
     vi.mocked(authApi.login).mockRejectedValue({
       isAxiosError: true,
-      response: {
-        status: 403,
-        data: {
-          code: "account_inactive",
-          message: "Votre compte est en attente de validation par un RH ou Admin.",
-        },
-      },
+      response: { status: 403, data: { code, message: "x" } },
     });
-
     renderWithProviders(<LoginPage />);
     soumettre("nouveau@example.com", "Password123!");
-
-    expect(
-      await screen.findByText("Votre compte est en attente de validation par un RH ou Admin."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(`login.hinweis.${code}`)).toBeInTheDocument();
+    expect(Boolean(screen.queryByText("login.code_eingeben"))).toBe(mitCodeLink);
   });
 
   it("affiche le message générique si le backend n'en fournit pas", async () => {

@@ -343,41 +343,41 @@
   },
   "inscriptions": {
     "titre": "Registrierungen",
-    "intro": "Neue Konten und Mitgliedschaftsanträge prüfen.",
+    "intro": "Übersicht aller neuen Konten. Seit Oktober 2026 wird ein Konto automatisch aktiv, sobald die Person ihre E-Mail-Adresse bestätigt hat.",
     "schritte": [
-      "Offene Registrierungen in der Liste ansehen und die Angaben prüfen.",
-      "Eine Registrierung freigeben oder ablehnen.",
-      "Freigegebene Personen werden als Mitglieder geführt und können sich anmelden."
+      "Neue Konten in der Liste ansehen.",
+      "Auffällige Einträge erkennen und der App-Administration melden.",
+      "Mitglied wird die Person erst, wenn sie eine Mitgliedschaft beantragt und bezahlt hat."
     ],
     "workflows": [
       {
         "id": "REG-01",
         "rollen": ["rh", "bureau_admin", "super_admin"],
-        "titre": "Neue Registrierung prüfen und annehmen oder ablehnen",
-        "wann": "Eine Person hat sich registriert und ihr Konto wartet auf eine Entscheidung.",
+        "titre": "Neue Registrierungen im Blick behalten",
+        "wann": "Du bekommst die Meldung „Neue Registrierung“ oder schaust einmal pro Woche in die Liste.",
         "schritte": [
-          "„Registrierungen“ öffnen. Mit Suche, Status („Ausstehend“, „Angenommen“, „Abgelehnt“) und Zeitraum findest du die Einträge.",
-          "Name, E-Mail, Stadt, Sprache und Datum prüfen.",
-          "„Annehmen“ oder „Ablehnen“ klicken und die Rückfrage bestätigen."
+          "„Registrierungen“ öffnen. Mit Suche, Status und Zeitraum findest du die Einträge.",
+          "Name, E-Mail, Stadt, Sprache und Datum ansehen.",
+          "Wirkt ein Konto unecht, melde es über den Support der App-Administration."
         ],
-        "danach": "Bei „Annehmen“ wird das Konto aktiviert und die Mitgliederkarte auf Aktiv gesetzt. Bei „Ablehnen“ bleibt das Konto deaktiviert und die Karte steht auf Inaktiv.",
-        "vorher": "Eine neue Registrierung wartet. Du weißt, ob die Person zum Verein gehört.",
+        "danach": "Du musst nichts genehmigen: Das Konto ist schon aktiv. Nur sehr alte Einträge mit Status „Ausstehend“ haben noch die Knöpfe „Annehmen“ und „Ablehnen“.",
+        "vorher": "Eine Person hat sich registriert und ihre E-Mail-Adresse bestätigt.",
         "erwartet": [
-          "Die Liste zeigt die Einträge mit Status und Datum. „Keine ausstehenden Registrierungen.“ heißt: Es gibt nichts zu tun.",
-          "Name und E-Mail-Adresse wirken stimmig und passen zu einer echten Person.",
-          "Die Rückfrage „Diese Registrierung annehmen?“ oder „…ablehnen?“ nennt das Konto. Nach „Annehmen“ meldet die App, dass das Konto aktiviert wurde und in der Mitgliederliste erscheint."
+          "Die Liste zeigt die Einträge mit Status und Datum.",
+          "Name und E-Mail-Adresse passen zu einer echten Person. Einfache Bots hält die App schon bei der Registrierung ab.",
+          "Die App-Administration prüft das gemeldete Konto."
         ],
         "fehler": [
           {
-            "problem": "„Ein Fehler ist aufgetreten, bitte versuchen Sie es erneut.“",
-            "loesung": "Lade die Seite neu und versuche es erneut. Bleibt der Fehler, melde ihn über den Support."
+            "problem": "Eine Person sagt, sie kann sich nicht anmelden.",
+            "loesung": "Meist ist die E-Mail-Adresse noch nicht bestätigt. Auf der Anmeldeseite erscheint dann „Code eingeben oder neu anfordern“."
           },
           {
-            "problem": "Du hast aus Versehen abgelehnt.",
-            "loesung": "In der Liste gibt es dafür keine Schaltfläche. Wende dich an die App-Administration."
+            "problem": "Bei der Anmeldung steht, das Konto sei gesperrt.",
+            "loesung": "Die App hat verdächtige Handlungen bemerkt. Die App-Administration prüft und gibt frei unter „Aktivität“, Ansicht „Auffälligkeiten“."
           }
         ],
-        "uebung": "Annehmen und Ablehnen übst du erst nach Abschluss der Testrunde und nur mit einem eigenen Konto „[ÜBUNG] Test Konto“. Bis dahin: Setze den Statusfilter auf „Angenommen“ und lies Datum und Entscheidung. Das ändert nichts."
+        "uebung": "Setze den Statusfilter auf „Angenommen“ und lies Datum und Entscheidung. Das ändert nichts."
       }
     ]
   },
@@ -4564,7 +4564,7 @@
         },
         {
           "begriff": "Registrierung",
-          "text": "Ein neues Konto oder ein Mitgliedschaftsantrag. Die Personalabteilung prüft ihn und nimmt ihn an oder lehnt ihn ab."
+          "text": "Ein neues Konto. Es wird automatisch aktiv, sobald die E-Mail-Adresse bestätigt ist. Mitglied wird man erst mit einer bezahlten Mitgliedschaft."
         },
         {
           "begriff": "Ticket (Veranstaltung)",
@@ -4616,7 +4616,7 @@
         },
         {
           "begriff": "Rollen",
-          "text": "Personalabteilung (RH) pflegt Mitglieder und prüft Registrierungen. Vorstand/Büro verwaltet Inhalte und Veranstaltungen. Der Finanzdirektor kümmert sich um Zahlungen und Finanzen. Der App Admin betreut die App. Dazu kommen Verantwortliche der Region und Einlass-Helfer."
+          "text": "Personalabteilung (RH) pflegt Mitglieder und behält Registrierungen im Blick. Vorstand/Büro verwaltet Inhalte und Veranstaltungen. Der Finanzdirektor kümmert sich um Zahlungen und Finanzen. Der App Admin betreut die App. Dazu kommen Verantwortliche der Region und Einlass-Helfer."
         },
         {
           "begriff": "Testumgebung",
@@ -4649,7 +4649,7 @@
       "karten_label": "Diese Karten zuerst",
       "rollen": {
         "rh": {
-          "text": "Du kümmerst dich um die Mitglieder: Neue Registrierungen und Nachweise prüfen, Mitglieder finden und pflegen, Daten übernehmen.",
+          "text": "Du kümmerst dich um die Mitglieder: Neue Registrierungen ansehen, Nachweise prüfen, Mitglieder finden und pflegen, Daten übernehmen.",
           "start": ["REG-01", "NACH-01", "MITG-01", "MITG-02", "MITG-07"]
         },
         "bureau_admin": {
@@ -4703,7 +4703,7 @@
           "wann": "Laufend während der Kampagne",
           "aufgaben": [
             {
-              "text": "Neue Registrierungen und Nachweise prüfen.",
+              "text": "Neue Registrierungen ansehen und Nachweise prüfen.",
               "karten": ["REG-01", "NACH-01"]
             },
             {
@@ -4724,7 +4724,7 @@
           "wann": "Jede Woche",
           "aufgaben": [
             {
-              "text": "Neue Registrierungen und Nachweise prüfen, damit niemand lange auf die Freischaltung wartet.",
+              "text": "Neue Registrierungen ansehen und Nachweise prüfen, damit niemand lange auf den Rabatt wartet.",
               "karten": ["REG-01", "NACH-01"]
             },
             {

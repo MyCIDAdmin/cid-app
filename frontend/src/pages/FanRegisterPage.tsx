@@ -14,7 +14,9 @@ import { z } from "zod";
 import { confirmRegistration, resendRegistrationCode } from "../api/auth";
 import { registriereFan } from "../api/regionen";
 import DatenschutzhinweisModal from "../components/auth/DatenschutzhinweisModal";
+import MenschFalle from "../components/auth/MenschFalle";
 import BrandLogo from "../components/ui/BrandLogo";
+import { useMensch } from "../hooks/useMensch";
 import { useFanOptionen } from "../hooks/useRegionen";
 import { extractApiErrorMessage } from "../utils/apiError";
 import { laenderName } from "../utils/laendernamen";
@@ -71,6 +73,7 @@ type Schritt = "form" | "confirm" | "success";
 export default function FanRegisterPage() {
   const { t, i18n } = useTranslation("auth");
   const { data: optionen } = useFanOptionen();
+  const { mitPruefung, falle } = useMensch();
   const [schritt, setSchritt] = useState<Schritt>("form");
   const [emailInscrit, setEmailInscrit] = useState("");
   const [fehler, setFehler] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export default function FanRegisterPage() {
     setFehler(null);
     setLaeuft(true);
     try {
-      await registriereFan({
+      const eingabe = {
         email: v.email,
         password: v.password,
         prenom: v.prenom,
@@ -128,8 +131,9 @@ export default function FanRegisterPage() {
         pays: v.pays,
         land_de: imInland ? v.land_de || undefined : undefined,
         standort: v.standort || null,
-        consentement_rgpd: true,
-      });
+        consentement_rgpd: true as const,
+      };
+      await mitPruefung((extra) => registriereFan({ ...eingabe, ...extra }));
       setEmailInscrit(v.email);
       setSchritt("confirm");
     } catch (error) {
@@ -219,6 +223,7 @@ export default function FanRegisterPage() {
 
         {schritt === "form" && (
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+            <MenschFalle feld={falle} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Champ
                 label={t("register.prenom")}

@@ -8,7 +8,7 @@
   },
   "liste": {
     "titre": "Rollenverwaltung",
-    "description": "Suchen Sie ein Konto (E-Mail, Vorname, Nachname), um ihm eine Rolle über Normales Mitglied hinaus zuzuweisen — zum Beispiel nach einer von der Personalabteilung genehmigten Selbstregistrierung.",
+    "description": "Suchen Sie ein Konto (E-Mail, Vorname, Nachname), um ihm eine Rolle über Normales Mitglied hinaus zuzuweisen.",
     "recherche": "Suche",
     "recherche_placeholder": "Name, Vorname, E-Mail…",
     "filtrer": "Suchen",

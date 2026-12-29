@@ -343,41 +343,41 @@
   },
   "inscriptions": {
     "titre": "Inscriptions",
-    "intro": "Vérifiez les nouveaux comptes et demandes d'adhésion.",
+    "intro": "Vue d'ensemble des nouveaux comptes. Depuis octobre 2026, un compte devient actif automatiquement dès que la personne a confirmé son adresse e-mail.",
     "schritte": [
-      "Consultez les inscriptions en attente et vérifiez les informations.",
-      "Validez ou refusez une inscription.",
-      "Les personnes validées sont enregistrées comme membres et peuvent se connecter."
+      "Consultez les nouveaux comptes dans la liste.",
+      "Repérez les entrées suspectes et signalez-les à l'administration de l'app.",
+      "La personne devient membre seulement après avoir demandé et payé une adhésion."
     ],
     "workflows": [
       {
         "id": "REG-01",
         "rollen": ["rh", "bureau_admin", "super_admin"],
-        "titre": "Vérifier une nouvelle inscription et l'accepter ou la refuser",
-        "wann": "Une personne s'est inscrite et son compte attend une décision.",
+        "titre": "Suivre les nouvelles inscriptions",
+        "wann": "Vous recevez le message « Nouvelle inscription » ou vous consultez la liste une fois par semaine.",
         "schritte": [
-          "Ouvrir « Inscriptions ». Avec la recherche, le statut (« En attente », « Acceptée », « Refusée ») et la période, vous retrouvez les entrées.",
-          "Vérifier nom, e-mail, ville, langue et date.",
-          "Cliquer sur « Accepter » ou « Refuser » et confirmer la demande."
+          "Ouvrir « Inscriptions ». Avec la recherche, le statut et la période, vous retrouvez les entrées.",
+          "Regarder nom, e-mail, ville, langue et date.",
+          "Si un compte semble faux, le signaler à l'administration de l'app via le support."
         ],
-        "danach": "Avec « Accepter », le compte est activé et la fiche membre passe à Actif. Avec « Refuser », le compte reste désactivé et la fiche passe à Inactif.",
-        "vorher": "Une nouvelle inscription attend. Vous savez si la personne fait partie de l'association.",
+        "danach": "Vous n'avez rien à valider : le compte est déjà actif. Seules de très anciennes entrées « En attente » ont encore les boutons « Accepter » et « Refuser ».",
+        "vorher": "Une personne s'est inscrite et a confirmé son adresse e-mail.",
         "erwartet": [
-          "La liste affiche les entrées avec statut et date. « Aucune inscription en attente. » signifie qu'il n'y a rien à faire.",
-          "Nom et adresse e-mail semblent cohérents et correspondent à une vraie personne.",
-          "La demande « Accepter cette inscription ? » ou « Refuser cette inscription ? » nomme le compte. Après « Accepter », l'app indique que le compte a été activé et apparaît dans la liste des membres."
+          "La liste affiche les entrées avec statut et date.",
+          "Nom et adresse e-mail correspondent à une vraie personne. L'app écarte déjà les robots simples lors de l'inscription.",
+          "L'administration de l'app vérifie le compte signalé."
         ],
         "fehler": [
           {
-            "problem": "Une erreur s'affiche et demande de réessayer.",
-            "loesung": "Rechargez la page et réessayez. Si l'erreur persiste, signalez-la via le support."
+            "problem": "Une personne dit qu'elle ne peut pas se connecter.",
+            "loesung": "Le plus souvent, l'adresse e-mail n'est pas encore confirmée. La page de connexion affiche alors « Saisir le code ou en demander un nouveau »."
           },
           {
-            "problem": "Vous avez refusé par erreur.",
-            "loesung": "Il n'y a pas de bouton pour cela dans la liste. Adressez-vous à l'administration de l'app."
+            "problem": "La connexion indique que le compte est bloqué.",
+            "loesung": "L'app a remarqué des opérations suspectes. L'administration de l'app vérifie et débloque sous « Activité », vue « Anomalies »."
           }
         ],
-        "uebung": "Accepter et refuser ne s'exercent qu'après la fin de la phase de tests et seulement avec un compte personnel « [ÜBUNG] Test Konto ». D'ici là : réglez le filtre de statut sur « Acceptée » et lisez date et décision. Cela ne modifie rien."
+        "uebung": "Réglez le filtre de statut sur « Acceptée » et lisez date et décision. Cela ne modifie rien."
       }
     ]
   },
@@ -4564,7 +4564,7 @@
         },
         {
           "begriff": "Inscription (compte)",
-          "text": "Un nouveau compte ou une demande d'adhésion. Les ressources humaines la vérifient et l'acceptent ou la refusent."
+          "text": "Un nouveau compte. Il devient actif automatiquement dès que l'adresse e-mail est confirmée. On devient membre seulement avec une adhésion payée."
         },
         {
           "begriff": "Billet (événement)",
@@ -4616,7 +4616,7 @@
         },
         {
           "begriff": "Rôles",
-          "text": "Les ressources humaines (RH) gèrent les membres et vérifient les inscriptions. Le bureau / comité gère contenus et événements. Le directeur financier s'occupe des paiements et des finances. L'administrateur de l'application s'occupe de l'application. S'y ajoutent les responsables de région et les aides à l'entrée."
+          "text": "Les ressources humaines (RH) gèrent les membres et suivent les inscriptions. Le bureau / comité gère contenus et événements. Le directeur financier s'occupe des paiements et des finances. L'administrateur de l'application s'occupe de l'application. S'y ajoutent les responsables de région et les aides à l'entrée."
         },
         {
           "begriff": "Environnement de test",
@@ -4649,7 +4649,7 @@
       "karten_label": "Ces cartes d'abord",
       "rollen": {
         "rh": {
-          "text": "Vous vous occupez des membres : vérifier les nouvelles inscriptions et justificatifs, trouver et gérer les membres, reprendre des données.",
+          "text": "Vous vous occupez des membres : suivre les nouvelles inscriptions, vérifier les justificatifs, trouver et gérer les membres, reprendre des données.",
           "start": ["REG-01", "NACH-01", "MITG-01", "MITG-02", "MITG-07"]
         },
         "bureau_admin": {
@@ -4703,7 +4703,7 @@
           "wann": "En continu pendant la campagne",
           "aufgaben": [
             {
-              "text": "Vérifier les nouvelles inscriptions et les justificatifs.",
+              "text": "Consulter les nouvelles inscriptions et vérifier les justificatifs.",
               "karten": ["REG-01", "NACH-01"]
             },
             {
@@ -4724,7 +4724,7 @@
           "wann": "Chaque semaine",
           "aufgaben": [
             {
-              "text": "Vérifier les nouvelles inscriptions et les justificatifs, pour que personne n'attende longtemps l'activation.",
+              "text": "Consulter les nouvelles inscriptions et vérifier les justificatifs, pour que personne n'attende longtemps sa réduction.",
               "karten": ["REG-01", "NACH-01"]
             },
             {
