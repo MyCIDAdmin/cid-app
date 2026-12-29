@@ -15,6 +15,7 @@ from rest_framework import serializers
 from apps.communaute.validators import valider_et_reencoder_photo
 from apps.membres.models import Membre
 from apps.uebersetzung.serializers import UebersetzungenField
+from apps.uebersetzung.services import mit_uebersetzungen
 
 from .familie import pruefe_konfiguration, pruefe_plaetze
 from .models import (
@@ -120,7 +121,12 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
     def get_vorteile_geerbt(self, offre) -> list:
-        return geerbte_vorteile(offre)
+        return mit_uebersetzungen(geerbte_vorteile(offre))
+
+    def to_representation(self, offre):
+        daten = super().to_representation(offre)
+        daten["avantages"] = mit_uebersetzungen(daten["avantages"])
+        return daten
 
     def validate_avantages(self, wert):
         """Vorteile mit optionalem Symbol und Ziel (siehe vorteile.py)."""
@@ -242,6 +248,11 @@ class SouscriptionSerializer(serializers.ModelSerializer):
     erwachsene = serializers.SerializerMethodField()
     familien_info = serializers.SerializerMethodField()
     offener_betrag = serializers.SerializerMethodField()
+
+    def to_representation(self, souscription):
+        daten = super().to_representation(souscription)
+        daten["snapshot_avantages"] = mit_uebersetzungen(daten["snapshot_avantages"])
+        return daten
 
     def get_kinder(self, souscription):
         return [

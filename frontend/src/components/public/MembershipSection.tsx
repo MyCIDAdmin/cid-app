@@ -22,6 +22,7 @@ import { useAuthStore } from "../../store/authStore";
 import MembershipOffersPublic from "./MembershipOffersPublic";
 import { lokaleSprache } from "../../utils/datum";
 import { uebersetzt } from "../../utils/uebersetzung";
+import { vorteilText } from "../adhesions/vorteile";
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -67,7 +68,7 @@ export default function MembershipSection() {
         <div className="mt-4 flex flex-wrap gap-1.5">
           {avantages.map((av) => (
             <span key={av.ordre} className="rounded-full bg-white/15 px-2 py-0.5 text-xs">
-              ✓ {av.texte_fr}
+              ✓ {vorteilText(av)}
             </span>
           ))}
         </div>

@@ -87,6 +87,9 @@ def pruefe_vorteile(wert: Any) -> list[dict[str, Any]]:
         if isinstance(ordre, bool) or not isinstance(ordre, int):
             raise serializers.ValidationError(f"Vorteil {position}: ungültige Reihenfolge.")
         neu = dict(eintrag)
+        # Kommt aus der Ausgabe zurück (siehe uebersetzung.services.mit_uebersetzungen) und wird
+        # nie im Angebot gespeichert.
+        neu.pop("uebersetzungen", None)
         neu["texte_fr"] = text.strip()
         neu["ordre"] = ordre
         neu["icone"] = icone or ""

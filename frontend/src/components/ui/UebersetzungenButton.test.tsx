@@ -51,4 +51,26 @@ describe("UebersetzungenButton", () => {
     expect(await screen.findByText("uebersetzung.inaktiv")).toBeInTheDocument();
     expect(screen.getByText("uebersetzung.neu")).toBeDisabled();
   });
+
+  it("zeigt auch die Vorteile eines Angebots zum Übersetzen", async () => {
+    vi.mocked(api.getUebersetzungen).mockResolvedValue({
+      ...daten,
+      felder: [...daten.felder, { ...daten.felder[0], feld: "eintrag_ab12", original: "Karte" }],
+    });
+    vi.mocked(api.speichereUebersetzung).mockResolvedValue(daten);
+    renderWithProviders(<UebersetzungenButton modell="adhesions.offreadhesion" objektId="1" />);
+    fireEvent.click(screen.getByText("uebersetzung.button"));
+    expect(await screen.findByText("uebersetzung.felder.vorteil")).toBeInTheDocument();
+    fireEvent.change(document.getElementById("uebers-eintrag_ab12-fr")!, {
+      target: { value: "Carte" },
+    });
+    fireEvent.click(screen.getAllByText("uebersetzung.speichern")[4]);
+    await waitFor(() =>
+      expect(api.speichereUebersetzung).toHaveBeenCalledWith("adhesions.offreadhesion", "1", {
+        feld: "eintrag_ab12",
+        sprache: "fr",
+        text: "Carte",
+      }),
+    );
+  });
 });

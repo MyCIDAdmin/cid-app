@@ -56,6 +56,7 @@ import {
 import MitgliedsKarte from "./MitgliedsKarte";
 import { useSpalten } from "./useSpalten";
 import VorteilSymbol from "./VorteilSymbol";
+import { vorteilText } from "./vorteile";
 
 // Gleiche feste Palette wie bisher auf der Seite (index.css, validierte Kategorienfarben).
 const ACCENTS_OFFRE = ["border-t-cat-1", "border-t-cat-2", "border-t-cat-3"] as const;
@@ -522,7 +523,7 @@ export default function AngebotsAuswahl({
                         <span className={`mt-0.5 shrink-0 ${puce}`}>
                           <VorteilSymbol name={av.icone} className="h-4 w-4" />
                         </span>
-                        {av.texte_fr}
+                        {vorteilText(av)}
                       </li>
                     ))}
                   </ul>

@@ -26,6 +26,7 @@ import {
 } from "../adhesions/angebotsLogik";
 import { formatEuro } from "../adhesions/familienpreis";
 import { uebersetzt } from "../../utils/uebersetzung";
+import { vorteilText } from "../adhesions/vorteile";
 
 const ACCENTS = ["border-t-cat-1", "border-t-cat-2", "border-t-cat-3"] as const;
 const ACCENT_NEUTRE = "border-t-text-tertiary/30";
@@ -123,7 +124,7 @@ export default function MembershipOffersPublic({ campagne }: MembershipOffersPub
                         <span className="shrink-0 font-bold text-ca" aria-hidden="true">
                           ✓
                         </span>
-                        {av.texte_fr}
+                        {vorteilText(av)}
                       </li>
                     ))}
                   </ul>

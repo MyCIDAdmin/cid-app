@@ -9,9 +9,16 @@ from rest_framework.views import APIView
 from apps.accounts.models import ROLE_LEVELS, Role
 
 from . import deepl
-from .models import SPRACHEN, Uebersetzung
+from .models import SPRACHEN, TextUebersetzung, Uebersetzung
 from .registry import HTML_FELDER, UEBERSETZBAR
-from .services import felder_von, hash_von, manuell_speichern, uebersetze_objekt
+from .services import (
+    feld_von_text,
+    felder_von,
+    hash_von,
+    manuell_speichern,
+    texte_von,
+    uebersetze_objekt,
+)
 
 
 class VerwaltungPermission(BasePermission):
@@ -59,7 +66,28 @@ def _darstellung(obj):
         felder.append(
             {"feld": feld, "original": original, "html": feld in HTML_FELDER, "sprachen": sprachen}
         )
+    felder += _listen_darstellung(texte_von(obj))
     return {"aktiv": deepl.ist_aktiv(), "felder": felder}
+
+
+def _listen_darstellung(texte: list[str]) -> list[dict]:
+    gespeichert = {
+        (u.quell_hash, u.sprache): u
+        for u in TextUebersetzung.objects.filter(quell_hash__in=[hash_von(t) for t in texte])
+    }
+    felder = []
+    for text in texte:
+        sprachen = {}
+        for sprache in SPRACHEN:
+            u = gespeichert.get((hash_von(text), sprache))
+            sprachen[sprache] = {
+                "text": u.text if u else "",
+                "automatisch": u.automatisch if u else True,
+            }
+        felder.append(
+            {"feld": feld_von_text(text), "original": text, "html": False, "sprachen": sprachen}
+        )
+    return felder
 
 
 class UebersetzungStatusView(APIView):
