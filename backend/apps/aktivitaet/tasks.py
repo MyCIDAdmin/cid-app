@@ -1,9 +1,11 @@
 from celery import shared_task
+from django.conf import settings
 
 from apps.accounts.services import log_audit_event
 
-from . import bericht, pflege, review
+from . import alarm, bericht, pflege, review
 from .alarm import lauf
+from .models import Auffaelligkeit
 from .services import bereinigen
 
 
@@ -44,3 +46,61 @@ def rechte_review_anlegen() -> dict:
         return {"quartal": r.quartal, "neu": False}
     log_audit_event("rechte_review_angelegt", quartal=r.quartal, konten=r.positionen.count())
     return {"quartal": r.quartal, "neu": True, "empfaenger": review.melden(r)}
+
+
+@shared_task
+def sperre_melden(ids: list[str]) -> int:
+    """Sofortmeldung an die App-Admins nach einer automatischen Sperre."""
+    return alarm.melden(list(Auffaelligkeit.objects.filter(pk__in=ids)))
+
+
+@shared_task
+def sperre_mail_an_person(user_id: str, gesperrt: bool) -> bool:
+    """Die betroffene Person erfährt von der Sperre und von der Freigabe (DE und FR)."""
+    from apps.accounts.models import User
+    from apps.notifications.email_cid import mail_de_fr
+
+    user = User.objects.filter(pk=user_id).first()
+    if user is None:
+        return False
+    kontakt = settings.VEREIN_EMAIL
+    if gesperrt:
+        return mail_de_fr(
+            user.email,
+            (
+                "Dein Konto wurde vorsorglich gesperrt",
+                [
+                    "Wir haben ungewöhnlich viele Aktionen über dein Konto bemerkt und es zum "
+                    "Schutz gesperrt. Ein Administrator prüft das und schaltet es wieder frei.",
+                    f"Warst du das nicht oder hast du Fragen? Schreib uns an {kontakt}.",
+                ],
+            ),
+            (
+                "Votre compte a été bloqué par précaution",
+                [
+                    "Nous avons constaté un nombre inhabituel d'opérations sur votre compte et "
+                    "l'avons bloqué par sécurité. Un administrateur vérifie et le débloquera.",
+                    f"Ce n'était pas vous ou vous avez une question ? Écrivez-nous à {kontakt}.",
+                ],
+            ),
+        )
+    return mail_de_fr(
+        user.email,
+        (
+            "Dein Konto ist wieder frei",
+            [
+                "Wir haben dein Konto geprüft und wieder freigeschaltet. Du kannst dich jetzt "
+                "anmelden.",
+                "Kamen die Aktionen nicht von dir, ändere bitte dein Passwort.",
+            ],
+        ),
+        (
+            "Votre compte est débloqué",
+            [
+                "Nous avons vérifié votre compte et l'avons débloqué. Vous pouvez vous connecter.",
+                "Si ces opérations ne venaient pas de vous, changez votre mot de passe.",
+            ],
+        ),
+        lien="/login",
+        cta=("Zur Anmeldung", "Se connecter"),
+    )

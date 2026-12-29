@@ -73,13 +73,26 @@ export interface RegisterPayload {
   gouvernorat_tn?: string;
   /** Einladung ins Familienpaket (R35) : die E-Mail-Adresse muss zur Einladung passen. */
   einladung_token?: string;
+  mensch?: MenschPruefung;
+  website?: string;
+}
+
+/** Ergebnis der unsichtbaren Mensch-Prüfung, siehe utils/mensch.ts. */
+export interface MenschPruefung {
+  aufgabe: string;
+  loesung: string;
+}
+
+export async function getMenschAufgabe(): Promise<{ aufgabe: string; bits: number }> {
+  const { data } = await apiClient.get<{ aufgabe: string; bits: number }>("/auth/mensch/");
+  return data;
 }
 
 /**
  * POST /auth/register/ (FDD §3.1, F-002, AHM-50). Crée le compte ET la
  * fiche Membre (statut en_attente), tous deux inactifs. L'étape suivante
- * est la confirmation du code reçu par email (confirmRegistration) — RH ne
- * voit la demande qu'ensuite (AHM-48).
+ * est la confirmation du code reçu par email (confirmRegistration), qui
+ * active le compte — aucune validation par RH/Admin.
  */
 export async function register(payload: RegisterPayload): Promise<void> {
   await apiClient.post("/auth/register/", payload);

@@ -43,7 +43,8 @@
     "aktivitaet": "Activité",
     "offene_auffaelligkeiten_one": "{{count}} anomalie ouverte",
     "offene_auffaelligkeiten_other": "{{count}} anomalies ouvertes",
-    "zahlungsverbindungen": "Coordonnées de paiement"
+    "zahlungsverbindungen": "Coordonnées de paiement",
+    "datenschutz": "Protection des données"
   },
   "nav_groupe": {
     "general": "Général",

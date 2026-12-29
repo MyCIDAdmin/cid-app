@@ -39,3 +39,9 @@ def _reset_channel_layers():
     """
     yield
     channel_layers.backends.clear()
+
+
+@pytest.fixture(autouse=True)
+def _ohne_mensch_pruefung(settings):
+    """Registrierungen in Tests brauchen keine Rechenaufgabe ; eigene Tests schalten sie ein."""
+    settings.MENSCH_PRUEFUNG = False

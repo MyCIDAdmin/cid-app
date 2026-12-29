@@ -206,14 +206,13 @@ def senden(bericht: Monatsbericht, empfaenger=None) -> int:
                     titre=f"Aktivitäts-Monatsbericht {bericht}",
                     paragraphes=zeilen(bericht.daten, "de"),
                     cta="Bericht öffnen",
-                )
-            }
-            if fr:
-                textes["fr"] = Texte(
+                ),
+                "fr": Texte(
                     titre=f"Rapport d'activité {bericht}",
                     paragraphes=zeilen(bericht.daten, "fr"),
                     cta="Ouvrir le rapport",
-                )
+                ),
+            }
             envoyer_email_cid(
                 sujet=f"[CID] Aktivitäts-Monatsbericht {bericht}",
                 destinataire=user.email,

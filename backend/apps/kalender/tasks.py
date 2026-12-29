@@ -149,11 +149,9 @@ def wochenuebersicht() -> int:
         eintraege = _wochenmail_eintraege(user, von, bis)
         if not eintraege:
             continue
-        langue = user.langue_preferee if user.langue_preferee in WOCHENMAIL else "de"
         prenom = getattr(getattr(user, "membre", None), "prenom", "")
         textes = {}
-        for sprache in dict.fromkeys(["de", langue]):  # Deutsch ist Pflicht
-            t = WOCHENMAIL[sprache]
+        for sprache, t in WOCHENMAIL.items():
             absaetze = [t["intro"].format(prenom=prenom)]
             if len(eintraege) > WOCHENMAIL_MAX:
                 absaetze.append(t["mehr"].format(n=len(eintraege) - WOCHENMAIL_MAX))
@@ -164,7 +162,7 @@ def wochenuebersicht() -> int:
                 cta=t["cta"],
             )
         envoyer_email_cid(
-            sujet=WOCHENMAIL[langue]["sujet"],
+            sujet=WOCHENMAIL["de"]["sujet"],
             destinataire=user.email,
             textes=textes,
             lien=f"{settings.FRONTEND_URL}/kalender",

@@ -9,22 +9,17 @@ notification in-app à tous les membres actifs, chaque envoi email individuel pr
 (fail_silently/try-except) pour qu'un échec isolé n'interrompe jamais la boucle, la notification
 in-app créée indépendamment de l'email.
 
-`campagne.description` contient désormais du HTML (éditeur "word-like" TipTap côté
-AdminCampagnesPage, demande utilisateur du 2026-09-25 : "Beschreibungs-Editor zu word-like editor
-umwandeln") — cet email reste un `send_mail` texte brut (pas de version HTML), donc `strip_tags`
-avant interpolation, sinon les balises brutes apparaîtraient telles quelles dans la boîte de
-réception du membre. `strip_tags` sur une ancienne description en texte brut (sans balises,
-créées avant ce changement) est un no-op, donc rétro-compatible.
+`campagne.description` contient du HTML (éditeur « word-like ») : l'email n'affiche que du texte,
+donc `strip_tags` avant interpolation.
 """
 
 import logging
 
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import send_mail
 from django.utils.html import strip_tags
 
 from apps.membres.models import Membre, StatutMembre
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -45,9 +40,11 @@ def envoyer_annonce_campagne(campagne_id) -> int:
     membres = Membre.objects.filter(statut=StatutMembre.ACTIF).select_related("user")
     lien = "/mon-adhesion"
     envoyes = 0
-    offres = "\n".join(
-        f"  - {offre.nom} : {offre.prix_plein} €" for offre in campagne.offres.filter(visible=True)
-    )
+    offres = [
+        (o.nom, f"{o.prix_plein:.2f}".replace(".", ",") + " €")
+        for o in campagne.offres.filter(visible=True).order_by("prix_plein")
+    ]
+    beschreibung = [strip_tags(campagne.description).strip()] if campagne.description else []
 
     for membre in membres:
         user = membre.user
@@ -55,18 +52,26 @@ def envoyer_annonce_campagne(campagne_id) -> int:
             continue
         if email_module_actif("adhesions"):
             try:
-                send_mail(
-                    subject=f"Nouvelle campagne d'adhésion : {campagne.nom}",
-                    message=(
-                        f"La campagne d'adhésion {campagne.nom} ({campagne.annee}) vient d'être "
-                        f"publiée, du {campagne.date_debut:%d/%m/%Y} au "
-                        f"{campagne.date_fin:%d/%m/%Y}.\n\n"
-                        f"{strip_tags(campagne.description).strip()}\n\n"
-                        f"Offres disponibles :\n{offres}\n\n"
-                        "Consultez la page Mon adhésion pour souscrire."
+                mail_de_fr(
+                    user.email,
+                    (
+                        f"Neue Mitgliedschaftskampagne: {campagne.nom}",
+                        [
+                            f"Die Kampagne ist offen, vom {campagne.date_debut:%d.%m.%Y} bis zum "
+                            f"{campagne.date_fin:%d.%m.%Y}. Wähle jetzt dein Angebot.",
+                            *beschreibung,
+                        ],
                     ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
+                    (
+                        f"Nouvelle campagne d'adhésion : {campagne.nom}",
+                        [
+                            f"La campagne est ouverte du {campagne.date_debut:%d/%m/%Y} au "
+                            f"{campagne.date_fin:%d/%m/%Y}. Choisissez votre offre.",
+                        ],
+                    ),
+                    details=(offres, offres),
+                    lien=lien,
+                    cta=("Angebote ansehen", "Voir les offres"),
                     fail_silently=False,
                 )
                 envoyes += 1

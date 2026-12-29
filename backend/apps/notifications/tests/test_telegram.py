@@ -221,7 +221,7 @@ class TestGeburtstag:
         mail = mailoutbox[0]
         assert mail.to == [a.user.email]
         assert "Amel" in mail.body and "Joyeux anniversaire" in mail.body
-        assert "عيد ميلاد" in mail.body
+        assert "عيد ميلاد" not in mail.body  # nur noch DE und FR
         assert Geburtstagsgruss.objects.filter(user=a.user, jahr=2026).count() == 1
 
     def test_abmeldung_und_globaler_schalter(self, mailoutbox):

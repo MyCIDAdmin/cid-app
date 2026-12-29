@@ -15,6 +15,15 @@ vi.mock("../api/regionen", async () => {
   return { ...actual, registriereFan: vi.fn(), getFanOptionen: vi.fn() };
 });
 
+// Rechenaufgabe und Wartezeit : eigener Test in utils/mensch.test.ts.
+const mensch = { aufgabe: "a", loesung: "1" };
+vi.mock("../hooks/useMensch", () => ({
+  useMensch: () => ({
+    falle: { current: null },
+    mitPruefung: (senden: (x: unknown) => Promise<void>) => senden({ mensch }),
+  }),
+}));
+
 const OPTIONEN = {
   laender: [
     { code: "HH", name: "Hamburg", region: { slug: "nord", name: "Nord" } },

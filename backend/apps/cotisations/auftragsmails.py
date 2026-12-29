@@ -46,23 +46,14 @@ _FELDER = {
         "bezahlt_am": "Payé le",
         "beleg": "Numéro de reçu",
     },
-    "ar": {
-        "wofuer": "الموضوع",
-        "betrag": "المبلغ",
-        "bis": "الدفع قبل",
-        "zweck": "مرجع التحويل",
-        "empfaenger": "المستفيد",
-        "bezahlt_am": "تاريخ الدفع",
-        "beleg": "رقم الإيصال",
-    },
 }
-_ANREDE = {"de": "Hallo {},", "fr": "Bonjour {},", "ar": "مرحبا {}،"}
+_ANREDE = {"de": "Hallo {},", "fr": "Bonjour {},"}
 
 #: Die Bezeichnungen im Zahlungsregister sind französisch ; hier in der Sprache des Mailblocks.
 _BEZEICHNUNG = {
-    "Adhésion ": {"de": "Mitgliedschaft: ", "ar": "العضوية: "},
-    "Inscription — ": {"de": "Anmeldung: ", "ar": "التسجيل: "},
-    "Don libre à l'association": {"de": "Spende an den Verein", "ar": "تبرع للجمعية"},
+    "Adhésion ": {"de": "Mitgliedschaft: "},
+    "Inscription — ": {"de": "Anmeldung: "},
+    "Don libre à l'association": {"de": "Spende an den Verein"},
 }
 
 
@@ -99,7 +90,7 @@ def zahlungszeilen(sprache: str, *, betrag: Decimal, referenz: str, frist=None) 
         zeilen.append(
             (
                 "PayPal",
-                f"{v.paypal_email} ({hinweis})" if hinweis and sprache != "ar" else v.paypal_email,
+                f"{v.paypal_email} ({hinweis})" if hinweis else v.paypal_email,
             )
         )
     return zeilen
@@ -148,13 +139,6 @@ def _auftrag_texte(posten, *, geaendert: bool) -> dict[str, Texte]:
             "permet d'identifier votre paiement.",
             "Dès réception du paiement, vous recevrez une confirmation avec le reçu.",
             "Voir le paiement",
-        ),
-        "ar": (
-            "تم تعديل طلبك" if geaendert else "شكرا على طلبك",
-            "تغيّر طلبك. المبلغ التالي هو الصحيح الآن." if geaendert else "لقد استلمنا طلبك.",
-            "نرجو تحويل المبلغ مع كتابة المرجع كما هو تماما حتى نتمكن من التعرف على دفعتك.",
-            "بعد وصول الدفع ستتلقى تأكيدا مع الإيصال.",
-            "عرض الدفع",
         ),
     }
     return {
@@ -243,14 +227,8 @@ def beleg_texte(membre, *, wofuer: str, betrag, bezahlt_am, belegnummer, anhang:
         "fr": (
             "Paiement confirmé",
             "nous avons bien reçu votre paiement. Merci !",
-            "Vous trouverez le reçu en pièce jointe.",
+            "Vous trouverez le reçu (en allemand) en pièce jointe.",
             "Voir dans l'application",
-        ),
-        "ar": (
-            "تم تأكيد الدفع",
-            "لقد استلمنا دفعتك. شكرا جزيلا!",
-            "تجد الإيصال في المرفقات.",
-            "عرض في التطبيق",
         ),
     }
     texte = {}

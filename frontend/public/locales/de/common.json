@@ -43,7 +43,8 @@
     "aktivitaet": "Aktivität",
     "offene_auffaelligkeiten_one": "{{count}} offene Auffälligkeit",
     "offene_auffaelligkeiten_other": "{{count}} offene Auffälligkeiten",
-    "zahlungsverbindungen": "Zahlungsverbindungen"
+    "zahlungsverbindungen": "Zahlungsverbindungen",
+    "datenschutz": "Datenschutz"
   },
   "nav_groupe": {
     "general": "Allgemein",

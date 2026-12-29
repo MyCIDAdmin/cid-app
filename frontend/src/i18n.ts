@@ -44,6 +44,7 @@ i18n
       "umfragen",
       "kalender",
       "aktivitaet",
+      "datenschutz",
       "regionen",
       "support",
       "tickets",

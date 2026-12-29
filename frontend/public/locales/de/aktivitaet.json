@@ -356,5 +356,24 @@
       "leer": "Noch keine Ereignisse.",
       "alles": "Alles im Journal ansehen"
     }
+  },
+  "sperren": {
+    "titel": "Aktive Sperren",
+    "leer": "Zurzeit ist nichts gesperrt.",
+    "hinweis": "Die App hat diese Konten und Adressen wegen verdächtiger Handlungen automatisch gesperrt. Prüfe sie im Journal, bevor du sie freigibst.",
+    "bis": "endet {{zeit}}",
+    "freigeben": "Freigeben",
+    "frage_titel": "Sperre aufheben?",
+    "frage_konto": "{{name}} kann sich danach wieder anmelden und bekommt eine E-Mail.",
+    "frage_ip": "Von der Adresse {{name}} sind danach wieder Anmeldungen möglich.",
+    "grund": {
+      "loeschungen": "{{n}} Löschungen in {{minuten}} Minuten",
+      "exporte": "{{n}} Exporte in {{minuten}} Minuten",
+      "beitragsflut": "{{n}} Beiträge in {{minuten}} Minuten",
+      "ausspaehen": "Viele Zugriffe auf fremde Datensätze",
+      "fehlversuche": "{{n}} fehlgeschlagene Anmeldungen in {{minuten}} Minuten",
+      "bots": "{{n}} Registrierungen durch Bots abgewehrt",
+      "registrierungen": "{{n}} Registrierungen in {{minuten}} Minuten"
+    }
   }
 }

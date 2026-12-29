@@ -19,14 +19,14 @@ rapide, voir apps.notifications.services.notifier) mais l'email part désormais 
 import logging
 
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db import transaction
 from django.utils import timezone
 
+from apps.notifications.email_cid import envoyer_email_cid, mail_de_fr
 from apps.notifications.services import email_module_actif
 
 from .auftragsmails import sende_bestellbestaetigung, sende_rechnung
+from .emails import gutschein_texte
 from .models import BonAchat, Commande, StatutCommande
 
 logger = logging.getLogger(__name__)
@@ -37,21 +37,17 @@ def _destinataire_email(commande: Commande) -> str | None:
     return user.email if user and user.email else None
 
 
-def _detail_lignes(commande: Commande) -> str:
-    """Détail des articles commandés (demande utilisateur du 2026-09-19 : "Füge zu den
-    versendeten Mails mehr Details. z.B. Details zur Bestelleng...") — une ligne par article,
-    même contenu que le récapitulatif du stepper frontend (CommandeConfirmationPage)."""
-    lignes = [
-        f"  - {ligne.variante.produit.nom}"
-        + (
-            f" ({' / '.join(filter(None, [ligne.variante.taille, ligne.variante.couleur]))})"
-            if ligne.variante.taille or ligne.variante.couleur
-            else ""
-        )
-        + f" × {ligne.quantite} — {ligne.sous_total} €"
-        for ligne in commande.lignes.all()
-    ]
-    return "\n".join(lignes)
+def _details(commande: Commande) -> tuple[list, list]:
+    """Bestellnummer, Artikel und Gesamtbetrag für die E-Mail (DE, FR)."""
+    de, fr = [], []
+    for ligne in commande.lignes.all():
+        v = ligne.variante
+        merkmale = " / ".join(filter(None, [v.taille, v.couleur]))
+        text = f"{ligne.quantite} × {v.produit.nom}" + (f" ({merkmale})" if merkmale else "")
+        de.append(("Artikel", text))
+        fr.append(("Article", text))
+    betrag = f"{commande.montant_total:.2f}".replace(".", ",") + " €"
+    return [*de, ("Betrag", betrag)], [*fr, ("Montant", betrag)]
 
 
 def _adresse_livraison(commande: Commande) -> str:
@@ -105,17 +101,13 @@ def envoyer_email_commande_annulee(commande_id) -> None:
     email = _destinataire_email(commande)
     if not email or not email_module_actif("boutique"):
         return
-    send_mail(
-        subject=f"Commande {commande.numero_commande} annulée",
-        message=(
-            f"Votre commande {commande.numero_commande} d'un montant de "
-            f"{commande.montant_total} € a été annulée.\n\n"
-            f"Articles :\n{_detail_lignes(commande)}\n\n"
-            "Le stock correspondant a été restitué au catalogue."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=True,
+    nr = commande.numero_commande
+    mail_de_fr(
+        email,
+        (f"Bestellung {nr} storniert", ["Deine Bestellung wurde storniert."]),
+        (f"Commande {nr} annulée", ["Votre commande a été annulée."]),
+        details=_details(commande),
+        lien=f"/boutique?onglet=commandes&commande={commande.id}",
     )
 
 
@@ -132,35 +124,29 @@ def envoyer_email_commande_expediee(commande_id) -> None:
     email = _destinataire_email(commande)
     if not email or not email_module_actif("boutique"):
         return
+    nr = commande.numero_commande
+    de, fr = _details(commande)
     if commande.numero_suivi:
-        suivi = (
-            f"Numéro de suivi : {commande.numero_suivi}"
-            + (f" ({commande.transporteur})" if commande.transporteur else "")
-            + "\n\n"
+        sendung = commande.numero_suivi + (
+            f" ({commande.transporteur})" if commande.transporteur else ""
         )
-    else:
-        suivi = ""
-    send_mail(
-        subject=f"Commande {commande.numero_commande} expédiée",
-        message=(
-            f"Votre commande {commande.numero_commande} vient d'être expédiée.\n\n"
-            f"{suivi}"
-            f"Articles :\n{_detail_lignes(commande)}\n\n"
-            f"Adresse de livraison :\n{_adresse_livraison(commande)}"
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=True,
+        de.append(("Sendungsnummer", sendung))
+        fr.append(("Numéro de suivi", sendung))
+    adresse = _adresse_livraison(commande).replace("\n", ", ")
+    de.append(("Lieferung an", adresse))
+    fr.append(("Livraison à", adresse))
+    mail_de_fr(
+        email,
+        (f"Bestellung {nr} ist unterwegs", ["Deine Bestellung wurde verschickt."]),
+        (f"Commande {nr} expédiée", ["Votre commande vient d'être expédiée."]),
+        details=(de, fr),
+        lien=f"/boutique?onglet=commandes&commande={commande.id}",
     )
 
 
 @shared_task
 def envoyer_email_bon_achat_code(bon_achat_id) -> None:
-    """Email de bon d'achat (demande utilisateur du 2026-09-23 : "Der Code soll in einer
-    schönen Email... geschickt werden") — appelée par notifications.notifier_bon_achat_actif dès
-    qu'un BonAchat passe à ACTIF. Seul email HTML du module (voir apps.boutique.emails pour le
-    pourquoi) : envoyé via EmailMultiAlternatives (texte brut + alternative HTML), plutôt que
-    send_mail (texte brut seul) utilisé par les autres tâches de ce fichier."""
+    """E-Mail mit dem Gutscheincode (siehe emails.py), sobald ein Gutschein aktiv wird."""
     try:
         bon = BonAchat.objects.select_related("achete_par__user").get(id=bon_achat_id)
     except BonAchat.DoesNotExist:
@@ -170,36 +156,11 @@ def envoyer_email_bon_achat_code(bon_achat_id) -> None:
     if not email or not email_module_actif("boutique"):
         return
 
-    # Import différé (évite tout risque de dépendance circulaire au chargement de l'app, même
-    # convention que les imports locaux de apps.notifications.services dans les autres apps).
-    from .emails import rendre_email_bon_achat
-
-    # Contrairement aux autres tâches de ce fichier (`fail_silently=True` sur send_mail, jamais
-    # journalisé nulle part — acceptable pour elles, best-effort déjà établi dans tout le
-    # projet), CET envoi est entouré d'un try/except explicite avec `logger.exception` (bug réel
-    # constaté en production le 2026-09-23 : email non reçu, ni en boîte de réception ni en
-    # spam, aucune trace nulle part côté serveur pour diagnostiquer — `fail_silently=True`
-    # avalait silencieusement un éventuel échec SMTP, ET une exception Python levée pendant la
-    # construction du message n'était de toute façon PAS couverte par `fail_silently`, qui ne
-    # s'applique qu'à `.send()`, et remontait comme un échec de tâche Celery invisible sans
-    # consulter les logs du worker — c'est très exactement ce qui s'est produit : le logo était
-    # alors joint en pièce jointe inline (Content-ID), une fonctionnalité que le backend Anymail/
-    # Brevo utilisé en prod (voir EMAIL_BACKEND, config/settings/prod.py) ne supporte pas du tout
-    # (`AnymailUnsupportedFeature: Brevo does not support inline attachments`, levée AVANT tout
-    # envoi réseau) — ce traceback n'est apparu que grâce à ce try/except, remplacé depuis par le
-    # logo hébergé en URL (voir apps.boutique.emails, aucune pièce jointe plus nécessaire).
-    # Comportement de ce bloc inchangé (jamais de levée/retry, un email raté ne doit jamais faire
-    # échouer la commande sous-jacente) mais désormais visible dans les logs de `celery_worker`.
+    # try/except mit Protokoll : eine misslungene Mail darf den Gutschein nie blockieren, muss aber
+    # in den Logs des Workers sichtbar sein (Vorfall vom 23.09.2026).
     try:
-        sujet, corps_texte, corps_html = rendre_email_bon_achat(bon)
-        message = EmailMultiAlternatives(
-            subject=sujet,
-            body=corps_texte,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[email],
-        )
-        message.attach_alternative(corps_html, "text/html")
-        message.send(fail_silently=False)
+        sujet, textes = gutschein_texte(bon)
+        envoyer_email_cid(sujet=sujet, destinataire=email, textes=textes, lien="/boutique")
     except Exception:
         logger.exception(
             "Échec d'envoi de l'email de bon d'achat (bon_id=%s, code=%s, destinataire=%s) — "

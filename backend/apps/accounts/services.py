@@ -73,6 +73,29 @@ def log_failed_login(email: str, ip_address=None, user_agent="") -> None:
     )
 
 
+def inaktiv_hinweis(user) -> dict:
+    """Warum sich ein Konto mit richtigem Passwort nicht anmelden kann. Der `code` wird im Frontend
+    übersetzt, `message` ist die Rückfallfassung."""
+    from apps.aktivitaet.sperren import konto_gesperrt
+
+    if konto_gesperrt(user):
+        return {
+            "code": "konto_gesperrt",
+            "message": "Dein Konto ist vorsorglich gesperrt. / Votre compte est bloqué.",
+        }
+    if not user.email_verifie:
+        return {
+            "code": "email_nicht_bestaetigt",
+            "message": "Bitte bestätige zuerst deine E-Mail-Adresse. / "
+            "Confirmez d'abord votre adresse e-mail.",
+        }
+    return {
+        "code": "account_inactive",
+        "message": "Dein Konto ist deaktiviert. Bitte wende dich an den Verein. / "
+        "Votre compte est désactivé. Contactez l'association.",
+    }
+
+
 DEMO_KONTO_DOMAIN = "@cid-demo.test"
 
 

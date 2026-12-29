@@ -24,6 +24,8 @@ vi.mock("../../hooks/useAktivitaet", () => ({
   useAktionen: vi.fn(),
   useAuffaelligkeiten: vi.fn(),
   useAuffaelligkeitErledigen: vi.fn(),
+  useSperren: vi.fn(),
+  useSperreAufheben: vi.fn(),
   useNutzung: vi.fn(),
   useBerichte: vi.fn(),
   useBericht: vi.fn(),
@@ -40,6 +42,20 @@ vi.mock("../../hooks/useAktivitaet", () => ({
 }));
 vi.mock("../../api/aktivitaet", () => ({ exportJournal: vi.fn() }));
 vi.mock("../../utils/telechargement", () => ({ declencherTelechargement: vi.fn() }));
+
+const aufheben = vi.fn();
+const SPERREN = [
+  {
+    id: "s1",
+    user: { id: "u1", name: "Sami B.", email: "s@x.de" },
+    ip: null,
+    grund: "loeschungen",
+    anzahl: 20,
+    minuten: 10,
+    erstellt_am: "2026-12-29T10:00:00Z",
+    bis: null,
+  },
+];
 
 const uebersicht: Uebersicht = {
   tage: 30,
@@ -332,6 +348,12 @@ function mocks() {
     isLoading: false,
     isError: false,
   } as unknown as ReturnType<typeof hooks.useNutzung>);
+  vi.mocked(hooks.useSperren).mockReturnValue({ data: SPERREN } as unknown as ReturnType<
+    typeof hooks.useSperren
+  >);
+  vi.mocked(hooks.useSperreAufheben).mockReturnValue({
+    mutate: aufheben,
+  } as unknown as ReturnType<typeof hooks.useSperreAufheben>);
   vi.mocked(hooks.useAuffaelligkeiten).mockReturnValue({
     data: { offen: 1, ergebnisse: [auffaelligkeit] },
     isLoading: false,
@@ -589,5 +611,14 @@ describe("AktivitaetTab", () => {
 
     expect(screen.getByLabelText(ANMELDUNG)).toBeChecked();
     expect(screen.getByLabelText(NUTZUNGSSTATISTIK)).not.toBeChecked();
+  });
+
+  it("zeigt aktive Sperren und gibt erst nach Rückfrage frei", () => {
+    renderWithProviders(<AktivitaetTab startAnsicht="auffaelligkeiten" />);
+    expect(screen.getByText("Sami B.")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("sperren.freigeben"));
+    expect(aufheben).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByText("sperren.freigeben")[1]);
+    expect(aufheben).toHaveBeenCalledWith("s1", expect.anything());
   });
 });

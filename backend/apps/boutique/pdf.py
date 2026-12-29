@@ -2,9 +2,7 @@
 Génération des documents PDF de commande — app boutique (demande utilisateur du 2026-09-25,
 module "Shop-Verwaltung" : "Bestellungsbestätigungsdokument... als Spalte" / "Rechnung nach
 Bezahlung... als Spalte"). Même principe que apps.cotisations.pdf (reçu de cotisation) : un seul
-gabarit HTML (templates/boutique/commande_pdf.html) rendu via WeasyPrint, dans la langue de
-préférence du membre, portée FR/DE (l'arabe reste Phase 5 — voir la docstring de
-apps.cotisations.pdf pour le raisonnement complet, identique ici).
+gabarit HTML (templates/boutique/commande_pdf.html) rendu via WeasyPrint, toujours en allemand.
 
 Deux documents, un seul gabarit paramétré par `mode` :
   - "confirmation" (Bestellbestätigung) — disponible pour TOUTE commande dès sa création, quel
@@ -169,17 +167,11 @@ def _formate_date(date_valeur, langue: str) -> str:
     return f"{date_locale.day} {mois[date_locale.month]} {date_locale.year}"
 
 
-def _resoudre_langue(user) -> str:
-    """Même principe que apps.cotisations.pdf._resoudre_langue — voir sa docstring pour le
-    raisonnement complet (portée FR/DE, l'arabe reste Phase 5)."""
-    return user.langue_preferee if user and user.langue_preferee in TRADUCTIONS else "fr"
-
-
 def _generer_pdf_commande(commande: Commande, *, mode: str) -> bytes:
     """Construit le PDF commun aux deux documents — `mode` ∈ {"confirmation", "facture"}, voir
     docstring de module. Pur rendu, aucune re-vérification de statut ici (responsabilité de
     l'appelant, voir views.py)."""
-    langue = _resoudre_langue(commande.membre.user)
+    langue = "de"  # Belege immer deutsch, wie apps.cotisations.pdf
     t = TRADUCTIONS[langue]
 
     paye = commande.date_paiement_confirme is not None

@@ -24,7 +24,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.projets.models import Aufgabe, Projet, StatutAufgabe
 
-from .benachrichtigung import T, mail_aktiv, melden, sprache
+from .benachrichtigung import T, mail_aktiv, melden
 from .models import Beschluss, Protokoll, Tagesordnungspunkt
 from .serializers import _name
 from .services import ist_verwaltung, termine_fuer
@@ -276,11 +276,10 @@ class ProtokollVersendenView(APIView):
         }
         for user in empfaenger:
             if user.email and mail_aktiv():
-                langue = sprache(user)
                 envoyer_email_cid(
-                    sujet=texte[langue].titre,
+                    sujet=texte["de"].titre,
                     destinataire=user.email,
-                    textes={k: v for k, v in texte.items() if k in ("de", langue)},
+                    textes=texte,
                     lien=f"{settings.FRONTEND_URL}/kalender",
                     fail_silently=True,
                 )

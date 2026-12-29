@@ -20,11 +20,10 @@ docstring."""
 import logging
 
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import send_mail
 from django.utils.html import strip_tags
 
 from apps.membres.models import Membre
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -56,14 +55,18 @@ def envoyer_notification_message_prive(destinataire_membre_id, expediteur_nom, c
 
     if user and user.email and email_module_actif("communaute"):
         try:
-            send_mail(
-                subject="Nouveau message privé sur CID",
-                message=(
-                    f"{expediteur_nom} vous a envoyé un nouveau message privé.\n\n"
-                    "Connectez-vous à l'application pour le lire."
+            mail_de_fr(
+                user.email,
+                (
+                    "Neue private Nachricht",
+                    [f"{expediteur_nom} hat dir eine private Nachricht geschickt."],
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
+                (
+                    "Nouveau message privé",
+                    [f"{expediteur_nom} vous a envoyé un nouveau message privé."],
+                ),
+                lien=lien,
+                cta=("Nachricht lesen", "Lire le message"),
                 fail_silently=False,
             )
             envoye = True
@@ -209,11 +212,18 @@ def notifier_publication_importante(publication_id) -> int:
         )
         if email_actif and user.email:
             try:
-                send_mail(
-                    subject="CID — Wichtige Neuigkeit",
-                    message=f"{extrait}\n\nLesen Sie die ganze Neuigkeit in der App.",
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
+                mail_de_fr(
+                    user.email,
+                    ("Wichtige Neuigkeit", [extrait]),
+                    (
+                        "Actualité importante",
+                        [
+                            "Une actualité importante vient d'être publiée. Lisez-la en entier "
+                            "dans l'application."
+                        ],
+                    ),
+                    lien=lien,
+                    cta=("Ganz lesen", "Lire la suite"),
                     fail_silently=False,
                 )
                 envoyes += 1

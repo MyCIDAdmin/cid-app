@@ -209,7 +209,7 @@ class CotisationViewSet(ModelViewSet):
         pdf_bytes = generate_receipt_pdf(cotisation)
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = (
-            f'attachment; filename="recu-{cotisation.reference_transaction}.pdf"'
+            f'attachment; filename="Zahlungsbeleg-{cotisation.reference_transaction}.pdf"'
         )
         return response
 

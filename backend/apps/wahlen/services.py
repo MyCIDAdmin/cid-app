@@ -828,6 +828,12 @@ def bekanntmachung_senden(bk: Bekanntmachung) -> int:
             paragraphes=[html_zu_text(f["html"]), *hinweis, texte.FOOTER[s]],
             html=f["html"],
         )
+    if "fr" not in texte_mail:  # noch nicht übersetzt : wenigstens ein Hinweis auf Französisch
+        texte_mail["fr"] = Texte(
+            titre=f"Annonce : {bk.wahl.titel}",
+            paragraphes=["Cette annonce n'est disponible qu'en allemand (texte ci-dessus)."],
+            cta="Ouvrir l'élection",
+        )
     anzahl = 0
     for user in empfaenger_user(bk.wahl):
         if "app" in bk.kanaele:

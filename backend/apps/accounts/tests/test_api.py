@@ -88,7 +88,9 @@ def test_login_wrong_password(api_client, membre_actif):
 
 
 def test_login_inactive_account(api_client):
-    User.objects.create_user(email="inactif@example.com", password="Password123!")
+    User.objects.create_user(
+        email="inactif@example.com", password="Password123!", email_verifie=True
+    )
     url = reverse("accounts:login")
     resp = api_client.post(
         url, {"email": "inactif@example.com", "password": "Password123!"}, format="json"

@@ -12,9 +12,8 @@ sortant)."""
 import logging
 
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import send_mail
 
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.services import email_module_actif
 
 from .models import Membre
@@ -36,17 +35,25 @@ def envoyer_email_statut_actif(membre_id, annee) -> None:
     email = _destinataire_email(membre)
     if not email or not email_module_actif("membres"):
         return
-    send_mail(
-        subject="Votre statut de membre est de nouveau actif",
-        message=(
-            f"Bonjour {membre.prenom},\n\n"
-            f"Votre cotisation {annee} a bien été enregistrée comme payée : votre statut de "
-            f"membre ({membre.numero_membre}) est de nouveau actif.\n\n"
-            "L'équipe Clubistes in Deutschland"
+    mail_de_fr(
+        email,
+        (
+            "Deine Mitgliedschaft ist wieder aktiv",
+            [
+                f"Hallo {membre.prenom},",
+                f"dein Beitrag {annee} ist als bezahlt eingetragen. Deine Mitgliedschaft "
+                f"({membre.numero_membre}) ist wieder aktiv.",
+            ],
         ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=True,
+        (
+            "Votre statut de membre est de nouveau actif",
+            [
+                f"Bonjour {membre.prenom},",
+                f"Votre cotisation {annee} a bien été enregistrée comme payée : votre statut de "
+                f"membre ({membre.numero_membre}) est de nouveau actif.",
+            ],
+        ),
+        lien="/mon-adhesion",
     )
 
 
@@ -59,17 +66,27 @@ def envoyer_email_statut_inactif(membre_id, annee) -> None:
     email = _destinataire_email(membre)
     if not email or not email_module_actif("membres"):
         return
-    send_mail(
-        subject="Votre statut de membre est passé à inactif",
-        message=(
-            f"Bonjour {membre.prenom},\n\n"
-            f"Votre cotisation {annee} n'a pas été réglée avant l'échéance : votre statut de "
-            f"membre ({membre.numero_membre}) est passé à inactif. Réglez-la depuis l'application, "
-            'rubrique "Cotisation", pour être réactivé automatiquement.\n\n'
-            "Contactez l'association si vous rencontrez une difficulté pour la régler.\n\n"
-            "L'équipe Clubistes in Deutschland"
+    mail_de_fr(
+        email,
+        (
+            "Deine Mitgliedschaft ist nicht mehr aktiv",
+            [
+                f"Hallo {membre.prenom},",
+                f"dein Beitrag {annee} wurde nicht rechtzeitig bezahlt. Deine Mitgliedschaft "
+                f"({membre.numero_membre}) ist deshalb nicht mehr aktiv. Sobald du in der App "
+                "bezahlt hast und der Eingang bestätigt ist, wird sie automatisch wieder aktiv.",
+                "Melde dich beim Verein, wenn es bei der Zahlung Schwierigkeiten gibt.",
+            ],
         ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=True,
+        (
+            "Votre statut de membre est passé à inactif",
+            [
+                f"Bonjour {membre.prenom},",
+                f"Votre cotisation {annee} n'a pas été réglée avant l'échéance : votre statut de "
+                f"membre ({membre.numero_membre}) est passé à inactif. Il sera réactivé "
+                "automatiquement dès que votre paiement dans l'application sera confirmé.",
+                "Contactez l'association si vous rencontrez une difficulté pour la régler.",
+            ],
+        ),
+        lien="/mon-adhesion",
     )

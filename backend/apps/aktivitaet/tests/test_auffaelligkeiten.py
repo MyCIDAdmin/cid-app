@@ -26,6 +26,12 @@ from apps.rbac.tests.factories import UserFactory
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def _ohne_sofortsperre(monkeypatch):
+    """Hier geht es um die Hinweise des Zehn-Minuten-Laufs ; Sperren : test_sperren.py."""
+    monkeypatch.setattr("apps.aktivitaet.sperren.pruefe_eintrag", lambda e: None)
+
+
 @pytest.fixture
 def admin():
     return UserFactory(role=Role.SUPER_ADMIN, email="admin@example.org", langue_preferee="de")

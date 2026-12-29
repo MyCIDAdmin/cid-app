@@ -22,6 +22,7 @@ import {
   type TotpSetup,
 } from "../../api/auth";
 import BenachrichtigungenAbschnitt from "./BenachrichtigungenAbschnitt";
+import DatenAbschnitt from "./DatenAbschnitt";
 import PasskeyAbschnitt from "./PasskeyAbschnitt";
 import SichtbarkeitAbschnitt from "./SichtbarkeitAbschnitt";
 import { useUiStore } from "../../store/uiStore";
@@ -394,6 +395,7 @@ export default function EinstellungenTab() {
       <PasskeyAbschnitt />
       <ZweiFaktorAbschnitt />
       <GeraeteAbschnitt />
+      <DatenAbschnitt />
     </div>
   );
 }

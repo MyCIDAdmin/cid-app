@@ -1,0 +1,118 @@
+{
+  "titel": "Protection des données",
+  "intro": "Les personnes qui demandent la suppression de leurs données sont anonymisées ici. Le nom et les coordonnées disparaissent, les chiffres et l'historique restent.",
+  "intro_finanzen": "Vous trouvez ici les noms liés aux paiements de personnes anonymisées, tant qu'ils doivent être conservés.",
+  "laden": "Chargement…",
+  "fehler": "L'opération a échoué. Veuillez réessayer.",
+  "abbrechen": "Annuler",
+  "pruefen": "Examiner",
+  "erledigt_meldung": "La personne a été anonymisée. Vérifiez ci-dessous si son nom figure encore dans des textes.",
+  "restfunde": "Le nom ou l'e-mail figure encore dans des textes, à vérifier à la main :",
+  "archiv_bis": "Nom lié aux paiements bloqué jusqu'au {{datum}}",
+  "offen": {
+    "titel": "Demandes en cours",
+    "leer": "Aucune demande en ce moment.",
+    "frist": "À traiter avant le {{datum}}",
+    "ablehnen": "Refuser",
+    "ablehnen_frage": "Pourquoi ? La personne reçoit le motif par e-mail."
+  },
+  "suche": {
+    "titel": "Anonymiser une personne sans demande",
+    "feld": "Nom, e-mail ou numéro de membre",
+    "leer": "Aucun résultat."
+  },
+  "vorschlaege": {
+    "zeigen": "Afficher les anciens membres dont le délai est écoulé",
+    "hinweis": "Ces personnes ne sont plus membres depuis plus de 3 ans et ne se sont plus connectées depuis.",
+    "leer": "Personne n'a quitté l'association depuis plus de 3 ans."
+  },
+  "person": {
+    "titel": "Anonymiser {{name}}",
+    "zuerst_klaeren": "À régler d'abord :",
+    "beachten": "À noter :",
+    "wird_entfernt": "Sera supprimé",
+    "bleibt": "Reste sans nom",
+    "archiv": "Le nom et l'adresse liés aux paiements sont conservés chiffrés jusqu'au {{datum}}, puis supprimés automatiquement.",
+    "kein_archiv": "Il n'y a aucun paiement, aucun nom n'est donc conservé.",
+    "grund": "Motif (facultatif, sans nom)",
+    "wort": "Cette opération est irréversible. Saisissez {{wort}} :",
+    "ausfuehren": "Anonymiser définitivement"
+  },
+  "entfernt": {
+    "stammdaten": "Nom, adresse, téléphone, e-mail, numéros de pièce d'identité, photo",
+    "konto": "Accès au compte, rôles, paramètres",
+    "nachrichten": "Messages privés et textes du support",
+    "familie": "Informations sur les enfants et adultes du forfait famille, justificatifs",
+    "geraete": "Appareils, clés d'accès, Telegram, push, adresses IP"
+  },
+  "bleibt": {
+    "zahlungen": "Paiements, commandes et dons",
+    "mitgliedschaft": "Adhésions et inscriptions",
+    "beitraege": "Publications et photos d'album",
+    "statistik": "Année de naissance, sexe, Land, mois d'adhésion"
+  },
+  "hindernis": {
+    "schon_anonym": "Cette personne est déjà anonymisée.",
+    "eigenes_konto": "Vous ne pouvez pas anonymiser votre propre compte.",
+    "app_admin": "Un administrateur de l'app doit d'abord recevoir un autre rôle.",
+    "offene_zahlung": "Il y a des paiements en attente. Confirmez-les ou annulez-les.",
+    "offene_bestellung": "Une commande est en cours dans la boutique. Terminez-la d'abord."
+  },
+  "hinweis": {
+    "aktive_mitgliedschaft": "Adhésions payées en cours qui prendront fin : {{n}}",
+    "familie": "Personnes du forfait famille qui perdront leur carte : {{n}}",
+    "kommende_anmeldungen": "Événements ou trajets à venir : {{n}}",
+    "kandidatur": "Candidatures à une élection en cours : {{n}}",
+    "fotos": "Photos envoyées qui restent visibles : {{n}}. Si elles montrent la personne, supprimez-les dans l'album.",
+    "beitraege": "Publications qui restent sans nom : {{n}}. Vérifiez qu'elles ne contiennent pas d'informations personnelles.",
+    "gutscheine": "Bons d'achat que personne n'utilisera plus : {{n}}",
+    "rollen": "Rôles supplémentaires supprimés : {{n}}",
+    "sektor": "Responsabilités de secteur à réattribuer : {{n}}"
+  },
+  "status": {
+    "beantragt": "Demandé",
+    "anonymisiert": "Anonymisé",
+    "abgelehnt": "Refusé",
+    "zurueckgezogen": "Retiré"
+  },
+  "erledigt": {
+    "titel": "Dossiers terminés",
+    "leer": "Aucun dossier pour l'instant."
+  },
+  "archiv": {
+    "oeffnen": "Voir le nom",
+    "frage": "Pourquoi avez-vous besoin du nom ? L'accès est consigné."
+  },
+  "bereich": {
+    "communaute": "Actualités, forum et discussions",
+    "projets": "Projets",
+    "wahlen": "Élections",
+    "vote": "Votes",
+    "kalender": "Calendrier",
+    "regionen": "Secteurs",
+    "reisen": "Voyages",
+    "support": "Support",
+    "evenements": "Événements",
+    "finances": "Finances",
+    "cotisations": "Paiements",
+    "notifications": "Notifications",
+    "partenaires": "Partenaires",
+    "membres": "Membres",
+    "adhesions": "Adhésions",
+    "boutique": "Boutique",
+    "umfragen": "Sondages",
+    "uebersetzung": "Traductions",
+    "aktivitaet": "Activité",
+    "accounts": "Comptes"
+  },
+  "mein": {
+    "titel": "Mes données",
+    "hinweis": "Vous pouvez demander à tout moment la suppression de vos données personnelles.",
+    "erklaerung": "Politique de confidentialité",
+    "beantragen": "Demander la suppression",
+    "zurueckziehen": "Retirer la demande",
+    "laeuft": "Votre demande est enregistrée. Nous la traiterons avant le {{datum}}.",
+    "frage_titel": "Demander la suppression ?",
+    "frage_text": "Votre compte sera fermé et votre adhésion prendra fin. C'est irréversible une fois effectué. Vous pouvez retirer la demande tant qu'elle n'est pas traitée."
+  }
+}

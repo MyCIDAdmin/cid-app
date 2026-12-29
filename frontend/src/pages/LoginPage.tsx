@@ -9,6 +9,7 @@
  * vers /register, pour que le même retour fonctionne après une inscription (voir RegisterPage.tsx).
  */
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Location } from "react-router-dom";
@@ -20,6 +21,9 @@ import { extractApiErrorMessage } from "../utils/apiError";
 import { istAbbruch, passkeysUnterstuetzt } from "../utils/webauthn";
 
 type Step = "credentials" | "twofa";
+
+// Codes aus apps.accounts.services.inaktiv_hinweis und der IP-Sperre.
+const HINWEISE = ["konto_gesperrt", "ip_gesperrt", "email_nicht_bestaetigt", "account_inactive"];
 
 interface LocationState {
   from?: Location;
@@ -43,7 +47,16 @@ export default function LoginPage() {
   const [totpAvailable, setTotpAvailable] = useState(false);
   const [method, setMethod] = useState<"totp" | "email_otp">("email_otp");
   const [error, setError] = useState<string | null>(null);
+  const [unbestaetigt, setUnbestaetigt] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  /** Konto gesperrt, deaktiviert oder E-Mail noch nicht bestätigt : in der Sprache der Seite. */
+  function fehlerText(err: unknown, rueckfall: string) {
+    const code = isAxiosError<{ code?: string }>(err) ? err.response?.data?.code : undefined;
+    setUnbestaetigt(code === "email_nicht_bestaetigt");
+    if (code && HINWEISE.includes(code)) return t(`login.hinweis.${code}`);
+    return extractApiErrorMessage(err, rueckfall);
+  }
 
   async function handleCredentialsSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,12 +80,7 @@ export default function LoginPage() {
         navigate(destination, { replace: true });
       }
     } catch (err) {
-      // Le backend distingue "identifiants invalides" (401) de "compte pas
-      // encore activé par RH/Admin" (403 account_inactive) avec un message
-      // clair pour chaque cas (LoginView) — on l'affiche tel quel plutôt que
-      // de toujours renvoyer le message générique, qui masquait la vraie
-      // raison et laissait croire à un mot de passe incorrect.
-      setError(extractApiErrorMessage(err, t("login.error_invalid")));
+      setError(fehlerText(err, t("login.error_invalid")));
     } finally {
       setLoading(false);
     }
@@ -90,7 +98,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       // Abbruch im Geräte-Dialog ist kein Fehler.
-      if (!istAbbruch(err)) setError(extractApiErrorMessage(err, t("login.passkey_fehler")));
+      if (!istAbbruch(err)) setError(fehlerText(err, t("login.passkey_fehler")));
     } finally {
       setLoading(false);
     }
@@ -165,6 +173,15 @@ export default function LoginPage() {
               </Link>
             </div>
             {error && <p className="text-sm text-status-dangerText">{error}</p>}
+            {unbestaetigt && (
+              <Link
+                to="/register"
+                state={{ from: zielSeite, bestaetigen: email }}
+                className="text-sm font-medium text-ca hover:underline"
+              >
+                {t("login.code_eingeben")}
+              </Link>
+            )}
             <button
               type="submit"
               disabled={loading}

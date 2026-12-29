@@ -8,7 +8,7 @@
   },
   "liste": {
     "titre": "Gestion des rôles",
-    "description": "Recherchez un compte (email, prénom, nom) pour lui attribuer un rôle au-delà de Membre Normal — par exemple après une inscription libre-service validée par RH.",
+    "description": "Recherchez un compte (email, prénom, nom) pour lui attribuer un rôle au-delà de Membre Normal.",
     "recherche": "Recherche",
     "recherche_placeholder": "Nom, prénom, email…",
     "filtrer": "Rechercher",

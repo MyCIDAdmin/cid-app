@@ -43,6 +43,42 @@ class Auffaelligkeit(models.Model):
         return f"{self.regel} ({self.status})"
 
 
+class Sperre(models.Model):
+    """Automatische Sperre eines Kontos (bis zur Freigabe) oder einer IP-Adresse (bis `bis`) nach
+    verdächtigen Handlungen — siehe `sperren.py`."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    grund = models.CharField(max_length=40)
+    details = models.JSONField(default=dict, blank=True)
+    erstellt_am = models.DateTimeField(default=timezone.now)
+    bis = models.DateTimeField(null=True, blank=True)
+    aufgehoben_am = models.DateTimeField(null=True, blank=True)
+    aufgehoben_von = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-erstellt_am"]
+        indexes = [models.Index(fields=["ip_address", "aufgehoben_am"])]
+
+    def __str__(self):
+        return f"{self.user_id or self.ip_address} ({self.grund})"
+
+    @classmethod
+    def aktive(cls):
+        return cls.objects.filter(aufgehoben_am__isnull=True).filter(
+            models.Q(bis__isnull=True) | models.Q(bis__gt=timezone.now())
+        )
+
+    @property
+    def aktiv(self) -> bool:
+        return self.aufgehoben_am is None and (self.bis is None or self.bis > timezone.now())
+
+
 class Nutzung(models.Model):
     """Nutzungsstatistik (Release 23) : Anzahl der Nutzungsfenster (je 5 Minuten) pro Person, Tag
     und Modul. Bewusst nur Summen — keine Seitenaufrufe, Pfade oder Inhalte. Wird mit dem Konto

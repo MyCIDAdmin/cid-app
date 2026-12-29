@@ -104,6 +104,7 @@ KATEGORIEN: dict[str, set[str]] = {
         T.AKTIVITAET_AUFFAELLIGKEIT,
         T.AKTIVITAET_BERICHT,
         T.AKTIVITAET_REVIEW,
+        T.DATENSCHUTZ,
     },
 }
 SONSTIGES = "sonstiges"

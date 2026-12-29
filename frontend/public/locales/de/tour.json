@@ -256,6 +256,10 @@
     "zahlungsverbindungen": {
       "titel": "Zahlungsverbindungen",
       "text": "Hier stehen Bankkonto und PayPal des Vereins. Ändern kann sie nur der App-Administrator."
+    },
+    "datenschutz": {
+      "titel": "Datenschutz",
+      "text": "Hier bearbeitest du Löschanträge. Personen werden anonymisiert, Zahlungen und Historie bleiben erhalten."
     }
   },
   "hinweise_zusatz": {
