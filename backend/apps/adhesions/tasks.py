@@ -163,3 +163,18 @@ def sende_familien_erinnerungen() -> dict:
     if ergebnis["einladungen"] or ergebnis["profile"] or ergebnis["altershinweise"]:
         logger.info("Familienpaket-Erinnerungen: %s", ergebnis)
     return ergebnis
+
+
+@shared_task
+def sende_nachweis_fehlt(souscription_id: str) -> None:
+    """Bestätigt eine Anmeldung mit Rabatt, deren Nachweis noch geprüft werden muss."""
+    from . import mails
+    from .models import Souscription, StatutSouscription
+
+    s = (
+        Souscription.objects.select_related("membre__user", "offre", "campagne")
+        .filter(pk=souscription_id, statut=StatutSouscription.EN_ATTENTE_JUSTIFICATIF)
+        .first()
+    )
+    if s is not None:
+        mails.nachweis_fehlt(s)

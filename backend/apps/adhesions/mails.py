@@ -202,4 +202,40 @@ def antrag_entschieden(a) -> None:
         lien = f"/mon-adhesion?paiement={a.cotisation_id}"
     titel, text = fr if sprache(user) == "fr" else de
     notifier(user, TypeNotification.ADHESION_ANTRAG, titre=titel, message=text, lien=lien)
+    if a.cotisation_id:
+        return  # die E-Mail mit Betrag und Kontodaten ist die Auftragsbestätigung (auftragsmails)
     _mail(user.email, de, fr, lien=lien, cta=("Zur Mitgliedschaft", "Vers l'adhésion"))
+
+
+def nachweis_fehlt(souscription) -> None:
+    """Auftragsbestätigung, solange der Rabatt noch geprüft wird : Zahlungsdaten folgen danach."""
+    from apps.notifications.services import email_module_actif
+
+    m = souscription.membre
+    email = (m.user.email if m.user else "") or m.email
+    if not email or not email_module_actif("adhesions"):
+        return
+    angebot, betrag = souscription.offre.nom, f"{souscription.prix_paye:.2f}".replace(".", ",")
+    kampagne = souscription.campagne.nom
+    _mail(
+        email,
+        (
+            "Danke für deine Anmeldung",
+            "Wir haben deine Anmeldung erhalten. Für den Rabatt brauchen wir noch deinen Nachweis. "
+            "Lade ihn bitte in der App hoch, falls noch nicht geschehen. Nach der Prüfung bekommst "
+            "du die Zahlungsinformationen per E-Mail. Bitte überweise vorher nichts.",
+        ),
+        (
+            "Merci pour ton inscription",
+            "Nous avons bien reçu ton inscription. Pour le rabais, il nous faut encore ton "
+            "justificatif. Merci de l'envoyer dans l'application si ce n'est pas déjà fait. Après "
+            "vérification, tu recevras les informations de paiement par e-mail. Merci de ne rien "
+            "virer avant.",
+        ),
+        lien="/mon-adhesion",
+        details=(
+            [("Angebot", angebot), ("Kampagne", kampagne), ("Betrag mit Rabatt", f"{betrag} €")],
+            [("Offre", angebot), ("Campagne", kampagne), ("Montant avec rabais", f"{betrag} €")],
+        ),
+        cta=("Nachweis hochladen", "Envoyer le justificatif"),
+    )

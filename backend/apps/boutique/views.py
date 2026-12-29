@@ -144,6 +144,7 @@ from .models import (
     calculer_reduction_quantite,
 )
 from .notifications import (
+    beleg_nach_zahlung,
     notifier_bon_achat_actif,
     notifier_commande_annulee,
     notifier_commande_confirmee,
@@ -747,6 +748,7 @@ class CommandeViewSet(ModelViewSet):
             commande.montant_total = sous_total_net
             commande.save(update_fields=["montant_total"])
 
+        beleg_nach_zahlung(commande)
         # Vente au comptoir toujours immédiatement confirmée — voir _generer_bons_achat
         # (demande utilisateur du 2026-09-23, un Gutschein peut aussi se vendre en espèces).
         _generer_bons_achat(commande)
@@ -937,6 +939,7 @@ class CommandeViewSet(ModelViewSet):
                 "statut",
             ]
         )
+        beleg_nach_zahlung(commande)
         _generer_bons_achat(commande)
         return Response(self.get_serializer(commande).data)
 
@@ -976,7 +979,8 @@ class CommandeViewSet(ModelViewSet):
         commande.transporteur = data.get("transporteur", "")
         commande.date_expedition = data.get("date_expedition") or timezone.now()
 
-        if nacherfassement and commande.date_paiement_confirme is None:
+        neu_bezahlt = nacherfassement and commande.date_paiement_confirme is None
+        if neu_bezahlt:
             membre = getattr(request.user, "membre", None)
             commande.mode_paiement = data["mode_paiement"]
             commande.date_paiement_confirme = timezone.now()
@@ -989,6 +993,8 @@ class CommandeViewSet(ModelViewSet):
 
         commande.save(update_fields=update_fields)
         notifier_commande_expediee(commande)
+        if neu_bezahlt:
+            beleg_nach_zahlung(commande)
         return Response(self.get_serializer(commande).data)
 
     @action(detail=True, methods=["get"])

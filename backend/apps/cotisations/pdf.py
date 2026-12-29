@@ -84,6 +84,7 @@ TRADUCTIONS = {
             ModePaiement.CARTE: "Carte bancaire",
             ModePaiement.VIREMENT_SEPA: "Virement SEPA",
             ModePaiement.PAYPAL: "PayPal",
+            ModePaiement.ESPECES: "Espèces",
         },
     },
     "de": {
@@ -111,6 +112,7 @@ TRADUCTIONS = {
             ModePaiement.CARTE: "Kreditkarte",
             ModePaiement.VIREMENT_SEPA: "SEPA-Überweisung",
             ModePaiement.PAYPAL: "PayPal",
+            ModePaiement.ESPECES: "Barzahlung",
         },
     },
 }

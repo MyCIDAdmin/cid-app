@@ -123,7 +123,7 @@ import uuid
 from decimal import Decimal
 
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from encrypted_model_fields.fields import EncryptedTextField
@@ -1499,7 +1499,7 @@ class TippspielTeilnahmeManager(models.Manager):
         (TippspielViewSet) ET implicitement à la création du tout premier pronostic
         (TippspielTipSerializer.create) — un membre qui pronostique sans avoir cliqué
         "Teilnehmen" au préalable ne doit jamais échouer."""
-        return self.get_or_create(
+        teilnahme, neu = self.get_or_create(
             tippspiel=tippspiel,
             membre=membre,
             defaults={
@@ -1510,6 +1510,14 @@ class TippspielTeilnahmeManager(models.Manager):
                 )
             },
         )
+        if neu and teilnahme.statut_paiement == StatutPaiementTeilnahme.EN_ATTENTE:
+            from apps.cotisations.tasks import sende_tippspiel_mail_task
+
+            transaction.on_commit(
+                lambda: sende_tippspiel_mail_task.delay(str(teilnahme.pk), bezahlt=False),
+                robust=True,
+            )
+        return teilnahme, neu
 
 
 class TippspielTeilnahme(models.Model):

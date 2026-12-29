@@ -19,6 +19,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.cotisations.auftragsmails import bestaetige_auftrag
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
 
 from . import familie, mails
@@ -270,6 +271,7 @@ def rechnung_stellen(s: Souscription, antraege: list[MitgliedschaftsAntrag]) -> 
     )
     for a in antraege:
         a.cotisation = cotisation
+    bestaetige_auftrag(cotisation)
 
 
 def ohne_rechnung_nachholen(s: Souscription) -> None:
@@ -327,6 +329,8 @@ def zurueckziehen(antrag: MitgliedschaftsAntrag) -> None:
             else:
                 cotisation.statut = StatutCotisation.ANNULEE
             cotisation.save(update_fields=["montant", "libelle", "statut", "updated_at"])
+            if rest:
+                bestaetige_auftrag(cotisation)
 
 
 # --- Nach der Zahlung -------------------------------------------------------------------------

@@ -66,6 +66,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.services import log_audit_event
+from apps.cotisations.tasks import sende_tippspiel_mail_task
 from apps.membres.models import Membre, StatutMembre
 from apps.rbac.permissions import module_access_permission
 from apps.rbac.services import has_admin_page_access
@@ -1700,6 +1701,7 @@ class TippspielTeilnahmeViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         teilnahme.confirmee_par = request.user
         teilnahme.confirmee_le = timezone.now()
         teilnahme.save(update_fields=["statut_paiement", "confirmee_par", "confirmee_le"])
+        sende_tippspiel_mail_task.delay(str(teilnahme.pk), bezahlt=True)
         return Response(
             TippspielTeilnahmeSerializer(teilnahme, context=self.get_serializer_context()).data
         )

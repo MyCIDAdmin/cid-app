@@ -37,6 +37,7 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from apps.cotisations.auftragsmails import bestaetige_auftrag
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
 from apps.zentral.models import ZentraleEinstellungen
 
@@ -67,6 +68,7 @@ def synchroniser_cotisation(inscription: Inscription) -> None:
             cotisation.montant = inscription.montant_paye
             cotisation.libelle = libelle
             cotisation.save(update_fields=["montant", "libelle", "updated_at"])
+            bestaetige_auftrag(cotisation)
             return
         nouvelle_cotisation = Cotisation.objects.create(
             membre=inscription.membre,
@@ -77,6 +79,7 @@ def synchroniser_cotisation(inscription: Inscription) -> None:
         )
         inscription.cotisation = nouvelle_cotisation
         inscription.save(update_fields=["cotisation", "updated_at"])
+        bestaetige_auftrag(nouvelle_cotisation)
         return
 
     # Inscription annulée (ou gratuite, qui ne passe jamais par cette branche) : une Cotisation

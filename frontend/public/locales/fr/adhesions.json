@@ -306,14 +306,15 @@
   },
   "zahlung": {
     "titel": "Comment payer votre adhésion",
-    "hinweis": "Votre inscription est enregistrée. Veuillez régler le montant par virement bancaire ou PayPal.",
+    "hinweis": "Votre inscription a bien été enregistrée. Merci de régler le montant par virement ou PayPal. Vous recevez aussi ces informations par e-mail.",
     "angebot": "Offre",
     "betrag": "Montant",
     "zweck": "Motif du paiement",
-    "nachweis_hinweis": "Veuillez encore téléverser votre justificatif. Le montant peut changer après vérification du rabais.",
-    "bestaetigung": "Le responsable financier confirme manuellement la réception du paiement dans l'application. Ces informations restent disponibles via « Afficher les infos de paiement ».",
+    "nachweis_hinweis": "Merci d'envoyer encore votre justificatif. Après vérification, vous recevrez les informations de paiement par e-mail. Merci de ne rien virer avant.",
+    "bestaetigung": "Merci d'indiquer exactement la référence. Dès que le responsable financier a confirmé la réception, vous recevrez le reçu par e-mail. Vous retrouvez ces informations à tout moment sous « Afficher les infos de paiement ».",
     "schliessen": "Compris",
-    "anzeigen": "Afficher les infos de paiement"
+    "anzeigen": "Afficher les infos de paiement",
+    "hinweis_nachweis": "Votre inscription a bien été enregistrée."
   },
   "familie": {
     "titel": "Mon forfait famille",
