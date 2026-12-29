@@ -109,6 +109,7 @@ class OffreAdhesionSerializer(serializers.ModelSerializer):
             "familie_angebot_hauptperson",
             "familie_angebot_erwachsene",
             "familie_angebot_kinder",
+            "familie_waehlbar",
             "max_erwachsene",
             "max_kinder",
             "upgrade_moeglich",
@@ -253,6 +254,7 @@ class SouscriptionSerializer(serializers.ModelSerializer):
                 "beziehung": k.beziehung,
                 "kartennummer": k.kartennummer,
                 "angebot": k.angebot.nom if k.angebot else "",
+                "angebot_id": str(k.angebot_id) if k.angebot_id else None,
                 "kartenstil": k.angebot.kartenstil if k.angebot else "",
                 "preis_liste": str(k.preis_liste),
                 "preis_anteil": str(k.preis_anteil),
@@ -273,6 +275,7 @@ class SouscriptionSerializer(serializers.ModelSerializer):
                 "beziehung": e.beziehung,
                 "status": e.status,
                 "angebot": e.angebot.nom if e.angebot else "",
+                "angebot_id": str(e.angebot_id) if e.angebot_id else None,
                 "preis_liste": str(e.preis_liste),
                 "preis_anteil": str(e.preis_anteil),
                 "anonymisiert": e.anonymisiert,
@@ -304,6 +307,11 @@ class SouscriptionSerializer(serializers.ModelSerializer):
             "gesamtpreis": str(souscription.familien_gesamtpreis),
             "angebot": (
                 souscription.hauptperson_angebot.nom if souscription.hauptperson_angebot else ""
+            ),
+            "angebot_id": (
+                str(souscription.hauptperson_angebot_id)
+                if souscription.hauptperson_angebot_id
+                else None
             ),
             "kartenstil": (
                 souscription.hauptperson_angebot.kartenstil
@@ -356,6 +364,8 @@ class SouscrireSerializer(serializers.Serializer):
     kinder = serializers.ListField(
         child=serializers.DictField(), required=False, default=list, max_length=20
     )
+    # Gewähltes Angebot der Hauptperson im Familienpaket ; leer = Vorauswahl des Pakets.
+    hauptperson_angebot = serializers.CharField(required=False, allow_blank=True, default="")
 
     def validate(self, attrs):
         offre = attrs["offre"]

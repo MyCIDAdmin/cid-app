@@ -48,6 +48,7 @@ import DatenBestaetigung from "./DatenBestaetigung";
 import FamilienErfassung from "./FamilienErfassung";
 import {
   berechnePaket,
+  paketWahl,
   familieVollstaendig,
   formatEuro,
   type FamilienEingabe,
@@ -233,9 +234,11 @@ export default function AngebotsAuswahl({
   }
 
   const auswahlRabatt = auswahl ? kachelRabatt(auswahl) : null;
-  const paket = auswahl?.ist_familienpaket
-    ? berechnePaket(auswahl, campagne.offres, familie.erwachsene.length, familie.kinder.length)
-    : null;
+  const wahl = auswahl?.ist_familienpaket ? paketWahl(auswahl, campagne, familie) : null;
+  const paket =
+    auswahl && wahl
+      ? berechnePaket(auswahl, campagne.offres, wahl.erwachsene, wahl.kinder, wahl.haupt)
+      : null;
   const auswahlListe = auswahl
     ? auswahl.ist_familienpaket
       ? (paket?.gesamt ?? Number(auswahl.prix_plein))

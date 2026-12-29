@@ -388,6 +388,8 @@ describe("MonAdhesionPage", () => {
     fireEvent.change(vornamen[1], { target: { value: "Lina" } });
     fireEvent.change(nachnamen[1], { target: { value: "Muster" } });
     fireEvent.change(screen.getByLabelText("familie.geburtsjahr"), { target: { value: "2018" } });
+    // Für sich selbst wählt die Hauptperson hier das günstigere Angebot.
+    fireEvent.change(screen.getByLabelText("familie.dein_angebot"), { target: { value: "o3" } });
     // Die Einwilligung für Kinder und die Datenbestätigung sind Pflicht.
     expect(weiter).toBeDisabled();
     fireEvent.click(screen.getByLabelText("familie.einwilligung"));
@@ -401,11 +403,19 @@ describe("MonAdhesionPage", () => {
       offre: "o1",
       rabais: undefined,
       daten_bestaetigt: true,
+      hauptperson_angebot: "o3",
       erwachsene: [
-        { vorname: "Nora", nachname: "Muster", email: "nora@example.de", beziehung: "ehepartner" },
+        {
+          angebot: "o2",
+          vorname: "Nora",
+          nachname: "Muster",
+          email: "nora@example.de",
+          beziehung: "ehepartner",
+        },
       ],
       kinder: [
         {
+          angebot: "o3",
           vorname: "Lina",
           nachname: "Muster",
           geburtsjahr: 2018,

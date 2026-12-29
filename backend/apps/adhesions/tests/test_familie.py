@@ -206,6 +206,62 @@ def test_buchen_berechnet_preis_auf_dem_server_und_legt_personen_an():
     assert kind.einwilligung_von == user and kind.einwilligung_version
 
 
+def test_mitglied_waehlt_das_angebot_je_person():
+    a = Aufbau()
+    gold = OffreAdhesionFactory(campagne=a.kampagne, nom="CID-GOLD", prix_plein=Decimal("200.00"))
+    user, _ = _person()
+    antwort = _buchen(
+        user,
+        a.paket,
+        [_erw(angebot=str(gold.pk)), _erw(email="zwei@example.de")],
+        [_kind(angebot=str(a.plus.pk)), _kind(vorname="Ben")],
+        hauptperson_angebot=str(gold.pk),
+    )
+    assert antwort.status_code == 200, antwort.data
+    # (200 + 200 + 50 + 50 + 10) − 10 %
+    assert antwort.data["prix_paye"] == "459.00"
+    assert antwort.data["familien_info"]["angebot_id"] == str(gold.pk)
+    assert [e["angebot"] for e in antwort.data["erwachsene"]] == ["CID-GOLD", "CID-PLUS"]
+    assert [k["angebot"] for k in antwort.data["kinder"]] == ["CID-PLUS", "CID-JUNIOR"]
+
+
+@pytest.mark.parametrize("fall", ["gesperrt", "unsichtbar", "paket", "fremd", "unsinn"])
+def test_nicht_freigegebenes_angebot_wird_abgelehnt(fall):
+    a = Aufbau()
+    wahl = {
+        "gesperrt": lambda: OffreAdhesionFactory(campagne=a.kampagne, familie_waehlbar=False).pk,
+        "unsichtbar": lambda: OffreAdhesionFactory(campagne=a.kampagne, visible=False).pk,
+        "paket": lambda: a.paket.pk,
+        "fremd": lambda: OffreAdhesionFactory(campagne=CampagneAdhesionFactory(annee=JAHR + 1)).pk,
+        "unsinn": lambda: "keine-id",
+    }[fall]()
+    user, _ = _person()
+    assert _buchen(user, a.paket, [_erw(angebot=str(wahl))]).status_code == 400
+    assert _buchen(user, a.paket, [], [_kind(angebot=str(wahl))]).status_code == 400
+    assert _buchen(user, a.paket, [_erw()], hauptperson_angebot=str(wahl)).status_code == 400
+    assert Souscription.objects.count() == 0
+
+
+def test_gewaehltes_angebot_muss_zum_alter_passen():
+    a = Aufbau()
+    jugend = OffreAdhesionFactory(
+        campagne=a.kampagne, nom="JUGEND", condition_age_min=12, condition_age_max=18
+    )
+    user, _ = _person()
+    wahl = str(jugend.pk)
+    assert _buchen(user, a.paket, [_erw(angebot=wahl)]).status_code == 400
+    assert _buchen(user, a.paket, [], [_kind(JAHR - 8, angebot=wahl)]).status_code == 400
+    assert _buchen(user, a.paket, [], [_kind(JAHR - 13, angebot=wahl)]).status_code == 200
+
+
+def test_vorauswahl_bleibt_auch_gesperrt_buchbar():
+    a = Aufbau()
+    a.junior.familie_waehlbar = False
+    a.junior.save()
+    user, _ = _person()
+    assert _buchen(user, a.paket, [], [_kind(angebot=str(a.junior.pk))]).status_code == 200
+
+
 def test_erneutes_buchen_ersetzt_die_personen():
     a = Aufbau()
     user, _ = _person()

@@ -163,7 +163,11 @@ export default function OffresManager({
     modifierMutation.mutate({ id: offreId, payload: { populaire } });
   }
 
-  function schalterAendern(offreId: string, feld: (typeof SCHALTER)[number], an: boolean) {
+  function schalterAendern(
+    offreId: string,
+    feld: (typeof SCHALTER)[number] | "familie_waehlbar",
+    an: boolean,
+  ) {
     if (!modifiable) return;
     modifierMutation.mutate({ id: offreId, payload: { [feld]: an } });
   }
@@ -346,6 +350,21 @@ export default function OffresManager({
                 />
                 {t("admin_offres.populaire_label")}
               </label>
+              {!offre.ist_familienpaket && campagne.offres.some((o) => o.ist_familienpaket) && (
+                <label className="flex items-center gap-1 text-[10px] text-text-secondary">
+                  <input
+                    type="checkbox"
+                    checked={offre.familie_waehlbar ?? true}
+                    onChange={(e) =>
+                      schalterAendern(offre.id, "familie_waehlbar", e.target.checked)
+                    }
+                    disabled={!modifiable}
+                    aria-label={`${t("admin_offres.familie_waehlbar")} — ${offre.nom}`}
+                    title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                  />
+                  {t("admin_offres.familie_waehlbar")}
+                </label>
+              )}
               {!offre.ist_familienpaket && (
                 <fieldset className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-cid bg-bg-tertiary/40 p-2">
                   <legend className="sr-only">

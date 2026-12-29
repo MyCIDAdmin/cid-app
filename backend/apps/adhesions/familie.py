@@ -1,9 +1,9 @@
 """Familienpaket (Release 34/35) — Preis, Personen, Einladung der Erwachsenen.
 
-Ein Familienpaket ist eine Kombination bestehender Angebote der Kampagne : die Hauptperson, jede
-weitere erwachsene Person und jedes Kind erhält das ihr zugewiesene Angebot. Der Gesamtpreis ist
-die Summe der Angebotspreise minus Familienrabatt in Prozent ; der Rabatt wird auf alle Personen
-verteilt, damit die Finanzen sehen, wer wie viel „bezahlt“ hat.
+Ein Familienpaket ist eine Kombination bestehender Angebote der Kampagne : die Hauptperson wählt
+für sich, jede weitere erwachsene Person und jedes Kind ein Angebot (siehe AngebotsWahl). Der
+Gesamtpreis ist die Summe der Angebotspreise minus Familienrabatt in Prozent ; der Rabatt wird auf
+alle Personen verteilt, damit die Finanzen sehen, wer wie viel „bezahlt“ hat.
 
 Kinder sind keine Mitglieder (models.FamilienKind). Erwachsene werden per Einladung eigene
 Mitglieder (models.FamilienErwachsener) und zahlen nichts selbst : ihr Anteil steckt in der
@@ -38,6 +38,8 @@ from .vorteile import alle_vorteile
 EINWILLIGUNG_VERSION = "2026-10-v1"
 _NAME_MAX = 100
 _CENT = Decimal("0.01")
+# Bis zu diesem Höchstalter gilt ein Angebot als Kinderangebot (wie im Frontend).
+KINDERANGEBOT_BIS = 18
 KIND_BEZIEHUNGEN = (Beziehung.KIND, Beziehung.GESCHWISTER)
 
 
@@ -114,16 +116,71 @@ def pruefe_konfiguration(offre: OffreAdhesion) -> None:
             raise ValidationError({feld: "Das Angebot gehört zu einer anderen Kampagne."})
 
 
-def berechne_paket(offre: OffreAdhesion, erwachsene: int, kinder: int) -> Paket:
-    """Preise des Pakets (Server-Berechnung, das Frontend zeigt nur eine Vorschau)."""
+class AngebotsWahl:
+    """Das Mitglied stellt sein Paket selbst zusammen : je Person ein freigegebenes, sichtbares
+    Angebot derselben Kampagne, das zum Alter passt. Ohne Wahl gilt die Vorauswahl des Pakets."""
+
+    def __init__(self, offre: OffreAdhesion):
+        self.campagne = offre.campagne
+        self.waehlbar = {
+            str(a.pk): a
+            for a in OffreAdhesion.objects.filter(
+                campagne_id=offre.campagne_id,
+                ist_familienpaket=False,
+                visible=True,
+                familie_waehlbar=True,
+            )
+        }
+
+    def _angebot(self, wahl, vorgabe, wo: str, wer: str):
+        """(Angebot, selbst gewählt?)"""
+        if not wahl or (vorgabe is not None and str(wahl) == str(vorgabe.pk)):
+            return vorgabe, False
+        angebot = self.waehlbar.get(str(wahl))
+        if angebot is None:
+            raise ValidationError({wo: f"{wer}: Dieses Angebot ist im Paket nicht wählbar."})
+        return angebot, True
+
+    def haupt(self, wahl, vorgabe, alter: int):
+        angebot, gewaehlt = self._angebot(wahl, vorgabe, "hauptperson_angebot", "Hauptperson")
+        if gewaehlt and not angebot.eligible_pour_age(alter):
+            raise ValidationError(
+                {"hauptperson_angebot": f"„{angebot.nom}“ passt nicht zu deinem Alter."}
+            )
+        return angebot
+
+    def erwachsener(self, wahl, vorgabe, nr: int):
+        angebot, gewaehlt = self._angebot(wahl, vorgabe, "erwachsene", f"Person {nr}")
+        hoechstens = angebot.condition_age_max if gewaehlt else None
+        if hoechstens is not None and hoechstens <= KINDERANGEBOT_BIS:
+            raise ValidationError({"erwachsene": f"Person {nr}: „{angebot.nom}“ ist für Kinder."})
+        return angebot
+
+    def kind(self, wahl, vorgabe, nr: int, geburtsjahr: int):
+        angebot, gewaehlt = self._angebot(wahl, vorgabe, "kinder", f"Kind {nr}")
+        if gewaehlt and not angebot.eligible_pour_age(self.campagne.annee - geburtsjahr):
+            raise ValidationError(
+                {"kinder": f"Kind {nr}: „{angebot.nom}“ passt nicht zum Alter des Kindes."}
+            )
+        return angebot
+
+
+def berechne_paket(offre: OffreAdhesion, erwachsene, kinder, haupt_wahl=None) -> Paket:
+    """Preise des Pakets (Server-Berechnung, das Frontend zeigt nur eine Vorschau). `erwachsene`
+    und `kinder` : Anzahl (dann gilt die Vorauswahl) oder je Person das Angebot."""
     haupt, angebot_erw, angebot_kind = zugewiesene_angebote(offre)
-    if haupt is None or (erwachsene and angebot_erw is None) or (kinder and angebot_kind is None):
+    haupt = haupt_wahl or haupt
+    if isinstance(erwachsene, int):
+        erwachsene = [angebot_erw] * erwachsene
+    if isinstance(kinder, int):
+        kinder = [angebot_kind] * kinder
+    if haupt is None or None in erwachsene or None in kinder:
         raise ValidationError({"detail": "familienpaket_nicht_konfiguriert"})
     faktor = Decimal("1") - offre.familie_rabatt_pct / Decimal("100")
     paket = Paket(rabatt_pct=offre.familie_rabatt_pct)
     reihe = [("haupt", haupt)]
-    reihe += [("erwachsener", angebot_erw)] * erwachsene
-    reihe += [("kind", angebot_kind)] * kinder
+    reihe += [("erwachsener", angebot) for angebot in erwachsene]
+    reihe += [("kind", angebot) for angebot in kinder]
     for rolle, angebot in reihe:
         paket.positionen.append(
             Position(rolle, angebot, angebot.prix_plein, _geld(angebot.prix_plein * faktor))
@@ -202,7 +259,12 @@ def _kind_pruefen(daten, nr: int, campagne) -> dict:
 
 
 def buche_paket(
-    souscription: Souscription, offre: OffreAdhesion, erwachsene_daten, kinder_daten, user
+    souscription: Souscription,
+    offre: OffreAdhesion,
+    erwachsene_daten,
+    kinder_daten,
+    user,
+    haupt_wahl="",
 ) -> Paket:
     """Setzt Personen, Preise und Plätze der Souscription ; ersetzt frühere Angaben (nur vor der
     Zahlung). Läuft in der Transaktion des Aufrufers."""
@@ -227,7 +289,20 @@ def buche_paket(
         _kind_pruefen(d, i, souscription.campagne) for i, d in enumerate(kinder_daten, start=1)
     ]
 
-    paket = berechne_paket(offre, len(erwachsene), len(kinder))
+    wahl = AngebotsWahl(offre)
+    vorgabe_haupt, vorgabe_erw, vorgabe_kind = zugewiesene_angebote(offre)
+    paket = berechne_paket(
+        offre,
+        [
+            wahl.erwachsener(d.get("angebot"), vorgabe_erw, nr)
+            for nr, d in enumerate(erwachsene_daten, start=1)
+        ],
+        [
+            wahl.kind(d.get("angebot"), vorgabe_kind, nr, kind["geburtsjahr"])
+            for nr, (d, kind) in enumerate(zip(kinder_daten, kinder), start=1)
+        ],
+        wahl.haupt(haupt_wahl, vorgabe_haupt, souscription.membre.age),
+    )
     haupt = paket.rolle("haupt")[0]
 
     souscription.kinder.all().delete()

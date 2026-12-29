@@ -93,7 +93,11 @@ import Akkordeon from "../../components/adhesions/Akkordeon";
 import { alleVorteile, nachPreis } from "../../components/adhesions/angebotsLogik";
 import FamilienBereich from "../../components/adhesions/FamilienBereich";
 import AngebotsAuswahl from "../../components/adhesions/AngebotsAuswahl";
-import { LEERE_FAMILIE, type FamilienEingabe } from "../../components/adhesions/familienpreis";
+import {
+  LEERE_FAMILIE,
+  paketWahl,
+  type FamilienEingabe,
+} from "../../components/adhesions/familienpreis";
 import MitgliedsKarteAbschnitt from "../../components/adhesions/MitgliedsKarteAbschnitt";
 import MitgliedschaftErweitern from "../../components/adhesions/MitgliedschaftErweitern";
 import NaechsterSchritt from "../../components/adhesions/NaechsterSchritt";
@@ -282,13 +286,19 @@ export default function MonAdhesionPage() {
               nachname: e.nachname,
               email: e.email,
               beziehung: e.beziehung,
+              angebot: e.angebot_id ?? undefined,
             })),
             kinder: souscriptionActuelle.kinder.map((k) => ({
               vorname: k.vorname,
               nachname: k.nachname,
               geburtsjahr: String(k.geburtsjahr),
               beziehung: k.beziehung,
+              angebot: k.angebot_id ?? undefined,
             })),
+            hauptAngebot:
+              souscriptionActuelle.familien_info?.rolle === "hauptperson"
+                ? (souscriptionActuelle.familien_info.angebot_id ?? undefined)
+                : undefined,
             einwilligung: false,
           }
         : LEERE_FAMILIE,
@@ -322,20 +332,27 @@ export default function MonAdhesionPage() {
 
   function handleSouscrire() {
     if (!offreSelectionnee) return;
+    const wahl =
+      offreSelectionnee.ist_familienpaket && campagneActive.data
+        ? paketWahl(offreSelectionnee, campagneActive.data, familie)
+        : null;
     souscrireMutation.mutate(
       {
         offre: offreSelectionnee.id,
         rabais: rabaisSelectionne?.id,
         daten_bestaetigt: datenBestaetigt,
-        ...(offreSelectionnee.ist_familienpaket
+        ...(wahl
           ? {
-              erwachsene: familie.erwachsene.map((e) => ({
+              hauptperson_angebot: wahl.haupt,
+              erwachsene: familie.erwachsene.map((e, i) => ({
+                angebot: wahl.erwachsene[i],
                 vorname: e.vorname.trim(),
                 nachname: e.nachname.trim(),
                 email: e.email.trim(),
                 beziehung: e.beziehung as Beziehung,
               })),
-              kinder: familie.kinder.map((k) => ({
+              kinder: familie.kinder.map((k, i) => ({
+                angebot: wahl.kinder[i],
                 vorname: k.vorname.trim(),
                 nachname: k.nachname.trim(),
                 geburtsjahr: Number(k.geburtsjahr),
