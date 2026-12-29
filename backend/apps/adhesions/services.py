@@ -28,6 +28,7 @@ hors ligne reste `en_attente` jusqu'à confirmation manuelle par le Directeur Fi
     automatique du membre documentée dans changer_statut.
 """
 
+from apps.cotisations.auftragsmails import bestaetige_auftrag
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
 
 from .models import AntragStatus, Souscription, StatutSouscription
@@ -81,6 +82,7 @@ def synchroniser_cotisation(souscription: Souscription) -> None:
             souscription.antraege.filter(pk__in=[a.pk for a in weitere]).update(
                 cotisation=cotisation
             )
+            bestaetige_auftrag(cotisation)
             return
         nouvelle_cotisation = Cotisation.objects.create(
             membre=souscription.membre,
@@ -94,6 +96,7 @@ def synchroniser_cotisation(souscription: Souscription) -> None:
         souscription.antraege.filter(pk__in=[a.pk for a in weitere]).update(
             cotisation=nouvelle_cotisation
         )
+        bestaetige_auftrag(nouvelle_cotisation)
         return
 
     # Statut ne nécessitant plus de paiement dans l'immédiat (de nouveau en attente de

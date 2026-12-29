@@ -306,14 +306,15 @@
   },
   "zahlung": {
     "titel": "So bezahlen Sie Ihre Mitgliedschaft",
-    "hinweis": "Ihre Anmeldung ist eingegangen. Bitte überweisen Sie den Betrag per Banküberweisung oder PayPal.",
+    "hinweis": "Ihre Anmeldung ist eingegangen. Bitte überweisen Sie den Betrag per Banküberweisung oder PayPal. Diese Angaben bekommen Sie auch per E-Mail.",
     "angebot": "Angebot",
     "betrag": "Betrag",
     "zweck": "Verwendungszweck",
-    "nachweis_hinweis": "Bitte laden Sie noch Ihren Nachweis hoch. Der Betrag kann sich nach der Prüfung des Rabatts noch ändern.",
-    "bestaetigung": "Der Finanzverantwortliche bestätigt den Zahlungseingang manuell in der App, sobald er eingegangen ist. Die Angaben finden Sie jederzeit unter „Zahlungsinfos anzeigen“.",
+    "nachweis_hinweis": "Bitte laden Sie noch Ihren Nachweis hoch. Nach der Prüfung bekommen Sie die Zahlungsinformationen per E-Mail. Bitte überweisen Sie vorher nichts.",
+    "bestaetigung": "Bitte geben Sie den Verwendungszweck genau so an. Sobald der Finanzverantwortliche den Eingang bestätigt hat, bekommen Sie den Beleg per E-Mail. Die Angaben finden Sie jederzeit unter „Zahlungsinfos anzeigen“.",
     "schliessen": "Verstanden",
-    "anzeigen": "Zahlungsinfos anzeigen"
+    "anzeigen": "Zahlungsinfos anzeigen",
+    "hinweis_nachweis": "Ihre Anmeldung ist eingegangen."
   },
   "familie": {
     "titel": "Mein Familienpaket",

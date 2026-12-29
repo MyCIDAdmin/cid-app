@@ -70,6 +70,9 @@ def _confirmer_paiement_gateway(commande: Commande, reference: str) -> None:
             "statut",
         ]
     )
+    from .notifications import beleg_nach_zahlung
+
+    beleg_nach_zahlung(commande)
     # Volontairement aucune notification de commande ici, comme pour une confirmation manuelle
     # via confirmer_paiement (voir docstring de apps.boutique.views) — comportement identique
     # quel que soit le chemin de confirmation. En revanche, les éventuelles lignes bon_achat de

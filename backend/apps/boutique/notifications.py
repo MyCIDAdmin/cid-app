@@ -7,6 +7,8 @@ ces fonctions — corrige une requête HTTP qui pouvait rester bloquée en atten
 SMTP (voir docstring de tasks.py pour le détail de l'incident). La notification in-app
 (`notifier`, DB seule) reste créée immédiatement, ici, de façon synchrone."""
 
+from django.db import transaction
+
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import users_role_at_least
 from apps.notifications.models import TypeNotification
@@ -18,6 +20,7 @@ from .tasks import (
     envoyer_email_commande_annulee,
     envoyer_email_commande_confirmee,
     envoyer_email_commande_expediee,
+    sende_zahlungsbeleg_commande,
 )
 
 STAFF_NOUVELLE_COMMANDE_MIN_LEVEL = ROLE_LEVELS[Role.BUREAU_ADMIN]
@@ -124,3 +127,8 @@ def notifier_bon_achat_actif(bon: BonAchat) -> None:
         # 2026-09-23 (voir BoutiquePage.tsx/?onglet=), même principe que notifier_commande_*.
         lien=f"/boutique?onglet=bons_achat&bon={bon.id}",
     )
+
+
+def beleg_nach_zahlung(commande: Commande) -> None:
+    """Nach jeder Zahlungsbestätigung einer Bestellung : Rechnung per E-Mail (Ghazi, 2026-12-29)."""
+    transaction.on_commit(lambda: sende_zahlungsbeleg_commande.delay(str(commande.id)), robust=True)

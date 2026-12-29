@@ -124,6 +124,7 @@ import { useAuthStore } from "../../store/authStore";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { uebersetzt } from "../../utils/uebersetzung";
 import { lokaleSprache } from "../../utils/datum";
+import { zahlungsreferenz } from "../../utils/zahlungsreferenz";
 
 const STATUTS_RETIRABLES: StatutSouscription[] = [
   "brouillon",
@@ -546,6 +547,11 @@ export default function MonAdhesionPage() {
           angebot={offreActuelle ? uebersetzt(offreActuelle, "nom") : "—"}
           kampagne={campagne?.nom}
           betrag={zuZahlen(souscriptionActuelle)}
+          referenz={
+            souscriptionActuelle.cotisation
+              ? zahlungsreferenz(souscriptionActuelle.cotisation)
+              : undefined
+          }
           nachweisOffen={souscriptionActuelle.statut === "en_attente_justificatif"}
           onClose={() => setZahlungsInfoOffen(false)}
         />

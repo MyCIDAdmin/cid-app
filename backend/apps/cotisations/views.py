@@ -70,6 +70,7 @@ from apps.rbac.models import NiveauAcces
 from apps.rbac.permissions import module_access_permission
 from apps.rbac.services import has_admin_page_access
 
+from .auftragsmails import bestaetige_auftrag
 from .exports import construire_classeur_cotisations, construire_classeur_teilnehmer
 from .filters import CotisationFilter
 from .gateways import GatewayError, creer_commande_paypal, creer_session_stripe
@@ -171,6 +172,8 @@ class CotisationViewSet(ModelViewSet):
             # (ex. virement SEPA annoncé mais pas encore reçu, comportement inchangé).
             if cotisation.statut == StatutCotisation.PAYEE:
                 _notifier_paiement_confirme(cotisation)
+            else:
+                bestaetige_auftrag(cotisation)
             return
 
         if membre_self is None:
@@ -187,6 +190,7 @@ class CotisationViewSet(ModelViewSet):
         # produit un paiement en_attente à confirmer ; la saisie DF pour autrui ci-dessus n'en
         # a pas besoin (voir notifications.notifier_nouveau_paiement_attente_staff).
         notifier_nouveau_paiement_attente_staff(cotisation)
+        bestaetige_auftrag(cotisation)
 
     @action(detail=True, methods=["get"])
     def receipt(self, request, pk=None):

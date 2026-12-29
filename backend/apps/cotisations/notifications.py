@@ -71,6 +71,9 @@ def notifier_paiement_confirme(cotisation: Cotisation) -> None:
     """W-002 étape 4 — appelé juste après que `cotisation.statut` soit passé à `payee` (par
     marquer_payee ou par le webhook PSP), en plus de l'email/reçu déjà envoyé par ces mêmes
     points d'entrée."""
+    from .auftragsmails import beleg_nach_zahlung
+
+    beleg_nach_zahlung(cotisation)
     user = getattr(cotisation.membre, "user", None)
     notifier(
         user,

@@ -341,3 +341,24 @@ def sende_zahlungshinweis_mail(hinweis_id: str) -> str:
     from .zahlungshinweise import versende_mail
 
     return versende_mail(hinweis_id)
+
+
+@shared_task
+def sende_auftragsbestaetigung_task(cotisation_id: str) -> str:
+    from .auftragsmails import sende_auftragsbestaetigung
+
+    return sende_auftragsbestaetigung(cotisation_id)
+
+
+@shared_task
+def sende_zahlungsbeleg_task(cotisation_id: str) -> str:
+    from .auftragsmails import sende_zahlungsbeleg
+
+    return sende_zahlungsbeleg(cotisation_id)
+
+
+@shared_task
+def sende_tippspiel_mail_task(teilnahme_id: str, *, bezahlt: bool) -> str:
+    from .auftragsmails import sende_tippspiel_bestaetigung, sende_tippspiel_zahlung
+
+    return (sende_tippspiel_zahlung if bezahlt else sende_tippspiel_bestaetigung)(teilnahme_id)

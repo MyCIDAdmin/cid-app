@@ -26,6 +26,7 @@ from django.utils import timezone
 
 from apps.notifications.services import email_module_actif
 
+from .auftragsmails import sende_bestellbestaetigung, sende_rechnung
 from .models import BonAchat, Commande, StatutCommande
 
 logger = logging.getLogger(__name__)
@@ -74,18 +75,21 @@ def envoyer_email_commande_confirmee(commande_id) -> None:
     email = _destinataire_email(commande)
     if not email or not email_module_actif("boutique"):
         return
-    send_mail(
-        subject=f"Commande {commande.numero_commande} confirmée",
-        message=(
-            f"Votre commande {commande.numero_commande} a bien été enregistrée.\n\n"
-            f"Articles :\n{_detail_lignes(commande)}\n\n"
-            f"Montant total : {commande.montant_total} €\n\n"
-            f"Adresse de livraison :\n{_adresse_livraison(commande)}"
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email],
-        fail_silently=True,
+    sende_bestellbestaetigung(commande, email)
+
+
+@shared_task
+def sende_zahlungsbeleg_commande(commande_id) -> None:
+    """Zahlung bestätigt : E-Mail mit der Rechnung (PDF) im Anhang."""
+    commande = (
+        Commande.objects.select_related("membre__user")
+        .prefetch_related("lignes__variante__produit")
+        .filter(id=commande_id, date_paiement_confirme__isnull=False)
+        .first()
     )
+    email = _destinataire_email(commande) if commande else None
+    if email and email_module_actif("boutique"):
+        sende_rechnung(commande, email)
 
 
 @shared_task

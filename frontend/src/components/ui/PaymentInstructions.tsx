@@ -60,14 +60,14 @@ export default function PaymentInstructions({
         </>
       )}
       {qr && (
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-3 flex flex-col items-center gap-2 text-center">
           {/* Heller Rand : dunkler Modus und transparente Bilder bleiben scanbar. */}
           <img
             src={qr}
             alt={t(sepa ? "paiement_instructions.qr_bank" : "paiement_instructions.qr_paypal")}
             className="h-40 w-40 rounded-cid bg-white object-contain p-2"
           />
-          <span className="max-w-[14rem] text-text-secondary">
+          <span className="max-w-[18rem] text-text-secondary">
             {t(
               sepa ? "paiement_instructions.qr_bank_text" : "paiement_instructions.qr_paypal_text",
             )}

@@ -94,7 +94,7 @@ from .serializers import (
     ValiderJustificatifSerializer,
 )
 from .services import synchroniser_cotisation
-from .tasks import envoyer_annonce_campagne
+from .tasks import envoyer_annonce_campagne, sende_nachweis_fehlt
 from .vorteile import alle_vorteile
 
 #: Statuts Cotisation considérés "pas encore payés" — même définition que
@@ -389,6 +389,10 @@ class SouscriptionViewSet(ModelViewSet):
         # — sans quoi une souscription en attente de paiement ne peut jamais apparaître dans
         # "Ausstehende Zahlungen").
         synchroniser_cotisation(souscription)
+        if statut == StatutSouscription.EN_ATTENTE_JUSTIFICATIF:
+            transaction.on_commit(
+                lambda: sende_nachweis_fehlt.delay(str(souscription.pk)), robust=True
+            )
 
         return Response(SouscriptionSerializer(souscription).data)
 

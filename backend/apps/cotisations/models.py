@@ -344,6 +344,10 @@ class Cotisation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Betrag und Bezeichnung der zuletzt verschickten Auftragsbestätigung (auftragsmails) : derselbe
+    # Stand geht nie zweimal hinaus, eine Änderung löst eine aktualisierte Bestätigung aus.
+    auftragsmail_stand = models.CharField(max_length=220, blank=True, default="", editable=False)
+
     class Meta:
         db_table = "cotisations"
         verbose_name = _("Cotisation")
