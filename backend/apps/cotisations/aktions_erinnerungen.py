@@ -14,11 +14,10 @@ import logging
 from datetime import date
 from decimal import Decimal
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.utils import timezone
 
 from apps.membres.models import Membre, StatutMembre
+from apps.notifications.email_cid import absaetze, mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -37,8 +36,8 @@ TEXTE = {
                 "Hallo {prenom},\n\n"
                 "die Aktion „{titel}“ endet am {frist}. "
                 "Bisher wurden {gesammelt} € gesammelt{ziel}."
-                "\n\nDu kannst in der App unter „Beitrag“ mitmachen: {link}\n\n"
-                "Danke für deine Unterstützung!\n\nDas Team von Clubistes in Deutschland"
+                "\n\nDu kannst in der App unter „Beitrag“ mitmachen.\n\n"
+                "Danke für deine Unterstützung!"
             ),
             "titel": "Bald Fristende: {titel}",
             "meldung": "Die Aktion endet am {frist}. Mach mit!",
@@ -49,8 +48,8 @@ TEXTE = {
                 "Hallo {prenom},\n\n"
                 "bei der Aktion „{titel}“ sind schon {gesammelt} € von {zielbetrag} € erreicht. "
                 "Es fehlen nur noch {fehlt} €.\n\n"
-                "Mit deinem Beitrag helfen wir, das Ziel zu erreichen: {link}\n\n"
-                "Danke für deine Unterstützung!\n\nDas Team von Clubistes in Deutschland"
+                "Mit deinem Beitrag helfen wir, das Ziel zu erreichen.\n\n"
+                "Danke für deine Unterstützung!"
             ),
             "titel": "Fast geschafft: {titel}",
             "meldung": "Es fehlen nur noch {fehlt} €. Mach mit!",
@@ -63,8 +62,8 @@ TEXTE = {
                 "Bonjour {prenom},\n\n"
                 "l'action « {titel} » se termine le {frist}. {gesammelt} € ont déjà été "
                 "collectés{ziel}.\n\n"
-                "Vous pouvez participer dans l'application, rubrique « Contribution » : {link}"
-                "\n\nMerci de votre soutien !\n\nL'équipe Clubistes in Deutschland"
+                "Vous pouvez participer dans l'application, rubrique « Contribution »."
+                "\n\nMerci de votre soutien !"
             ),
             "titel": "Bientôt la date limite : {titel}",
             "meldung": "L'action se termine le {frist}. Participez !",
@@ -75,8 +74,8 @@ TEXTE = {
                 "Bonjour {prenom},\n\n"
                 "pour l'action « {titel} », {gesammelt} € sur {zielbetrag} € sont déjà atteints. "
                 "Il ne manque plus que {fehlt} €.\n\n"
-                "Votre contribution nous aide à atteindre l'objectif : {link}\n\n"
-                "Merci de votre soutien !\n\nL'équipe Clubistes in Deutschland"
+                "Votre contribution nous aide à atteindre l'objectif.\n\n"
+                "Merci de votre soutien !"
             ),
             "titel": "Presque atteint : {titel}",
             "meldung": "Il ne manque plus que {fehlt} €. Participez !",
@@ -139,7 +138,6 @@ def _kontext(artikel: ArticleCatalogue, membre, sprache: str, heute: date) -> di
         "zielbetrag": _euro(artikel.zielbetrag, sprache) if artikel.zielbetrag else "",
         "fehlt": _euro(fehlt, sprache),
         "ziel": ziel,
-        "link": f"{settings.FRONTEND_URL.rstrip('/')}/cotisation?aktion={artikel.id}",
     }
 
 
@@ -160,14 +158,19 @@ def _erinnere(artikel: ArticleCatalogue, regel: str, heute: date) -> int:
 
         mail_ok = True
         if user.email and email_module_actif("cotisations"):
-            mail_ok = bool(
-                send_mail(
-                    subject=texte["sujet"].format(**kontext),
-                    message=texte["corps"].format(**kontext),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=True,
+            de, fr = (
+                (
+                    TEXTE[s][regel]["sujet"].format(**k),
+                    absaetze(TEXTE[s][regel]["corps"].format(**k)),
                 )
+                for s, k in ((s, _kontext(artikel, membre, s, heute)) for s in ("de", "fr"))
+            )
+            mail_ok = mail_de_fr(
+                user.email,
+                de,
+                fr,
+                lien=f"/cotisation?aktion={artikel.id}",
+                cta=("Mitmachen", "Participer"),
             )
         if not mail_ok:
             logger.warning(

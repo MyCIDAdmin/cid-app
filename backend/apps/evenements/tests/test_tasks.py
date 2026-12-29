@@ -172,7 +172,7 @@ def test_annulation_evenement_introuvable_ne_leve_pas():
 # --- Mails im CID-Layout + Zahlungserinnerung (2026-10-06, Punkte 2.3 / 5) ---
 
 
-def test_invitation_ist_dreisprachig_im_cid_layout(mailoutbox):
+def test_invitation_ist_zweisprachig_im_cid_layout(mailoutbox):
     _membre_actif_avec_compte("trilingue@example.de")
     evenement = EvenementFactory(titre="Fanabend", point_rdv="Haupteingang")
 
@@ -181,17 +181,16 @@ def test_invitation_ist_dreisprachig_im_cid_layout(mailoutbox):
     mail = mailoutbox[0]
     html = mail.alternatives[0][0]
     assert mail.alternatives[0][1] == "text/html"
-    # Deutsch zuerst, dann Französisch, dann Arabisch (rtl)
-    de, fr, ar = (
+    # Deutsch zuerst, dann Französisch ; kein Arabisch mehr
+    de, fr = (
         html.index(f">{t}</h1>")
         for t in (
             "Neue Veranstaltung: Fanabend",
             "Nouvel événement : Fanabend",
-            "فعالية جديدة: Fanabend",
         )
     )
-    assert de < fr < ar
-    assert 'dir="rtl"' in html
+    assert de < fr
+    assert "فعالية" not in html
     assert "Clubistes in Deutschland" in html
     assert "Haupteingang" in html
 

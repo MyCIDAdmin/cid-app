@@ -54,7 +54,7 @@ export default function CotisationRetourPage() {
       const url = window.URL.createObjectURL(blob);
       const lien = document.createElement("a");
       lien.href = url;
-      lien.download = `recu-${cotisation.reference_transaction ?? cotisation.id}.pdf`;
+      lien.download = `Zahlungsbeleg-${cotisation.reference_transaction ?? cotisation.id}.pdf`;
       document.body.appendChild(lien);
       lien.click();
       lien.remove();

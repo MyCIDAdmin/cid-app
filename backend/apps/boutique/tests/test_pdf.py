@@ -11,12 +11,8 @@ import pytest
 from django.utils import timezone
 
 from apps.accounts.models import Role, User
-from apps.boutique.pdf import (
-    TRADUCTIONS,
-    _resoudre_langue,
-    generate_confirmation_pdf,
-    generate_facture_pdf,
-)
+from apps.boutique import pdf as pdf_modul
+from apps.boutique.pdf import TRADUCTIONS, generate_confirmation_pdf, generate_facture_pdf
 from apps.boutique.tests.factories import CommandeFactory, LigneCommandeFactory
 from apps.membres.tests.factories import MembreFactory
 
@@ -68,27 +64,15 @@ def test_generate_facture_pdf_retourne_un_pdf_valide():
     assert pdf_bytes.startswith(b"%PDF-")
 
 
-def test_resoudre_langue_fr_par_defaut_sans_compte_lie():
-    membre = MembreFactory(user=None)
-
-    assert _resoudre_langue(membre.user) == "fr"
-
-
-def test_resoudre_langue_suit_la_preference_du_membre():
-    user_de = _user("de")
-    membre = MembreFactory(user=user_de)
-    commande = CommandeFactory(membre=membre)
-
-    assert _resoudre_langue(commande.membre.user) == "de"
-
-
-def test_resoudre_langue_repli_fr_pour_arabe():
-    # Même raisonnement que apps.cotisations.pdf (portée FR/DE, l'arabe reste Phase 5).
-    user_ar = _user("ar")
-    membre = MembreFactory(user=user_ar)
-    commande = CommandeFactory(membre=membre)
-
-    assert _resoudre_langue(commande.membre.user) == "fr"
+def test_beleg_immer_deutsch(monkeypatch):
+    """Belege kommen auf Deutsch, auch wenn das Konto auf Französisch steht (29.12.2026)."""
+    gesehen = {}
+    monkeypatch.setattr(
+        pdf_modul, "render_to_string", lambda _v, k: gesehen.update(k) or "<html></html>"
+    )
+    membre = MembreFactory(user=_user("fr"))
+    generate_facture_pdf(CommandeFactory(membre=membre))
+    assert gesehen["langue"] == "de"
 
 
 def test_traductions_couvrent_fr_et_de():

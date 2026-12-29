@@ -21,6 +21,7 @@ from .services import BERLIN, name_von, rollen_text
 
 LINK = "/admin/aktivitaet?ansicht=review"
 STUFE = ROLE_LEVELS[Role.BUREAU_ADMIN]
+TEXT_FR = "Confirmez chaque compte avec des droits étendus ou marquez « retirer les droits »."
 TEXT_DE = (
     "Bitte jedes Konto mit erweiterten Rechten bestätigen " "oder „Rechte entziehen“ markieren."
 )
@@ -90,27 +91,15 @@ def melden(review: RechteReview) -> int:
     mail_an = email_module_actif("aktivitaet")
     for user in empfaenger:
         fr = getattr(user, "langue_preferee", "") == "fr"
-        titel = (
-            f"Revue des droits {review.quartal} : {n} comptes à vérifier"
-            if fr
-            else f"Rechteprüfung {review.quartal}: {n} Konten zu prüfen"
-        )
-        text = (
-            "Confirmez chaque compte avec des droits étendus ou marquez « retirer les droits »."
-            if fr
-            else TEXT_DE
-        )
+        titel_de = f"Rechteprüfung {review.quartal}: {n} Konten zu prüfen"
+        titel_fr = f"Revue des droits {review.quartal} : {n} comptes à vérifier"
+        titel, text = (titel_fr, TEXT_FR) if fr else (titel_de, TEXT_DE)
         notifier(user, TypeNotification.AKTIVITAET_REVIEW, titre=titel, message=text, lien=LINK)
         if mail_an and user.email:
             textes = {
-                "de": Texte(
-                    titre=f"Rechteprüfung {review.quartal}: {n} Konten zu prüfen",
-                    paragraphes=[TEXT_DE],
-                    cta="Prüfung öffnen",
-                )
+                "de": Texte(titre=titel_de, paragraphes=[TEXT_DE], cta="Prüfung öffnen"),
+                "fr": Texte(titre=titel_fr, paragraphes=[TEXT_FR], cta="Ouvrir la revue"),
             }
-            if fr:
-                textes["fr"] = Texte(titre=titel, paragraphes=[text], cta="Ouvrir la revue")
             envoyer_email_cid(
                 sujet=f"[CID] Rechteprüfung {review.quartal}",
                 destinataire=user.email,

@@ -135,24 +135,36 @@ def notifier_bewerbung_entschieden(bewerbung) -> None:
     )
     if frei:
         kontakt = stelle.created_by
+        vorname = bewerbung.membre.prenom
         if angenommen:
-            text = (
-                f"Hallo {bewerbung.membre.prenom},\n\nDeine Meldung für „{stelle.titel}“ wurde "
-                "genehmigt. Danke für deine Hilfe!"
-            )
+            de = [f"Hallo {vorname},", "deine Meldung wurde genehmigt. Danke für deine Hilfe!"]
+            fr = [
+                f"Bonjour {vorname},",
+                "votre candidature a été acceptée. Merci pour votre aide !",
+            ]
             if kontakt is not None:
-                text += (
-                    f"\n\nAnsprechperson: {_name(kontakt)}. Schreibe ihr/ihm direkt im Chat der "
-                    "App, um alles Weitere zu klären."
+                de.append(
+                    f"Ansprechperson: {_name(kontakt)}. Schreib ihr/ihm direkt im Chat der App, "
+                    "um alles Weitere zu klären."
                 )
-            sende_mail(bewerbung.membre, f"Hilfe gesucht: Du bist dabei – {stelle.titel}", text)
+                fr.append(
+                    f"Personne de contact : {_name(kontakt)}. Écrivez-lui directement dans le "
+                    "chat de l'application pour la suite."
+                )
+            titel = (f"Du bist dabei: {stelle.titel}", f"Vous êtes retenu·e : {stelle.titel}")
         else:
-            sende_mail(
-                bewerbung.membre,
-                f"Hilfe gesucht: {stelle.titel}",
-                f"Hallo {bewerbung.membre.prenom},\n\nleider können wir deine Meldung für "
-                f"„{stelle.titel}“ diesmal nicht berücksichtigen. Danke für dein Angebot!",
-            )
+            de = [
+                f"Hallo {vorname},",
+                "leider können wir deine Meldung diesmal nicht berücksichtigen. Danke für dein "
+                "Angebot!",
+            ]
+            fr = [
+                f"Bonjour {vorname},",
+                "nous ne pouvons malheureusement pas retenir votre candidature cette fois-ci. "
+                "Merci pour votre proposition !",
+            ]
+            titel = (f"Hilfe gesucht: {stelle.titel}", f"Demande d'aide : {stelle.titel}")
+        sende_mail(bewerbung.membre, (titel[0], de), (titel[1], fr))
 
 
 def notifier_angebot_neu(angebot) -> None:
@@ -185,19 +197,19 @@ def notifier_angebot_entschieden(angebot) -> None:
         message=angebot.notiz[:140] or "Offre d'aide",
         lien="/projets?tab=hilfe&ansicht=meine",
     )
-    zusatz = f"\n\nNachricht des Büros: {angebot.notiz}" if angebot.notiz else ""
+    vorname = angebot.membre.prenom
     if angenommen:
-        text = (
-            f"Hallo {angebot.membre.prenom},\n\ndein Hilfeangebot „{angebot.titel}“ wurde "
-            "angenommen. Danke! Das Büro meldet sich bei dir, du erreichst es auch direkt im "
-            "Chat der App." + zusatz
-        )
-        sende_mail(
-            angebot.membre, f"Hilfe gesucht: Dein Angebot wurde angenommen – {angebot.titel}", text
-        )
+        titel = (f"Angebot angenommen: {angebot.titel}", f"Offre acceptée : {angebot.titel}")
+        de = "dein Hilfeangebot wurde angenommen. Danke! Das Büro meldet sich bei dir."
+        fr = "votre offre d'aide a été acceptée. Merci ! Le bureau vous contactera."
     else:
-        text = (
-            f"Hallo {angebot.membre.prenom},\n\nleider können wir dein Angebot „{angebot.titel}“ "
-            "im Moment nicht einsetzen. Danke für dein Angebot!" + zusatz
-        )
-        sende_mail(angebot.membre, f"Hilfe gesucht: {angebot.titel}", text)
+        titel = (f"Dein Hilfeangebot: {angebot.titel}", f"Votre offre d'aide : {angebot.titel}")
+        de = "leider können wir dein Angebot im Moment nicht einsetzen. Danke dir!"
+        fr = "nous ne pouvons pas utiliser votre offre pour le moment. Merci de vouloir aider !"
+    notiz_de = [f"Nachricht des Büros: {angebot.notiz}"] if angebot.notiz else []
+    notiz_fr = [f"Message du bureau : {angebot.notiz}"] if angebot.notiz else []
+    sende_mail(
+        angebot.membre,
+        (titel[0], [f"Hallo {vorname},", de, *notiz_de]),
+        (titel[1], [f"Bonjour {vorname},", fr, *notiz_fr]),
+    )

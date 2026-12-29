@@ -1,13 +1,8 @@
 """
 Génération du reçu PDF de paiement — app cotisations (RICEFW R-010, W-002, AHM-17).
 
-Un seul gabarit HTML (templates/cotisations/receipt_pdf.html) rendu via WeasyPrint, dans la
-langue de préférence du membre (accounts.User.langue_preferee). Portée volontairement limitée
-à FR/DE pour cette itération : l'arabe est explicitement rattaché à la Release 2 dans le
-paramétrage i18n du projet (voir le commentaire au-dessus de LANGUAGES dans
-config/settings/base.py — "FR (défaut) / DE / AR (R2)" — et Project Timeline v1.2 Phase 5
-"i18n arabe RTL complet"). Un membre préférant l'arabe reçoit donc le reçu en français
-(fallback) plutôt qu'un gabarit RTL non abouti ; à revisiter en Phase 5.
+Un seul gabarit HTML (templates/cotisations/receipt_pdf.html) rendu via WeasyPrint, toujours en
+allemand (`BELEG_SPRACHE`) : les reçus servent aussi de justificatifs en Allemagne.
 
 Aucune TVA n'est appliquée (association à but non lucratif, non assujettie) — la ligne
 "TVA (0%)" est affichée pour rester cohérente avec le stepper de paiement du mockup
@@ -24,6 +19,9 @@ from django.utils import timezone
 from weasyprint import HTML
 
 from .models import Cotisation, ModePaiement
+
+# Belege sind immer deutsch (Wunsch Ghazi vom 29.12.2026), unabhängig von der Kontosprache.
+BELEG_SPRACHE = "de"
 
 _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
@@ -144,15 +142,6 @@ def _formate_date(date_paiement, langue: str) -> str:
     return f"{date_locale.day} {mois[date_locale.month]} {date_locale.year}"
 
 
-def _resoudre_langue(user) -> str:
-    """
-    Langue du reçu — accounts.User.langue_preferee, avec repli sur "fr" pour un membre sans
-    compte lié (fiche importée, voir Membre.user) ou préférant l'arabe (voir docstring module).
-    Extrait en fonction séparée pour rester testable sans avoir à parser le PDF généré.
-    """
-    return user.langue_preferee if user and user.langue_preferee in TRADUCTIONS else "fr"
-
-
 def generate_receipt_pdf(cotisation: Cotisation) -> bytes:
     """
     Génère le reçu PDF d'une cotisation payée. L'appelant (views.py) garantit que
@@ -160,15 +149,18 @@ def generate_receipt_pdf(cotisation: Cotisation) -> bytes:
     renseignés (voir Cotisation.save) — pas de re-vérification ici, cette fonction est un pur
     rendu.
     """
-    langue = _resoudre_langue(cotisation.membre.user)
+    langue = BELEG_SPRACHE
     t = TRADUCTIONS[langue]
 
     mode_paiement_affiche = t["modes_paiement"].get(
         cotisation.mode_paiement, cotisation.mode_paiement
     )
 
+    from .auftragsmails import bezeichnung
+
     contexte = {
         "cotisation": cotisation,
+        "libelle": bezeichnung(cotisation.libelle, langue),
         "langue": langue,
         "t": t,
         "logo_data_uri": _logo_data_uri(),

@@ -3,8 +3,10 @@ E-Mail im CID-Layout — Demande utilisateur du 2026-10-06 (point 5) : "Die Emai
 schöner gestalten mit CID Logo und auf Deutsch, Französisch und Arabisch in einer Mail
 schreiben. Die Hauptsprache ist aber Deutsch".
 
-Une seule mail multipart (texte brut + HTML), trois blocs de langue dans l'ordre fixe
-DE (principal, mis en avant) → FR → AR (rtl). Logo = image déjà servie par le frontend
+Seit dem 29.12.2026 (Wunsch Ghazi) : jede Mail genau zweisprachig, DE (principal, mis en avant) →
+FR. Arabische Fassungen, die einzelne Module noch liefern, werden nicht mehr versendet. Einzige
+Stelle zum Ändern : `ORDRE`. Einfache Mails : `mail_de_fr`.
+Une seule mail multipart (texte brut + HTML). Logo = image déjà servie par le frontend
 (`/brand/logo-cid-couleur.png`) avec `alt=""` : si un client de messagerie ou Brevo ne la charge
 pas (voir apps.boutique.emails pour l'historique des échecs de logo en production), l'en-tête reste
 net grâce au nom en texte à côté — jamais d'icône d'image cassée avec texte alternatif.
@@ -14,7 +16,7 @@ Usage :
         sujet="Neues Event: …",             # sujet (langue principale, FR en suffixe auto)
         destinataire=user.email,
         textes={"de": Texte(titre=…, paragraphes=[…], details=[(label, valeur)], cta="Öffnen"),
-                "fr": Texte(…), "ar": Texte(…)},
+                "fr": Texte(…)},
         lien="/evenements?evenement=…",     # chemin relatif au frontend, optionnel
     )
 Les langues manquantes sont simplement omises (DE est obligatoire).
@@ -30,8 +32,9 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
-ORDRE = ("de", "fr", "ar")
-LANGUE_LABEL = {"de": "Deutsch", "fr": "Français", "ar": "العربية"}
+ORDRE = ("de", "fr")
+BETREFF_MAX = 160
+LANGUE_LABEL = {"de": "Deutsch", "fr": "Français"}
 
 
 @dataclass
@@ -44,11 +47,8 @@ class Texte:
 
 
 def _bloc(langue: str, texte: Texte) -> dict:
-    rtl = langue == "ar"
     return {
         "langue_label": LANGUE_LABEL[langue],
-        "dir": "rtl" if rtl else "ltr",
-        "align": "right" if rtl else "left",
         "titre": texte.titre,
         "paragraphes": texte.paragraphes,
         "details": texte.details,
@@ -64,7 +64,7 @@ def construire_email_cid(
     if "de" not in textes:
         raise ValueError("Le texte allemand (langue principale) est obligatoire.")
     base = settings.FRONTEND_URL.rstrip("/")
-    cta_url = f"{base}{lien}" if lien else ""
+    cta_url = lien if lien.startswith("http") else f"{base}{lien}" if lien else ""
     blocs = [_bloc(lg, textes[lg]) for lg in ORDRE if lg in textes]
     html = render_to_string(
         "notifications/email_cid.html",
@@ -92,6 +92,46 @@ def construire_email_cid(
     return "\n\n———\n\n".join(parties), html
 
 
+def _betreff(sujet: str, textes: dict[str, Texte]) -> str:
+    """Betreff ebenfalls zweisprachig : „Deutsch · Français“, sofern nicht schon geschehen."""
+    fr = textes.get("fr")
+    if fr is None or " · " in sujet or fr.titre in sujet:
+        return sujet
+    zweisprachig = f"{sujet} · {fr.titre}"
+    return zweisprachig if len(zweisprachig) <= BETREFF_MAX else sujet
+
+
+def absaetze(text: str) -> list[str]:
+    return [a.strip() for a in text.split("\n\n") if a.strip()]
+
+
+def mail_de_fr(
+    email: str,
+    de: tuple[str, list[str]],
+    fr: tuple[str, list[str]],
+    *,
+    lien: str = "",
+    cta: tuple[str, str] = ("In der App öffnen", "Ouvrir dans l'application"),
+    details: tuple[list, list] = ((), ()),
+    fail_silently: bool = True,
+) -> bool:
+    """Kurzform : `de`/`fr` = (Titel, [Absätze]), `details` = ([(Name, Wert)] DE, [...] FR)."""
+    if not email:
+        return False
+    return bool(
+        envoyer_email_cid(
+            sujet=f"{de[0]} · {fr[0]}",
+            destinataire=email,
+            textes={
+                "de": Texte(de[0], list(de[1]), list(details[0]), cta[0] if lien else ""),
+                "fr": Texte(fr[0], list(fr[1]), list(details[1]), cta[1] if lien else ""),
+            },
+            lien=lien,
+            fail_silently=fail_silently,
+        )
+    )
+
+
 def envoyer_email_cid(
     *,
     sujet: str,
@@ -102,6 +142,7 @@ def envoyer_email_cid(
     anhaenge: list[tuple[str, bytes, str]] | None = None,
     fusszeile: str = "",
 ) -> int:
+    sujet = _betreff(sujet, textes)
     corps_texte, corps_html = construire_email_cid(
         sujet=sujet, textes=textes, lien=lien, fusszeile=fusszeile
     )

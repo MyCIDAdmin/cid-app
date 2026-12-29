@@ -90,8 +90,8 @@ def test_envoyer_email_commande_expediee_sans_numero_de_suivi(mailoutbox):
     assert "Numéro de suivi" not in mailoutbox[0].body
 
 
-# --- envoyer_email_bon_achat_code (demande utilisateur du 2026-09-23, seul email HTML du
-# module — voir apps.boutique.emails) ---
+# --- envoyer_email_bon_achat_code (demande utilisateur du 2026-09-23, voir
+# apps.boutique.emails) ---
 
 
 def test_envoyer_email_bon_achat_code(mailoutbox):
@@ -113,52 +113,11 @@ def test_envoyer_email_bon_achat_code(mailoutbox):
     # Corps texte brut (repli) : code, montant, date d'expiration.
     assert bon.code in message.body
     assert "80,00 €" in message.body
-    # Seul email HTML de tout le projet : une alternative text/html doit être jointe.
     assert len(message.alternatives) == 1
     corps_html, mimetype = message.alternatives[0]
     assert mimetype == "text/html"
     assert bon.code in corps_html
     assert "80,00 €" in corps_html
-
-
-def test_envoyer_email_bon_achat_code_logo_est_un_badge_css_jamais_une_image_externe(
-    mailoutbox,
-):
-    # Régression — TROIS bugs réels successifs en production le 2026-09-23 (voir docstring de
-    # apps.boutique.emails pour l'historique complet) : (1) `data:` URI inline — gonflait
-    # l'email au-delà du seuil de troncature Gmail (~102 Ko) ET était de toute façon strippé du
-    # HTML par Gmail, jamais affiché ; (2) pièce jointe inline (Content-ID) — fonctionne en SMTP
-    # mais pas via l'API Brevo utilisée en prod (django-anymail : "Brevo does not support inline
-    # attachments", email jamais envoyé) ; (3) URL hébergée sur MinIO — l'URL elle-même
-    # fonctionnait parfaitement (vérifié manuellement), mais Brevo réécrit systématiquement les
-    # `<img src>` vers son propre domaine de cache/tracking (`r.mail.<domaine>/im/...`) en allant
-    # chercher l'image lui-même, et cette récupération s'est révélée non fiable (documenté,
-    # non désactivable hors compte Enterprise) — icône d'image cassée côté destinataire malgré
-    # une URL source valide. Le logo est donc désormais un badge "CID" en pur HTML/CSS (voir
-    # email_bon_achat.html) : plus AUCUNE ressource externe à charger pour l'afficher, donc
-    # imperméable aux trois bugs à la fois.
-    membre = _membre_avec_compte()
-    bon = BonAchatFactory(achete_par=membre, statut=StatutBonAchat.ACTIF)
-
-    envoyer_email_bon_achat_code(str(bon.id))
-
-    assert len(mailoutbox) == 1
-    message = mailoutbox[0]
-    corps_html, _ = message.alternatives[0]
-
-    assert "data:image" not in corps_html
-    # Aucune balise <img> du tout pour le logo : un badge CSS ne peut pas être tronqué, refusé
-    # en pièce jointe, ni échouer à être récupéré par un proxy d'images tiers.
-    assert "<img" not in corps_html
-    assert "CID" in corps_html
-
-    # Aucune pièce jointe : rien à encoder ni à héberger pour ce logo.
-    assert message.attachments == []
-
-    # Le message complet reste minuscule, largement sous le seuil de troncature de Gmail
-    # (~102 Ko) — l'ancien data: URI faisait à lui seul ~109 Ko.
-    taille_totale = len(message.message().as_bytes())
-    assert taille_totale < 20_000
 
 
 def test_envoyer_email_bon_achat_code_echec_envoi_est_journalise_jamais_leve(mailoutbox, caplog):
@@ -201,20 +160,15 @@ def test_envoyer_email_bon_achat_code_echec_envoi_est_journalise_jamais_leve(mai
     assert any(bon.code in record.getMessage() for record in caplog.records)
 
 
-def test_envoyer_email_bon_achat_code_respecte_la_langue_preferee(mailoutbox):
-    membre = _membre_avec_compte()
-    membre.user.langue_preferee = "de"
-    membre.user.save(update_fields=["langue_preferee"])
-    bon = BonAchatFactory(
-        achete_par=membre,
-        statut=StatutBonAchat.ACTIF,
-        date_expiration=timezone.now() + timedelta(days=365 * 3),
-    )
+def test_envoyer_email_bon_achat_code_zweisprachig(mailoutbox):
+    bon = BonAchatFactory(achete_par=_membre_avec_compte(), statut=StatutBonAchat.ACTIF)
 
     envoyer_email_bon_achat_code(str(bon.id))
 
-    assert len(mailoutbox) == 1
     assert "Gutschein" in mailoutbox[0].subject
+    assert "Dein Gutschein ist bereit" in mailoutbox[0].body
+    assert "Votre bon d'achat est prêt" in mailoutbox[0].body
+    assert mailoutbox[0].attachments == []
 
 
 def test_envoyer_email_bon_achat_code_sans_compte_utilisateur_ne_leve_pas(mailoutbox):

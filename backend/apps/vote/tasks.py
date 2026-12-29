@@ -19,10 +19,9 @@ import logging
 
 from asgiref.sync import async_to_sync
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import send_mail
 from django.utils import timezone
 
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -41,7 +40,8 @@ def _get_session(session_id):
         return None
 
 
-def _notifier_eligibles(session, type_notification, sujet, message) -> int:
+def _notifier_eligibles(session, type_notification, de, fr, *, details, meldung) -> int:
+    """`de`/`fr` = (Titel, [Absätze]) ; `meldung` = Text der Glocke (DE, FR)."""
     # Corrigé le 2026-09-19 (retour utilisateur : clic sur la notification "Wahlen offen" ne
     # naviguait nulle part) — l'ancien lien "/vote" ne correspondait à aucune route du frontend
     # (la route réelle est "/votes", pluriel, voir App.tsx). Le paramètre ?session= permet en
@@ -55,19 +55,14 @@ def _notifier_eligibles(session, type_notification, sujet, message) -> int:
             continue
         if email_module_actif("vote"):
             try:
-                send_mail(
-                    subject=sujet,
-                    message=message,
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=False,
-                )
+                mail_de_fr(user.email, de, fr, details=details, lien=lien, fail_silently=False)
                 envoyes += 1
             except Exception:  # noqa: BLE001 — un échec d'envoi isolé ne bloque jamais la boucle
                 logger.warning(
                     "vote.tasks: échec d'envoi email pour user=%s session=%s", user.id, session.id
                 )
-        notifier(user, type_notification, titre=sujet, message=message, lien=lien)
+        i = 1 if user.langue_preferee == "fr" else 0
+        notifier(user, type_notification, titre=(de, fr)[i][0], message=meldung[i], lien=lien)
     return envoyes
 
 
@@ -76,17 +71,18 @@ def envoyer_notification_ouverture(session_id) -> int:
     session = _get_session(session_id)
     if session is None:
         return 0
-    options = "\n".join(f"  - {option.label}" for option in session.options.all())
+    options = [(str(i), o.label) for i, o in enumerate(session.options.all(), start=1)]
+    ende = timezone.localtime(session.date_fin)
+    de = f"Du kannst bis zum {ende:%d.%m.%Y, %H:%M} Uhr abstimmen."
+    fr = f"Vous avez jusqu'au {ende:%d/%m/%Y %H:%M} pour voter."
+    beschreibung = [session.description] if session.description else []
     return _notifier_eligibles(
         session,
         TypeNotification.VOTE_OUVERTURE,
-        f"Vote ouvert : {session.titre}",
-        (
-            f"Une nouvelle session de vote est ouverte : {session.titre}.\n\n"
-            f"{session.description}\n\n"
-            f"Options :\n{options}\n\n"
-            f"Vous avez jusqu'au {session.date_fin:%d/%m/%Y %H:%M} pour voter."
-        ),
+        (f"Abstimmung offen: {session.titre}", [de, *beschreibung]),
+        (f"Vote ouvert : {session.titre}", [fr]),
+        details=(options, options),
+        meldung=(de, fr),
     )
 
 
@@ -96,19 +92,20 @@ def envoyer_notification_resultats(session_id) -> int:
     if session is None or session.ergebnis_gesperrt:
         return 0
     resultats = calculer_resultats(session)
-    detail = "\n".join(
-        f"  - {r['label']} : {r['nombre_voix']} voix ({r['pct']} %)" for r in resultats["resultats"]
+    stand = (
+        f"{resultats['total_participants']}/{resultats['total_eligibles']} "
+        f"({resultats['taux_participation']} %)"
     )
+    zeilen = resultats["resultats"]
+    de = [(r["label"], f"{r['nombre_voix']} Stimmen ({r['pct']} %)") for r in zeilen]
+    fr = [(r["label"], f"{r['nombre_voix']} voix ({r['pct']} %)") for r in zeilen]
     return _notifier_eligibles(
         session,
         TypeNotification.VOTE_RESULTATS,
-        f"Résultats disponibles : {session.titre}",
-        (
-            f"Les résultats du vote « {session.titre} » sont disponibles.\n\n"
-            f"{detail}\n\n"
-            f"Participation : {resultats['total_participants']}/{resultats['total_eligibles']} "
-            f"({resultats['taux_participation']} %)."
-        ),
+        (f"Ergebnis: {session.titre}", ["Das Ergebnis der Abstimmung steht fest."]),
+        (f"Résultats disponibles : {session.titre}", ["Les résultats du vote sont disponibles."]),
+        details=([*de, ("Beteiligung", stand)], [*fr, ("Participation", stand)]),
+        meldung=(f"Beteiligung: {stand}", f"Participation : {stand}"),
     )
 
 

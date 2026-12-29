@@ -52,11 +52,12 @@ def melden(user, typ, de, fr, *, lien="/kalender", mail=False) -> None:
 def _mail(user, de, fr, lien) -> None:
     if not user.email or not mail_aktiv():
         return
-    textes = {"de": Texte(titre=de[0], paragraphes=[de[1]], cta="Zum Kalender")}
-    if sprache(user) == "fr":
-        textes["fr"] = Texte(titre=fr[0], paragraphes=[fr[1]], cta="Ouvrir le calendrier")
+    textes = {
+        "de": Texte(titre=de[0], paragraphes=[de[1]], cta="Zum Kalender"),
+        "fr": Texte(titre=fr[0], paragraphes=[fr[1]], cta="Ouvrir le calendrier"),
+    }
     envoyer_email_cid(
-        sujet=de[0] if sprache(user) == "de" else fr[0],
+        sujet=de[0],
         destinataire=user.email,
         textes=textes,
         lien=f"{settings.FRONTEND_URL.rstrip('/')}{lien}",

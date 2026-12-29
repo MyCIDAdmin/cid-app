@@ -10,11 +10,10 @@ from __future__ import annotations
 
 from datetime import date
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.notifications.email_cid import mail_de_fr
 from apps.rbac.models import NiveauAcces, RoleModulePermission
 from apps.rbac.services import has_admin_page_access
 
@@ -83,20 +82,9 @@ def schliesse_abgelaufene(heute: date | None = None) -> int:
     return offen.filter(ablauf).update(status=StatutStelle.GESCHLOSSEN, updated_at=timezone.now())
 
 
-def sende_mail(membre, betreff: str, text: str) -> None:
-    """Kurze Mail an das Konto der Person (läuft nie als Fehler in die Aktion hinein)."""
+def sende_mail(membre, de, fr) -> None:
+    """Zweisprachige Mail an das Konto der Person, `de`/`fr` = (Titel, [Absätze]). Fehler stören
+    die Aktion nie."""
     user = getattr(membre, "user", None)
-    if user is None or not user.email:
-        return
-    try:
-        send_mail(
-            subject=betreff,
-            message=text,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=True,
-        )
-    except Exception:  # noqa: BLE001 — Benachrichtigung ist nie Teil der Fachaktion
-        import logging
-
-        logging.getLogger(__name__).exception("Hilfe-gesucht-Mail nicht gesendet")
+    if user is not None:
+        mail_de_fr(user.email, de, fr, lien="/projets?tab=hilfe")

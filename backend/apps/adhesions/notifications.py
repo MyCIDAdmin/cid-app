@@ -10,11 +10,9 @@ comme apps.evenements — les 3 fonctions ci-dessous notifient un seul membre à
 directe à une action RH+/membre, donc restent synchrones (pas de tâche Celery à part entière).
 """
 
-from django.conf import settings
-from django.core.mail import send_mail
-
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import users_role_at_least
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -23,16 +21,17 @@ LIEN_ADMIN_JUSTIFICATIFS = "/admin/justificatifs"
 STAFF_JUSTIFICATIFS_MIN_LEVEL = ROLE_LEVELS[Role.RH]
 
 
-def _envoyer_email(user, subject: str, message: str) -> None:
+def _envoyer_email(user, de, fr, *, details=((), ())) -> None:
+    """`de`/`fr` = (Titel, [Absätze])."""
     if not user or not user.email or not email_module_actif("adhesions"):
         return
-    send_mail(
-        subject=subject,
-        message=message,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=True,
-    )
+    mail_de_fr(user.email, de, fr, details=details, lien=LIEN_MON_ADHESION)
+
+
+def _angaben(souscription, betrag, labels=("Betrag", "Montant")):
+    wert = f"{souscription.campagne.nom} — {souscription.offre.nom}"
+    euro = f"{betrag:.2f}".replace(".", ",") + " €"
+    return [("Angebot", wert), (labels[0], euro)], [("Offre", wert), (labels[1], euro)]
 
 
 def notifier_nouveau_justificatif_staff(justificatif) -> None:
@@ -60,16 +59,26 @@ def notifier_justificatif_valide(justificatif) -> None:
     """Appelée par `JustificatifRabaisViewSet.valider` quand la décision RH+ est "approuve"."""
     souscription = justificatif.souscription
     user = getattr(souscription.membre, "user", None)
-    rabais = souscription.rabais
-    detail_rabais = f" ({rabais.label_fr})" if rabais else ""
     _envoyer_email(
         user,
-        subject="Justificatif validé",
-        message=(
-            f"Votre justificatif de rabais{detail_rabais} pour {souscription.campagne.nom} "
-            f"({souscription.offre.nom}) a été validé.\n\n"
-            f"Montant à payer : {souscription.betrag_zu_zahlen} €.\n\n"
-            "Vous pouvez procéder au paiement."
+        (
+            "Nachweis bestätigt",
+            [
+                "Dein Nachweis für den Rabatt wurde geprüft und bestätigt.",
+                "Du kannst den Betrag jetzt bezahlen. Die Zahlungsdaten bekommst du in einer "
+                "eigenen E-Mail.",
+            ],
+        ),
+        (
+            "Justificatif validé",
+            [
+                "Votre justificatif de rabais a été vérifié et validé.",
+                "Vous pouvez maintenant procéder au paiement. Vous recevrez les informations de "
+                "paiement dans un e-mail séparé.",
+            ],
+        ),
+        details=_angaben(
+            souscription, souscription.betrag_zu_zahlen, ("Zu zahlen", "Montant à payer")
         ),
     )
     notifier(
@@ -86,14 +95,27 @@ def notifier_justificatif_refuse(justificatif) -> None:
     souscription = justificatif.souscription
     user = getattr(souscription.membre, "user", None)
     motif = f"\n\nMotif du refus : {justificatif.motif_rejet}" if justificatif.motif_rejet else ""
+    grund = justificatif.motif_rejet
     _envoyer_email(
         user,
-        subject="Justificatif refusé",
-        message=(
-            f"Votre justificatif de rabais pour {souscription.campagne.nom} "
-            f"({souscription.offre.nom}) a été refusé.{motif}\n\n"
-            f"Prix plein de l'offre : {souscription.offre.prix_plein} €. "
-            "Vous pouvez souscrire au prix plein ou annuler votre souscription."
+        (
+            "Nachweis abgelehnt",
+            [
+                "Dein Nachweis für den Rabatt wurde leider nicht anerkannt.",
+                *([f"Grund: {grund}"] if grund else []),
+                "Du kannst zum vollen Preis Mitglied werden oder deine Anmeldung zurückziehen.",
+            ],
+        ),
+        (
+            "Justificatif refusé",
+            [
+                "Votre justificatif de rabais n'a pas été accepté.",
+                *([f"Motif du refus : {grund}"] if grund else []),
+                "Vous pouvez souscrire au prix plein ou annuler votre souscription.",
+            ],
+        ),
+        details=_angaben(
+            souscription, souscription.offre.prix_plein, ("Voller Preis", "Prix plein")
         ),
     )
     notifier(
@@ -115,11 +137,9 @@ def notifier_souscription_annulee(souscription) -> None:
     user = getattr(souscription.membre, "user", None)
     _envoyer_email(
         user,
-        subject="Souscription annulée",
-        message=(
-            f"Votre souscription à {souscription.campagne.nom} ({souscription.offre.nom}) a été "
-            f"annulée. Montant concerné : {souscription.betrag_zu_zahlen} €."
-        ),
+        ("Anmeldung storniert", ["Deine Anmeldung zur Mitgliedschaft wurde storniert."]),
+        ("Souscription annulée", ["Votre souscription a été annulée."]),
+        details=_angaben(souscription, souscription.betrag_zu_zahlen),
     )
     notifier(
         user,

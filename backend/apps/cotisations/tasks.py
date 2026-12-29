@@ -38,13 +38,12 @@ import logging
 from datetime import date, timedelta
 
 from celery import shared_task
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
 
 from apps.membres.models import Membre, RaisonChangementStatut, StatutMembre
 from apps.membres.services import enregistrer_statut_annuel
+from apps.notifications.email_cid import absaetze, mail_de_fr
 from apps.notifications.services import email_module_actif
 
 from .models import (
@@ -67,8 +66,7 @@ DECALAGES_CHECKPOINT = {
     CheckpointRelance.J_PLUS_1: 1,
 }
 
-# fr par défaut, de si préférence explicite — ar retombe sur fr (même règle que
-# apps.cotisations.pdf._resoudre_langue, pas encore de contenu AR pour ce module, R2).
+# Beide Fassungen stehen in derselben E-Mail (apps.notifications.email_cid.mail_de_fr).
 TRADUCTIONS_RELANCE = {
     "fr": {
         CheckpointRelance.J_MOINS_30: {
@@ -78,8 +76,7 @@ TRADUCTIONS_RELANCE = {
                 "Votre cotisation annuelle {annee} ({montant} €) n'est pas encore réglée. "
                 "Vous avez jusqu'au 1er janvier {annee} pour la régler depuis l'application, "
                 'rubrique "Cotisation".\n\n'
-                "Merci de votre soutien à l'association.\n\n"
-                "L'équipe Clubistes in Deutschland"
+                "Merci de votre soutien à l'association."
             ),
         },
         CheckpointRelance.J_MOINS_7: {
@@ -89,8 +86,7 @@ TRADUCTIONS_RELANCE = {
                 "Il ne reste que 7 jours pour régler votre cotisation annuelle {annee} "
                 "({montant} €). Réglez-la dès maintenant depuis l'application, rubrique "
                 '"Cotisation", pour éviter tout retard.\n\n'
-                "Merci de votre soutien à l'association.\n\n"
-                "L'équipe Clubistes in Deutschland"
+                "Merci de votre soutien à l'association."
             ),
         },
         CheckpointRelance.J_PLUS_1: {
@@ -100,8 +96,7 @@ TRADUCTIONS_RELANCE = {
                 "Votre cotisation annuelle {annee} ({montant} €) est en retard depuis le "
                 "1er janvier. Merci de la régler dès que possible depuis l'application, "
                 'rubrique "Cotisation".\n\n'
-                "Contactez l'association si vous rencontrez une difficulté pour la régler.\n\n"
-                "L'équipe Clubistes in Deutschland"
+                "Contactez l'association si vous rencontrez une difficulté pour la régler."
             ),
         },
     },
@@ -113,8 +108,7 @@ TRADUCTIONS_RELANCE = {
                 "Ihr Jahresbeitrag {annee} ({montant} €) wurde noch nicht beglichen. Sie "
                 'haben bis zum 1. Januar {annee} Zeit, ihn über die App unter "Mitgliedsbeitrag" '
                 "zu bezahlen.\n\n"
-                "Vielen Dank für Ihre Unterstützung des Vereins.\n\n"
-                "Das Team von Clubistes in Deutschland"
+                "Vielen Dank für Ihre Unterstützung des Vereins."
             ),
         },
         CheckpointRelance.J_MOINS_7: {
@@ -124,8 +118,7 @@ TRADUCTIONS_RELANCE = {
                 "Es bleiben nur noch 7 Tage, um Ihren Jahresbeitrag {annee} ({montant} €) zu "
                 'begleichen. Bezahlen Sie ihn jetzt über die App unter "Mitgliedsbeitrag", um '
                 "einen Verzug zu vermeiden.\n\n"
-                "Vielen Dank für Ihre Unterstützung des Vereins.\n\n"
-                "Das Team von Clubistes in Deutschland"
+                "Vielen Dank für Ihre Unterstützung des Vereins."
             ),
         },
         CheckpointRelance.J_PLUS_1: {
@@ -135,8 +128,7 @@ TRADUCTIONS_RELANCE = {
                 "Ihr Jahresbeitrag {annee} ({montant} €) ist seit dem 1. Januar überfällig. "
                 "Bitte begleichen Sie ihn so bald wie möglich über die App unter "
                 '"Mitgliedsbeitrag".\n\n'
-                "Kontaktieren Sie den Verein, falls Sie Schwierigkeiten bei der Zahlung haben.\n\n"
-                "Das Team von Clubistes in Deutschland"
+                "Kontaktieren Sie den Verein, falls Sie Schwierigkeiten bei der Zahlung haben."
             ),
         },
     },
@@ -215,8 +207,6 @@ def _envoyer_relances_pour(checkpoint: str, annee: int) -> int:
         ).exists():
             continue  # idempotence : déjà relancé pour ce (membre, année, checkpoint)
 
-        langue = user.langue_preferee if user.langue_preferee in TRADUCTIONS_RELANCE else "fr"
-        textes = TRADUCTIONS_RELANCE[langue][checkpoint]
         contexte = {
             "prenom": membre.prenom,
             "annee": annee,
@@ -228,15 +218,16 @@ def _envoyer_relances_pour(checkpoint: str, annee: int) -> int:
         # la notification in-app sont créés comme si l'email avait réussi — seul l'envoi lui-même
         # est court-circuité, cohérent avec chaque autre point d'appel `send_mail` du projet.
         resultat = (
-            send_mail(
-                subject=textes["sujet"].format(**contexte),
-                message=textes["corps"].format(**contexte),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                # Un envoi échoué (SMTP momentanément indisponible) ne doit pas interrompre la
-                # boucle pour les membres suivants ; on ne journalise (et donc ne "consomme" le
-                # verrou d'idempotence) qu'en cas de succès, voir ci-dessous.
-                fail_silently=True,
+            # Un envoi échoué ne doit pas interrompre la boucle ; on ne journalise (et donc ne
+            # "consomme" le verrou d'idempotence) qu'en cas de succès, voir ci-dessous.
+            mail_de_fr(
+                user.email,
+                *(
+                    (t["sujet"].format(**contexte), absaetze(t["corps"].format(**contexte)))
+                    for t in (TRADUCTIONS_RELANCE[lg][checkpoint] for lg in ("de", "fr"))
+                ),
+                lien="/cotisation",
+                cta=("Jetzt bezahlen", "Régler maintenant"),
             )
             if email_module_actif("cotisations")
             else True

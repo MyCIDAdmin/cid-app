@@ -43,7 +43,9 @@ def test_bestaetigung_nennt_betrag_konto_und_verwendungszweck(membre, mailoutbox
     assert auftragsmails.sende_auftragsbestaetigung(str(c.pk)) == "gesendet"
     mail = mailoutbox[0]
     assert mail.to == ["amal@example.de"]
-    assert mail.subject == "Danke für deinen Auftrag: Spende an den Verein"
+    assert mail.subject == (
+        "Danke für deinen Auftrag: Spende an den Verein · Merci pour votre commande"
+    )
     for text in (referenz_fuer(c), "25,00 €", "DE38 1009 0000 2891 4900 06", "Don libre", "Amal"):
         assert text in mail.body
     # Derselbe Stand geht nie zweimal hinaus.
@@ -83,7 +85,7 @@ def test_beleg_folgt_nach_der_zahlung(membre, mailoutbox):
 
     assert auftragsmails.sende_zahlungsbeleg(str(c.pk)) == "gesendet"
     mail = mailoutbox[-1]
-    assert mail.subject == "Zahlung bestätigt: Spende an den Verein"
+    assert mail.subject == "Zahlung bestätigt: Spende an den Verein · Paiement confirmé"
     (name, inhalt, typ) = mail.attachments[0]
     assert name == f"Zahlungsbeleg-{c.reference_transaction}.pdf"
     assert typ == "application/pdf" and inhalt.startswith(b"%PDF")

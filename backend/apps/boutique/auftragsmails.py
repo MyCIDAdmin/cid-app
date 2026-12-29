@@ -10,8 +10,8 @@ from apps.notifications.email_cid import Texte, envoyer_email_cid
 
 logger = logging.getLogger(__name__)
 
-_ARTIKEL = {"de": "Artikel", "fr": "Article", "ar": "المنتج"}
-_LIEFERUNG = {"de": "Lieferung an", "fr": "Livraison à", "ar": "التوصيل إلى"}
+_ARTIKEL = {"de": "Artikel", "fr": "Article"}
+_LIEFERUNG = {"de": "Lieferung an", "fr": "Livraison à"}
 
 
 def _link(commande) -> str:
@@ -70,7 +70,7 @@ def sende_bestellbestaetigung(commande, email: str) -> bool:
             f"nous avons bien reçu votre commande {commande.numero_commande}.",
             (
                 ["Votre commande est déjà payée."]
-                + (["Vous trouverez la facture en pièce jointe."] if anhaenge else [])
+                + (["Vous trouverez la facture (en allemand) en pièce jointe."] if anhaenge else [])
                 if bezahlt
                 else [
                     "Merci de virer le montant en indiquant exactement la référence.",
@@ -78,19 +78,6 @@ def sende_bestellbestaetigung(commande, email: str) -> bool:
                 ]
             ),
             "Voir la commande",
-        ),
-        "ar": (
-            "شكرا على طلبك",
-            f"لقد استلمنا طلبك {commande.numero_commande}.",
-            (
-                ["تم دفع طلبك."] + (["تجد الفاتورة في المرفقات."] if anhaenge else [])
-                if bezahlt
-                else [
-                    "نرجو تحويل المبلغ مع كتابة المرجع كما هو تماما.",
-                    "بعد وصول الدفع ستتلقى الفاتورة.",
-                ]
-            ),
-            "عرض الطلب",
         ),
     }
     texte = {}

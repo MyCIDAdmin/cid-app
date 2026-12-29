@@ -91,14 +91,13 @@ def _mail(user, neu, wichtig) -> None:
             titre=f"{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll",
             paragraphes=de,
             cta="Protokoll öffnen",
-        )
-    }
-    if _sprache(user) == "fr":
-        textes["fr"] = Texte(
+        ),
+        "fr": Texte(
             titre=f"{len(neu)} anomalie(s) dans le journal d'activité",
             paragraphes=fr,
             cta="Ouvrir le journal",
-        )
+        ),
+    }
     prefix = "[CID] Wichtig: " if wichtig else "[CID] "
     envoyer_email_cid(
         sujet=f"{prefix}{len(neu)} Auffälligkeit(en) im Aktivitätsprotokoll",

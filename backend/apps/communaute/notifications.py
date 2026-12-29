@@ -20,9 +20,7 @@ sont résolus en amont par l'appelant — voir serializers.py (`mentions` pour l
 libre Sujet/ReponseForum/Commentaire, `MENTION_RE` sur le HTML TipTap pour Publication) — cette
 fonction ne fait que dispatcher la notification, jamais l'extraction."""
 
-from django.conf import settings
-from django.core.mail import send_mail
-
+from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
@@ -52,15 +50,18 @@ def notifier_nouvelle_reponse_forum(reponse) -> None:
             continue
         if user.email and email_module_actif("communaute"):
             apercu = (reponse.contenu or "")[:150]
-            send_mail(
-                subject=titre,
-                message=(
-                    f'{reponse.auteur} a répondu à "{sujet.titre}" sur le forum CID :\n\n'
-                    f"« {apercu} »"
+            mail_de_fr(
+                user.email,
+                (
+                    f"Neue Antwort: {sujet.titre}",
+                    [f"{reponse.auteur} hat im Forum geantwortet:", f"„{apercu}“"],
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=True,
+                (
+                    f"Nouvelle réponse : {sujet.titre}",
+                    [f"{reponse.auteur} a répondu sur le forum :", f"« {apercu} »"],
+                ),
+                lien=lien,
+                cta=("Antwort lesen", "Lire la réponse"),
             )
         notifier(
             user,

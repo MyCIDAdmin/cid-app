@@ -709,7 +709,7 @@ def test_receipt_disponible_pour_le_proprietaire(api_client):
     assert resp.status_code == 200
     assert resp["Content-Type"] == "application/pdf"
     assert resp["Content-Disposition"] == (
-        f'attachment; filename="recu-{cotisation.reference_transaction}.pdf"'
+        f'attachment; filename="Zahlungsbeleg-{cotisation.reference_transaction}.pdf"'
     )
     assert resp.content.startswith(b"%PDF-")
 
