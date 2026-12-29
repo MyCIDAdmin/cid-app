@@ -19,9 +19,11 @@ rapide, voir apps.notifications.services.notifier) mais l'email part désormais 
 import logging
 
 from celery import shared_task
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from apps.cotisations.auftragsmails import anrede
 from apps.notifications.email_cid import envoyer_email_cid, mail_de_fr
 from apps.notifications.services import email_module_actif
 
@@ -88,6 +90,33 @@ def sende_zahlungsbeleg_commande(commande_id) -> None:
         sende_rechnung(commande, email)
 
 
+def _storno_text(commande: Commande) -> tuple[list[str], list[str]]:
+    """Was die Person jetzt wissen muss : nichts mehr überweisen oder Rückzahlung klären."""
+    de, fr = ["deine Bestellung wurde storniert."], ["votre commande a été annulée."]
+    if commande.date_paiement_confirme:
+        de.append(
+            "Du hast sie schon bezahlt. Wegen der Rückzahlung melde dich bitte beim Verein: "
+            f"{settings.VEREIN_EMAIL}. Nenne dabei die Bestellnummer."
+        )
+        fr.append(
+            "Vous l'avez déjà payée. Pour le remboursement, contactez l'association : "
+            f"{settings.VEREIN_EMAIL}, en indiquant le numéro de commande."
+        )
+        return de, fr
+    if commande.zahlung_bis and commande.zahlung_bis < timezone.now():
+        de = ["deine Bestellung wurde storniert, weil die Zahlungsfrist abgelaufen ist."]
+        fr = ["votre commande a été annulée, car le délai de paiement est dépassé."]
+    de.append(
+        "Bitte überweise nichts mehr. Hast du schon überwiesen, melde dich beim Verein: "
+        f"{settings.VEREIN_EMAIL}."
+    )
+    fr.append(
+        "Merci de ne plus rien virer. Si vous avez déjà effectué un virement, contactez "
+        f"l'association : {settings.VEREIN_EMAIL}."
+    )
+    return de, fr
+
+
 @shared_task
 def envoyer_email_commande_annulee(commande_id) -> None:
     try:
@@ -102,10 +131,11 @@ def envoyer_email_commande_annulee(commande_id) -> None:
     if not email or not email_module_actif("boutique"):
         return
     nr = commande.numero_commande
+    de, fr = _storno_text(commande)
     mail_de_fr(
         email,
-        (f"Bestellung {nr} storniert", ["Deine Bestellung wurde storniert."]),
-        (f"Commande {nr} annulée", ["Votre commande a été annulée."]),
+        (f"Bestellung {nr} storniert", [anrede("de", commande.membre), *de]),
+        (f"Commande {nr} annulée", [anrede("fr", commande.membre), *fr]),
         details=_details(commande),
         lien=f"/boutique?onglet=commandes&commande={commande.id}",
     )

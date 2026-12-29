@@ -66,13 +66,14 @@ def notifier_commande_confirmee(commande: Commande) -> None:
     )
 
 
-def notifier_commande_annulee(commande: Commande) -> None:
+def notifier_commande_annulee(commande: Commande, *, selbst: bool = False) -> None:
     """Appelée juste après qu'une commande soit passée à `annulee` (`CommandeViewSet.annuler` ou
-    `changer_statut`), ajouté le 2026-09-16 — uniquement quand ce n'est pas le client lui-même qui
-    vient d'annuler sa propre commande (voir views.py, même principe que
-    apps.adhesions.notifications.notifier_souscription_annulee)."""
+    `changer_statut`) ou expirée. L'email part toujours, comme preuve ; la notification in-app
+    seulement si ce n'est pas le client lui-même qui vient d'annuler (`selbst`)."""
     user = _destinataire(commande)
     envoyer_email_commande_annulee.delay(str(commande.id))
+    if selbst:
+        return
     notifier(
         user,
         TypeNotification.BOUTIQUE_COMMANDE_ANNULEE,
