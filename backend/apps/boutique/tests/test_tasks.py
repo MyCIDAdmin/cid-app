@@ -54,14 +54,28 @@ def test_envoyer_email_commande_confirmee_commande_introuvable_ne_leve_pas(mailo
     assert len(mailoutbox) == 0
 
 
-def test_envoyer_email_commande_annulee(mailoutbox):
-    membre = _membre_avec_compte()
-    commande = CommandeFactory(membre=membre, statut=StatutCommande.ANNULEE)
+@pytest.mark.parametrize(
+    ("felder", "de", "fr"),
+    [
+        ({}, "überweise nichts mehr", "ne plus rien virer"),
+        (
+            {"zahlung_bis": timezone.now() - timedelta(days=1)},
+            "Zahlungsfrist abgelaufen",
+            "délai de paiement est dépassé",
+        ),
+        ({"date_paiement_confirme": timezone.now()}, "Rückzahlung", "remboursement"),
+    ],
+)
+def test_envoyer_email_commande_annulee(mailoutbox, felder, de, fr):
+    commande = CommandeFactory(
+        membre=_membre_avec_compte(), statut=StatutCommande.ANNULEE, **felder
+    )
 
     envoyer_email_commande_annulee(str(commande.id))
 
     assert len(mailoutbox) == 1
-    assert "annulée" in mailoutbox[0].subject
+    assert "storniert" in mailoutbox[0].subject and "annulée" in mailoutbox[0].subject
+    assert de in mailoutbox[0].body and fr in mailoutbox[0].body
 
 
 def test_envoyer_email_commande_expediee_inclut_le_numero_de_suivi(mailoutbox):

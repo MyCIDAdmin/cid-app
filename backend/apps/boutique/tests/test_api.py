@@ -724,15 +724,19 @@ def test_annuler_commande_deja_expediee_refuse(api_client):
     assert resp.status_code == 400
 
 
-def test_annuler_sa_propre_commande_nest_pas_notifie(api_client):
-    """Ajouté le 2026-09-16 — pas besoin d'informer un client de sa propre action, voir
-    notifications.notifier_commande_annulee et views.CommandeViewSet.annuler."""
+def test_eigene_stornierung_mail_ja_glocke_nein(api_client, monkeypatch):
+    """Wer selbst storniert, bekommt die E-Mail als Beleg, aber keinen Hinweis in der Glocke."""
+    gesendet = []
+    monkeypatch.setattr(
+        "apps.boutique.notifications.envoyer_email_commande_annulee.delay", gesendet.append
+    )
     user, membre = _user_avec_membre(Role.MEMBRE, "m15b@example.de")
     commande = CommandeFactory(membre=membre, statut=StatutCommande.EN_ATTENTE)
 
     resp = _auth(api_client, user).post(_annuler_url(commande))
     assert resp.status_code == 200
     assert Notification.objects.filter(destinataire=user).count() == 0
+    assert gesendet == [str(commande.id)]
 
 
 def test_bureau_admin_annule_la_commande_dun_membre_le_notifie(api_client):

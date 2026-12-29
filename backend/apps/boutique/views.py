@@ -772,11 +772,11 @@ class CommandeViewSet(ModelViewSet):
             _restituer_bon_achat(commande)
             commande.statut = StatutCommande.ANNULEE
             commande.save(update_fields=["statut"])
-        # Notification (ajoutée le 2026-09-16) uniquement quand ce n'est pas le client lui-même
-        # qui vient d'annuler sa propre commande — voir notifications.notifier_commande_annulee.
+        # E-Mail immer (Wunsch vom 29.12.2026) ; Hinweis in der Glocke nur, wenn jemand anderes
+        # storniert hat.
         proprietaire_user = getattr(commande.membre, "user", None)
-        if proprietaire_user is not None and proprietaire_user.id != request.user.id:
-            notifier_commande_annulee(commande)
+        selbst = proprietaire_user is not None and proprietaire_user.id == request.user.id
+        notifier_commande_annulee(commande, selbst=selbst)
         return Response(self.get_serializer(commande).data)
 
     @action(detail=True, methods=["post"], url_path="changer-statut")
