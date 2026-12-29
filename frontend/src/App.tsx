@@ -13,6 +13,7 @@ import ArticlesCatalogueCotisationPage from "./pages/admin/ArticlesCatalogueCoti
 import AdminPartnerPage from "./pages/admin/AdminPartnerPage";
 import AngebotsvergleichPage from "./pages/admin/AngebotsvergleichPage";
 import AktivitaetPage from "./pages/admin/AktivitaetPage";
+import AdminDatenschutzPage from "./pages/admin/AdminDatenschutzPage";
 import GestionRolesPage from "./pages/admin/GestionRolesPage";
 import PartnerDetailPage from "./pages/admin/PartnerDetailPage";
 import InscriptionsEnAttentePage from "./pages/admin/InscriptionsEnAttentePage";
@@ -298,6 +299,16 @@ export default function App() {
             element={
               <RequireRole minRoleLevel={ROLE_LEVELS.super_admin}>
                 <AktivitaetPage />
+              </RequireRole>
+            }
+          />
+          {/* Datenschutz (2026-12-29) — App-Administrator ; der Finanzdirektor sieht nur die Vorgänge mit
+            aufbewahrtem Namen zu Zahlungen (Backend : apps.datenschutz.views). */}
+          <Route
+            path="/admin/datenschutz"
+            element={
+              <RequireRole minRoleLevel={ROLE_LEVELS.dir_financier}>
+                <AdminDatenschutzPage />
               </RequireRole>
             }
           />

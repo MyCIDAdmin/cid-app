@@ -377,7 +377,7 @@
             "loesung": "L'app a remarqué des opérations suspectes. L'administration de l'app vérifie et débloque sous « Activité », vue « Anomalies »."
           }
         ],
-        "uebung": "Réglez le filtre de statut sur « Acceptée » et lisez date et décision. Cela ne modifie rien."
+        "uebung": "Sur l'environnement de test, inscrivez un compte personnel « [ÜBUNG] Test Konto », confirmez l'e-mail et retrouvez l'entrée dans la liste."
       }
     ]
   },
@@ -4846,6 +4846,50 @@
       "La commission électorale examine les dossiers dans l'onglet « Vérification ». Chaque décision exige deux approbations.",
       "À partir de la campagne, les candidatures admises sont sous « Candidatures ». Le vote a lieu sous « Votes & Élections ».",
       "Après le vote, le résultat reste scellé jusqu'à ce que deux membres de la commission électorale l'approuvent. Tu le vois ensuite dans l'onglet « Résultat » avec le procès-verbal. Les recours contre l'éligibilité, le refus ou le résultat se déposent sous cinq jours ; ils sont confidentiels."
+    ]
+  },
+  "datenschutz": {
+    "titre": "Protection des données",
+    "intro": "Traiter les demandes de suppression et anonymiser des personnes sans perdre les rapports.",
+    "schritte": [
+      "Traiter les demandes en cours dans un délai d'un mois au plus.",
+      "Lire les remarques avant d'anonymiser : c'est irréversible.",
+      "Vérifier ensuite si le nom figure encore dans les textes d'autres personnes."
+    ],
+    "workflows": [
+      {
+        "id": "DSGVO-01",
+        "rollen": ["super_admin"],
+        "titre": "Anonymiser une personne",
+        "wann": "Quelqu'un demande la suppression de ses données, dans l'app, par e-mail ou oralement.",
+        "vorher": "Vous êtes certain que la demande vient de la personne elle-même. Les paiements et commandes en cours sont réglés.",
+        "schritte": [
+          "Sous « Administration » › « Système », ouvrir la page « Protection des données ».",
+          "Cliquer sur « Examiner » pour la demande ou trouver la personne avec la recherche.",
+          "Régler les obstacles et lire les remarques, par exemple sur les photos ou la famille.",
+          "Saisir le mot ANONYMISIEREN et cliquer sur « Anonymiser définitivement ».",
+          "Sous « Dossiers terminés », vérifier si le nom figure encore dans des textes."
+        ],
+        "erwartet": [
+          "Les demandes en cours s'affichent en haut avec leur délai.",
+          "L'examen montre ce qui sera supprimé et ce qui reste sans nom.",
+          "Sans obstacle, le champ pour le mot apparaît.",
+          "Le message « La personne a été anonymisée » s'affiche. La personne reçoit un dernier e-mail.",
+          "Si l'app trouve encore le nom, elle indique le domaine et le nombre."
+        ],
+        "danach": "Partout dans l'app, on lit « Ehemaliges Mitglied » (ancien membre). Le nom et l'adresse liés aux paiements sont chiffrés dans l'archive et supprimés automatiquement à la fin du délai.",
+        "fehler": [
+          {
+            "problem": "Le message « À régler d'abord » s'affiche.",
+            "loesung": "Confirmez ou annulez les paiements en attente dans le module « Paiements » et terminez les commandes en cours."
+          },
+          {
+            "problem": "Un nom est nécessaire pour un contrôle fiscal.",
+            "loesung": "Sous « Dossiers terminés », cliquer sur « Voir le nom » et indiquer le motif. L'administrateur de l'app et le directeur financier y ont accès."
+          }
+        ],
+        "uebung": "S'exercer uniquement sur l'environnement de test avec un compte personnel « [ÜBUNG] Test Konto ». L'anonymisation y est également définitive."
+      }
     ]
   }
 }

@@ -142,6 +142,8 @@ def envoyer_email_cid(
     anhaenge: list[tuple[str, bytes, str]] | None = None,
     fusszeile: str = "",
 ) -> int:
+    if destinataire.endswith(".invalid"):  # anonymisierte Person (apps.datenschutz)
+        return 0
     sujet = _betreff(sujet, textes)
     corps_texte, corps_html = construire_email_cid(
         sujet=sujet, textes=textes, lien=lien, fusszeile=fusszeile

@@ -267,10 +267,20 @@ class Membre(models.Model):
             .order_by("-numero_membre")
             .first()
         )
+        # Nummern anonymisierter Mitglieder nicht neu vergeben (apps.datenschutz).
+        from apps.datenschutz.models import Loeschvorgang
+
+        frei = (
+            Loeschvorgang.objects.filter(nummernstand__startswith=prefix)
+            .order_by("-nummernstand")
+            .values_list("nummernstand", flat=True)
+            .first()
+        )
+        hoechste = max(filter(None, (last.numero_membre if last else "", frei)), default="")
         next_seq = 1
-        if last:
+        if hoechste:
             try:
-                next_seq = int(last.numero_membre.rsplit("-", 1)[-1]) + 1
+                next_seq = int(hoechste.rsplit("-", 1)[-1]) + 1
             except ValueError:
                 next_seq = Membre.objects.filter(numero_membre__startswith=prefix).count() + 1
         return f"{prefix}{next_seq:03d}"

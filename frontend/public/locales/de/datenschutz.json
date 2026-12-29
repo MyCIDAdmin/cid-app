@@ -1,0 +1,118 @@
+{
+  "titel": "Datenschutz",
+  "intro": "Wer die Löschung seiner Daten verlangt, wird hier anonymisiert. Name und Kontaktdaten verschwinden, Zahlen und Historie bleiben.",
+  "intro_finanzen": "Hier findest du die Namen zu Zahlungen anonymisierter Personen, solange sie aufbewahrt werden müssen.",
+  "laden": "Wird geladen…",
+  "fehler": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  "abbrechen": "Abbrechen",
+  "pruefen": "Prüfen",
+  "erledigt_meldung": "Die Person wurde anonymisiert. Prüfe unten, ob ihr Name noch in Texten vorkommt.",
+  "restfunde": "Name oder E-Mail stehen noch in Texten, bitte von Hand prüfen:",
+  "archiv_bis": "Name zu Zahlungen gesperrt bis {{datum}}",
+  "offen": {
+    "titel": "Offene Anträge",
+    "leer": "Zurzeit gibt es keine Anträge.",
+    "frist": "Zu bearbeiten bis {{datum}}",
+    "ablehnen": "Ablehnen",
+    "ablehnen_frage": "Warum? Die Person bekommt den Grund per E-Mail."
+  },
+  "suche": {
+    "titel": "Person ohne Antrag anonymisieren",
+    "feld": "Name, E-Mail oder Mitgliedsnummer",
+    "leer": "Niemand gefunden."
+  },
+  "vorschlaege": {
+    "zeigen": "Ehemalige Mitglieder nach Ablauf der Frist anzeigen",
+    "hinweis": "Diese Personen sind seit mehr als 3 Jahren nicht mehr Mitglied und haben sich seitdem nicht angemeldet.",
+    "leer": "Niemand ist seit mehr als 3 Jahren ausgeschieden."
+  },
+  "person": {
+    "titel": "{{name}} anonymisieren",
+    "zuerst_klaeren": "Vorher zu klären:",
+    "beachten": "Bitte beachten:",
+    "wird_entfernt": "Wird entfernt",
+    "bleibt": "Bleibt ohne Namen",
+    "archiv": "Name und Anschrift zu den Zahlungen werden verschlüsselt bis {{datum}} aufbewahrt und danach automatisch gelöscht.",
+    "kein_archiv": "Es gibt keine Zahlungen, deshalb wird kein Name aufbewahrt.",
+    "grund": "Grund (optional, bitte ohne Namen)",
+    "wort": "Das lässt sich nicht rückgängig machen. Tippe {{wort}} ein:",
+    "ausfuehren": "Endgültig anonymisieren"
+  },
+  "entfernt": {
+    "stammdaten": "Name, Anschrift, Telefon, E-Mail, Ausweisnummern, Foto",
+    "konto": "Zugang zum Konto, Rollen, Einstellungen",
+    "nachrichten": "Private Nachrichten und Support-Texte",
+    "familie": "Angaben zu Kindern und Erwachsenen im Familienpaket, Nachweise",
+    "geraete": "Geräte, Passkeys, Telegram, Push, IP-Adressen"
+  },
+  "bleibt": {
+    "zahlungen": "Zahlungen, Bestellungen und Spenden",
+    "mitgliedschaft": "Mitgliedschaften und Anmeldungen",
+    "beitraege": "Öffentliche Beiträge und Fotos im Album",
+    "statistik": "Geburtsjahr, Geschlecht, Bundesland, Beitrittsmonat"
+  },
+  "hindernis": {
+    "schon_anonym": "Diese Person ist schon anonymisiert.",
+    "eigenes_konto": "Das eigene Konto kannst du nicht anonymisieren.",
+    "app_admin": "App-Administratoren müssen zuerst eine andere Rolle bekommen.",
+    "offene_zahlung": "Es gibt offene Zahlungen. Bestätige oder storniere sie.",
+    "offene_bestellung": "Es gibt eine laufende Bestellung im Shop. Schließe sie zuerst ab."
+  },
+  "hinweis": {
+    "aktive_mitgliedschaft": "Bezahlte laufende Mitgliedschaften, die damit enden: {{n}}",
+    "familie": "Personen im Familienpaket, die ihre Karte verlieren: {{n}}",
+    "kommende_anmeldungen": "Kommende Veranstaltungen oder Fahrten: {{n}}",
+    "kandidatur": "Kandidaturen in einer laufenden Wahl: {{n}}",
+    "fotos": "Hochgeladene Fotos, die sichtbar bleiben: {{n}}. Zeigen sie die Person, lösche sie im Album.",
+    "beitraege": "Öffentliche Beiträge, die ohne Namen bleiben: {{n}}. Prüfe, ob darin persönliche Angaben stehen.",
+    "gutscheine": "Gutscheine, die danach niemand mehr einlöst: {{n}}",
+    "rollen": "Zusätzliche Rollen, die entfallen: {{n}}",
+    "sektor": "Verantwortung für Sektoren, die neu zu vergeben ist: {{n}}"
+  },
+  "status": {
+    "beantragt": "Beantragt",
+    "anonymisiert": "Anonymisiert",
+    "abgelehnt": "Abgelehnt",
+    "zurueckgezogen": "Zurückgezogen"
+  },
+  "erledigt": {
+    "titel": "Erledigte Vorgänge",
+    "leer": "Noch keine Vorgänge."
+  },
+  "archiv": {
+    "oeffnen": "Name ansehen",
+    "frage": "Wofür brauchst du den Namen? Der Zugriff wird protokolliert."
+  },
+  "bereich": {
+    "communaute": "Neuigkeiten, Forum und Chats",
+    "projets": "Projekte",
+    "wahlen": "Wahlen",
+    "vote": "Abstimmungen",
+    "kalender": "Kalender",
+    "regionen": "Sektoren",
+    "reisen": "Reisen",
+    "support": "Support",
+    "evenements": "Veranstaltungen",
+    "finances": "Finanzen",
+    "cotisations": "Zahlungen",
+    "notifications": "Benachrichtigungen",
+    "partenaires": "Partner",
+    "membres": "Mitglieder",
+    "adhesions": "Mitgliedschaft",
+    "boutique": "Shop",
+    "umfragen": "Umfragen",
+    "uebersetzung": "Übersetzungen",
+    "aktivitaet": "Aktivität",
+    "accounts": "Konten"
+  },
+  "mein": {
+    "titel": "Meine Daten",
+    "hinweis": "Du kannst jederzeit verlangen, dass wir deine persönlichen Daten entfernen.",
+    "erklaerung": "Zur Datenschutzerklärung",
+    "beantragen": "Löschung beantragen",
+    "zurueckziehen": "Antrag zurückziehen",
+    "laeuft": "Dein Antrag ist eingegangen. Wir bearbeiten ihn bis {{datum}}.",
+    "frage_titel": "Löschung beantragen?",
+    "frage_text": "Dein Konto wird geschlossen und deine Mitgliedschaft endet. Das lässt sich danach nicht rückgängig machen. Bis zur Bearbeitung kannst du den Antrag zurückziehen."
+  }
+}

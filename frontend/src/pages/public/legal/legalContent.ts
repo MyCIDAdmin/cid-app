@@ -198,7 +198,7 @@ export const DATENSCHUTZ: ContenuBilingue = {
   de: {
     titre: "Datenschutzerklärung",
     untertitel: "Gemäß DSGVO (EU 2016/679) und BDSG",
-    stand: "Stand: Oktober 2026",
+    stand: "Stand: Dezember 2026",
     sections: [
       {
         titre: "1. Verantwortlicher und Kontakt",
@@ -237,12 +237,22 @@ export const DATENSCHUTZ: ContenuBilingue = {
       {
         titre: "3. Datenkategorien, Zwecke und Rechtsgrundlagen",
         absaetze: [
-          "3.1 Mitgliedsdaten: Für die Aufnahme und Verwaltung der Vereinsmitgliedschaft erheben und verarbeiten wir Vor- und Nachname, vollständige Postanschrift, E-Mail-Adresse, Geburtsdatum (zur Identifikation und Altersverifikation), Bankverbindung/IBAN (ausschließlich zum Einzug der Mitgliedsbeiträge) sowie Beitritts- und ggf. Austrittsdatum. Zweck: Mitgliederverwaltung, Kommunikation, Beitragseinzug, Einladung zu Mitgliederversammlungen, satzungsmäßige Pflichten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) und Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an ordnungsgemäßer Verwaltung).",
-          "3.2 Spenden und Online-Zahlungen: Für die Abwicklung von Spenden und Online-Zahlungen erheben wir Name und Anschrift, Zahlungsmethode und Transaktionsdaten (verschlüsselt übertragen), Spendenbetrag und -zeitpunkt, ggf. Verwendungszweck sowie die für Zuwendungsbestätigungen nach § 10b EStG erforderlichen Daten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO sowie Art. 6 Abs. 1 lit. c DSGVO (rechtliche Verpflichtung, z. B. § 147 AO, § 10b EStG).",
+          "3.1 Mitgliedsdaten: Für die Aufnahme und Verwaltung der Vereinsmitgliedschaft verarbeiten wir Vor- und Nachname, Geburtsdatum (Identifikation und Altersangebote), Geschlecht (freiwillig), Postanschrift, E-Mail-Adresse, Telefonnummer, Ausweis- oder Passnummer (erst bei der Mitgliedschaft, verschlüsselt gespeichert), auf Wunsch Herkunftsstadt und Gouvernorat in Tunesien sowie ein Profilbild, außerdem Mitgliedsnummer, gewähltes Angebot, Beitritts- und ggf. Austrittsdatum und bei ermäßigten Angeboten einen Nachweis (z. B. Studienbescheinigung). Kontodaten von Mitgliedern speichert die App nicht. Zweck: Mitgliederverwaltung, Kommunikation, Beiträge, Einladung zu Mitgliederversammlungen, satzungsmäßige Pflichten. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung), Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an ordnungsgemäßer Verwaltung) und für freiwillige Angaben Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).",
+          "3.2 Beiträge, Spenden und Bestellungen: Wir verarbeiten Name und Anschrift, Betrag, Zeitpunkt, Zahlungsart, Verwendungszweck und bei Bestellungen im Shop die Artikel und die Lieferadresse. Zahlen Sie per Überweisung oder PayPal, sehen wir außerdem die Angaben, die Ihre Bank oder PayPal uns zum Zahlungseingang übermittelt. Sie erhalten dazu E-Mails: eine Auftragsbestätigung mit den Zahlungsdaten, bei offenen Beträgen Erinnerungen und nach dem Zahlungseingang den Beleg. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO sowie Art. 6 Abs. 1 lit. c DSGVO (rechtliche Verpflichtung, z. B. § 147 AO, § 10b EStG).",
           "3.3 Websitenutzung: Beim Besuch von www.my-cid.de erfasst unser Server automatisch technische Daten (Server-Logfiles): IP-Adresse (nach 7 Tagen anonymisiert), Datum/Uhrzeit des Zugriffs, aufgerufene Datei, übertragene Datenmenge, HTTP-Statuscode, Browser/Betriebssystem und Referrer-URL. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (technischer Betrieb und Sicherheit). Logfiles werden spätestens nach 7 Tagen automatisch gelöscht.",
           "3.4 Kontaktaufnahme per E-Mail oder Kontaktformular: Wir erheben Ihre E-Mail-Adresse, weitere von Ihnen angegebene Kontaktdaten, den Inhalt Ihrer Nachricht und den Zeitpunkt der Kontaktaufnahme. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Löschung nach abschließender Bearbeitung, spätestens nach 2 Jahren.",
           "3.5 Vereinsveranstaltungen und Sportaktivitäten: Bei der Organisation von Vereinsveranstaltungen erheben wir Teilnehmerdaten (Name, Kontaktdaten und, soweit sportmedizinisch erforderlich, Gesundheitsdaten). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, für Gesundheitsdaten Art. 9 Abs. 2 lit. a DSGVO (ausdrückliche Einwilligung).",
           "3.6 Mitgliedskarte mit QR-Code: Auf Ihrer digitalen Mitgliedskarte (Bereich „Meine Mitgliedschaft“) zeigen wir einen QR-Code. Er enthält ausschließlich eine zufällig erzeugte Kennung, keine Personendaten. Wir speichern diese Kennung zusammen mit Ihrem Mitgliedsprofil. Beim Einlass zu einer Veranstaltung kann das Einlass-Personal den QR-Code scannen; angezeigt werden dann nur Ihr Name, das gebuchte Mitgliedschaftsangebot und die Gültigkeit der Mitgliedschaft, nichts davon wird gebucht oder weitergegeben. Speichern Sie die Karte über die Funktion „Karte als Bild speichern“, entsteht die Bilddatei auf Ihrem eigenen Gerät; sie enthält Ihren Namen, Ihre Mitgliedsnummer und den QR-Code, und Sie entscheiden, wem Sie sie zeigen oder senden. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaftsverhältnis) sowie Art. 6 Abs. 1 lit. f DSGVO (Zutrittskontrolle bei Vereinsveranstaltungen). Die Kennung wird mit der Mitgliedschaft gelöscht.",
+          "3.7 Konto, Anmeldung und Sicherheit: Für Ihr Konto speichern wir E-Mail-Adresse, Passwort (nur als Prüfwert, nicht lesbar), Sprache und Einstellungen. Ihre E-Mail-Adresse bestätigen Sie mit einem Code; danach ist das Konto aktiv. Bei der Registrierung prüft die App ohne Drittanbieter, ob ein Mensch das Formular ausfüllt: mit einem unsichtbaren Feld, der Ausfülldauer und einer kleinen Rechenaufgabe, die Ihr Browser im Hintergrund löst. Bei einem Passkey bleiben Fingerabdruck oder Gesicht auf Ihrem Gerät; wir speichern nur einen öffentlichen Schlüssel. Um Missbrauch zu erkennen, protokollieren wir Anmeldungen, fehlgeschlagene Versuche und Änderungen mit Zeitpunkt, IP-Adresse und Browserkennung, nie die Inhalte. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. f DSGVO (Sicherheit der App und der Mitgliederdaten).",
+          "3.8 Automatische Sperre: Fallen in kurzer Zeit ungewöhnlich viele Aktionen auf, etwa Löschungen, Exporte oder Zugriffe auf fremde Daten, sperrt die App das Konto vorsorglich. Eine Person im Verein prüft jede Kontosperre und hebt sie auf, wenn kein Missbrauch vorliegt. Sie erhalten dazu eine E-Mail und können uns jederzeit Ihre Sicht schildern. Bei vielen fehlgeschlagenen Anmeldungen kann eine IP-Adresse für 24 Stunden gesperrt werden. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.",
+          "3.9 Community, Chats und Fotos: Beiträge, Kommentare, Reaktionen, Tipps und Fotos, die Sie veröffentlichen, sind mit Ihrem Namen für andere Mitglieder sichtbar. Direktnachrichten speichern wir verschlüsselt. Fügen Sie ein GIF ein oder sehen Sie eines an, lädt Ihr Gerät es direkt von Giphy (USA); dabei wird Ihre IP-Adresse übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO, für freiwillige Inhalte Art. 6 Abs. 1 lit. a DSGVO.",
+          "3.10 Reisen, Fahrgemeinschaften und Tickets: Bei Reisen und Fahrten verarbeiten wir Ihre Teilnahme, Begleitpersonen, Treffpunkt, Unterkunft und geteilte Kosten, soweit Sie diese Angaben machen, bei Bedarf auch Ihr Geburtsdatum. Reisezeiten und Unterkunft sehen andere Teilnehmende nur, soweit Sie sie freigeben. Eintrittstickets enthalten einen QR-Code mit einer zufälligen Kennung; beim Einlass speichern wir, wann wie viele Personen eingetreten sind. Bei Veranstaltungen kann eine Karte von Google Maps eingebettet sein; beim Anzeigen erhält Google Ihre IP-Adresse. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. f DSGVO.",
+          "3.11 Abstimmungen und Wahlen: Damit niemand doppelt abstimmt, speichern wir, dass Sie teilgenommen haben. Bei geheimen Abstimmungen wird Ihre Stimme getrennt davon und ohne Ihren Namen gespeichert. Von Kandidierenden verarbeiten wir Foto, Vorstellung und Nachweise; die Nachweise sieht nur der Wahlausschuss. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.",
+          "3.12 Projekte und „Hilfe gesucht“: Bieten Sie Hilfe an oder melden Sie sich auf ein Gesuch, verarbeiten wir Ihre Nachricht, Verfügbarkeit und die Fähigkeiten, die Sie selbst angeben. Das Vereinsbüro und die Projektverantwortlichen sehen diese Angaben. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.",
+          "3.13 Kinder und weitere Personen: Melden Sie Kinder an, speichern wir Namen, Geburtsjahr, Beziehung, Angebot und Kartennummer sowie Ihre Einwilligung als sorgeberechtigte Person. Kinder erhalten kein eigenes Konto. Von weiteren Erwachsenen speichern wir Name, E-Mail-Adresse und Beziehung, um sie einzuladen; Mitglied werden sie erst nach eigener Zustimmung. Rechtsgrundlage: Art. 6 Abs. 1 lit. a und lit. b DSGVO.",
+          "3.14 Fan-Konto: Für ein Fan-Konto ohne Mitgliedschaft verarbeiten wir Name, E-Mail-Adresse, Sprache, Land oder Bundesland und auf Wunsch einen Standort sowie Ihre Anmeldungen zu Treffen. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO.",
+          "3.15 Support und Benachrichtigungen: Support-Anfragen speichern wir mit Ihrem Namen und dem Verlauf. Wir informieren Sie in der App und per E-Mail auf Deutsch und Französisch. Mitglieder erhalten an ihrem Geburtstag einen Gruß per E-Mail, den sie im Profil abschalten können. Verbinden Sie freiwillig Telegram, speichern wir Ihre Chat-Kennung und senden Ihnen nur Titel und Link. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und lit. f DSGVO, für Telegram Art. 6 Abs. 1 lit. a DSGVO.",
+          "3.16 Nutzungsstatistik: Wir zählen, welche Bereiche der App an welchem Tag genutzt werden. Gespeichert werden nur Zähler je Konto, keine Seitenaufrufe und keine Inhalte; ausgewertet werden ausschließlich Summen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Verbesserung der App).",
         ],
       },
       {
@@ -270,9 +280,15 @@ export const DATENSCHUTZ: ContenuBilingue = {
           "Wir setzen folgende Kategorien von Dienstleistern ein, mit denen wir Auftragsverarbeitungsverträge gemäß Art. 28 DSGVO abgeschlossen haben bzw. abschließen werden:",
         ],
         liste: [
-          "Webhosting-Anbieter (Betrieb der Website)",
-          "E-Mail-Dienste (Vereinskommunikation)",
-          "Zahlungsdienstleister (Online-Zahlungen und Spenden)",
+          "Hosting der App, der Datenbank und der Dateien: Railway Corporation (USA)",
+          "Versand von E-Mails: Brevo (Sendinblue SAS, Frankreich)",
+          "Übersetzung von Vereinstexten, wenn sie genutzt wird: DeepL SE (Deutschland)",
+        ],
+      },
+      {
+        titre: "",
+        absaetze: [
+          "Eigenständige Anbieter, die Daten nur erhalten, wenn Sie deren Funktion nutzen: PayPal (Zahlung), Telegram (Benachrichtigungen), Google Maps (eingebettete Karten), Giphy (GIFs) sowie Google, Apple oder Mozilla (Push).",
         ],
       },
       {
@@ -282,18 +298,29 @@ export const DATENSCHUTZ: ContenuBilingue = {
         ],
         liste: [
           "Mitgliedsdaten (aktiv): für die Dauer der Mitgliedschaft",
-          "Mitgliedsdaten (nach Austritt): 3 Jahre (Verjährungsfristen)",
+          "Mitgliedsdaten (nach Austritt): 3 Jahre (Verjährungsfristen), danach Anonymisierung",
           "Buchungsunterlagen, Zuwendungsbestätigungen: 10 Jahre gemäß § 147 AO",
           "Handels- und Geschäftsbriefe: 6 Jahre gemäß § 147 AO",
           "Server-Logfiles: max. 7 Tage",
           "E-Mail-Anfragen/Kontaktformulare: 2 Jahre nach Ende der Kommunikation",
           "Veranstaltungsdaten: 3 Jahre nach der Veranstaltung",
+          "Angaben zu Kindern und weiteren Personen: 1 Jahr nach Ende der Mitgliedschaftskampagne, danach Anonymisierung",
+          "Sicherheitsprotokoll der App: IP-Adresse und Browserkennung 90 Tage, Einträge zu Anmeldung und Konto 180 Tage, Einträge zur Verwaltung 2 Jahre",
+          "Nutzungsstatistik je Konto: höchstens 400 Tage",
+          "Nachweise von Kandidierenden: nach der vom Wahlausschuss festgelegten Frist, in der Regel 90 Tage nach Ende der Einspruchsfristen",
+        ],
+      },
+      {
+        titre: "Anonymisierung statt Löschung",
+        absaetze: [
+          "Verlangen Sie die Löschung Ihrer Daten, entfernen wir alles, was auf Sie hinweist: Name, Kontakt- und Ausweisdaten, Bild, Konto, Geräte, private Nachrichten, Nachweise sowie Angaben zu Ihrer Familie. Zahlungen, Mitgliedschaften und Anmeldungen bleiben ohne Bezug zu Ihrer Person erhalten, damit Berichte und Historie des Vereins stimmen. Dazu behalten wir nur Geburtsjahr, Geschlecht, Bundesland und Beitrittsmonat. Öffentliche Beiträge erscheinen unter „Ehemaliges Mitglied“; auf Wunsch entfernen wir auch diese.",
+          "Haben Sie etwas bezahlt, müssen wir Name und Anschrift zu diesen Zahlungen bis zum Ende der gesetzlichen Aufbewahrungsfrist behalten (Art. 17 Abs. 3 lit. b DSGVO). Sie liegen dann verschlüsselt und gesperrt; nur App-Administration und Finanzleitung können sie mit Angabe eines Grundes öffnen, und jeder Zugriff wird protokolliert. Nach Ablauf der Frist werden sie automatisch gelöscht.",
         ],
       },
       {
         titre: "7. Ihre Rechte nach der DSGVO (Art. 12–22)",
         absaetze: [
-          `Sie können Ihre Rechte jederzeit unter ${EMAIL} geltend machen. Wir bearbeiten Ihre Anfrage unverzüglich, spätestens innerhalb eines Monats (Art. 12 DSGVO).`,
+          `Sie können Ihre Rechte jederzeit unter ${EMAIL} geltend machen. Die Löschung können Sie auch in der App beantragen, unter „Mein Profil“ › „Einstellungen“ › „Meine Daten“. Wir bearbeiten Ihre Anfrage unverzüglich, spätestens innerhalb eines Monats (Art. 12 DSGVO).`,
           "Ihre Rechte im Einzelnen:",
         ],
         liste: [
@@ -321,13 +348,15 @@ export const DATENSCHUTZ: ContenuBilingue = {
           "SSL/TLS-Verschlüsselung der Datenübertragung auf unserer Website",
           "Zugriffsbeschränkungen auf personenbezogene Daten (Need-to-know-Prinzip)",
           "Regelmäßige Sicherheitsüberprüfungen unserer IT-Systeme",
-          "Passwortschutz und Zwei-Faktor-Authentifizierung für Vereinskonten",
+          "Passwortschutz, Passkeys und Zwei-Faktor-Authentifizierung für Vereinskonten",
+          "Verschlüsselte Speicherung von Ausweisnummern und Direktnachrichten",
+          "Schutz vor Bots und automatische Sperre bei verdächtigen Handlungen",
         ],
       },
       {
         titre: "9. Cookies und Tracking",
         absaetze: [
-          "Unsere Website verwendet ausschließlich technisch notwendige Cookies, die für den Betrieb der Website erforderlich sind. Ohne Ihre ausdrückliche Einwilligung werden keine Analyse-, Tracking- oder Marketing-Cookies gesetzt. Technisch notwendige Cookies werden nach Schließen der Browser-Sitzung nicht dauerhaft gespeichert (Session-Cookies) — hierfür ist gemäß § 25 Abs. 2 Nr. 2 TTDSG keine Einwilligung erforderlich. Sollten wir künftig optionale Cookies einführen, werden wir Ihre Einwilligung vorab einholen (Cookie-Banner gemäß § 25 Abs. 1 TTDSG).",
+          "Wir setzen keine Analyse-, Tracking- oder Marketing-Cookies. Die App speichert nur, was für ihren Betrieb nötig ist, im Speicher Ihres Browsers: die Anmeldung (bei „Angemeldet bleiben“ bis zur Abmeldung, sonst bis zum Schließen des Browsers), Sprache, Hell- oder Dunkelmodus, den Warenkorb und kleine Merker, etwa welche Hinweise Sie schon gelesen haben. Dafür ist keine Einwilligung erforderlich. Sie können diesen Speicher jederzeit in Ihrem Browser leeren. Sollten wir künftig optionale Cookies einführen, holen wir vorab Ihre Einwilligung ein.",
         ],
       },
       {
@@ -342,7 +371,7 @@ export const DATENSCHUTZ: ContenuBilingue = {
   fr: {
     titre: "Politique de confidentialité",
     untertitel: "Conformément au RGPD (UE 2016/679) et au BDSG",
-    stand: "Dernière mise à jour : octobre 2026",
+    stand: "Dernière mise à jour : décembre 2026",
     sections: [
       {
         titre: "1. Responsable du traitement et contact",
@@ -378,12 +407,22 @@ export const DATENSCHUTZ: ContenuBilingue = {
       {
         titre: "3. Catégories de données, finalités et bases légales",
         absaetze: [
-          "3.1 Données des membres : pour l'admission et la gestion de l'adhésion, nous collectons prénom et nom, adresse postale complète, adresse e-mail, date de naissance (identification et vérification de l'âge), coordonnées bancaires/IBAN (uniquement pour le prélèvement des cotisations) ainsi que les dates d'adhésion et, le cas échéant, de démission. Finalité : gestion des membres, communication, encaissement des cotisations, convocation aux assemblées générales, obligations statutaires. Base légale : art. 6 §1 b) RGPD (exécution du contrat) et art. 6 §1 f) RGPD (intérêt légitime à une gestion correcte).",
-          "3.2 Dons et paiements en ligne : pour le traitement des dons et des paiements en ligne, nous collectons nom et adresse complets, mode de paiement et données de transaction (transmises de façon chiffrée), montant et date du don, objet désigné le cas échéant, ainsi que les données nécessaires à l'émission des reçus fiscaux selon le § 10b EStG. Base légale : art. 6 §1 b) RGPD et art. 6 §1 c) RGPD (obligation légale, par ex. § 147 AO, § 10b EStG).",
+          "3.1 Données des membres : pour l'admission et la gestion de l'adhésion, nous traitons prénom et nom, date de naissance (identification et offres selon l'âge), sexe (facultatif), adresse postale, adresse e-mail, téléphone, numéro de carte d'identité ou de passeport (seulement lors de l'adhésion, stocké chiffré), et si vous le souhaitez ville d'origine et gouvernorat en Tunisie ainsi qu'une photo de profil, ainsi que le numéro de membre, l'offre choisie, les dates d'adhésion et de départ et, pour les offres réduites, un justificatif (par ex. certificat de scolarité). L'application n'enregistre pas les coordonnées bancaires des membres. Finalité : gestion des membres, communication, cotisations, convocation aux assemblées générales, obligations statutaires. Base légale : art. 6 §1 b) RGPD (exécution du contrat), art. 6 §1 f) RGPD (intérêt légitime à une gestion correcte) et, pour les données facultatives, art. 6 §1 a) RGPD (consentement).",
+          "3.2 Cotisations, dons et commandes : nous traitons nom et adresse, montant, date, mode de paiement, référence et, pour les commandes de la boutique, les articles et l'adresse de livraison. Si vous payez par virement ou PayPal, nous voyons aussi les informations que votre banque ou PayPal nous transmet avec le paiement. Vous recevez des e-mails à ce sujet : une confirmation avec les informations de paiement, des rappels pour les montants ouverts et le reçu après réception du paiement. Base légale : art. 6 §1 b) RGPD et art. 6 §1 c) RGPD (obligation légale, par ex. § 147 AO, § 10b EStG).",
           "3.3 Utilisation du site : lors de la visite de www.my-cid.de, notre serveur enregistre automatiquement des données techniques (fichiers journaux) : adresse IP (anonymisée après 7 jours), date et heure d'accès, fichier consulté, volume transféré, code de statut HTTP, navigateur/système d'exploitation et URL de provenance. Base légale : art. 6 §1 f) RGPD (fonctionnement technique et sécurité). Les journaux sont supprimés automatiquement après 7 jours maximum.",
           "3.4 Contact par e-mail ou formulaire de contact : nous collectons votre adresse e-mail, les autres coordonnées que vous fournissez, le contenu de votre message et la date du contact. Base légale : art. 6 §1 f) RGPD. Suppression après traitement final, au plus tard après 2 ans.",
           "3.5 Événements et activités sportives de l'association : lors de l'organisation d'événements, nous collectons les données des participants (nom, coordonnées et, si nécessaire d'un point de vue médico-sportif, données de santé). Base légale : art. 6 §1 b) RGPD, et pour les données de santé, art. 9 §2 a) RGPD (consentement explicite).",
           "3.6 Carte de membre avec code QR : sur votre carte de membre numérique (espace « Mon adhésion »), nous affichons un code QR. Il ne contient qu'un identifiant généré aléatoirement, aucune donnée personnelle. Nous enregistrons cet identifiant avec votre profil de membre. À l'entrée d'un événement, le personnel de contrôle peut scanner le code QR ; seuls s'affichent alors votre nom, l'offre d'adhésion souscrite et la validité de l'adhésion, rien n'est enregistré comme réservation ni transmis. Si vous utilisez la fonction « Enregistrer la carte en image », le fichier est créé sur votre propre appareil ; il contient votre nom, votre numéro de membre et le code QR, et vous décidez à qui le montrer ou l'envoyer. Base légale : art. 6 §1 b) RGPD (relation d'adhésion) et art. 6 §1 f) RGPD (contrôle d'accès aux événements de l'association). L'identifiant est supprimé avec l'adhésion.",
+          "3.7 Compte, connexion et sécurité : pour votre compte, nous enregistrons l'adresse e-mail, le mot de passe (uniquement sous forme d'empreinte, illisible), la langue et les paramètres. Vous confirmez votre adresse e-mail avec un code ; le compte est ensuite actif. Lors de l'inscription, l'application vérifie sans prestataire tiers qu'une personne remplit le formulaire : avec un champ invisible, la durée de saisie et un petit calcul effectué par votre navigateur en arrière-plan. Avec une clé d'accès, l'empreinte ou le visage reste sur votre appareil ; nous n'enregistrons qu'une clé publique. Pour détecter les abus, nous consignons les connexions, les échecs et les modifications avec la date, l'adresse IP et l'identifiant du navigateur, jamais les contenus. Base légale : art. 6 §1 b) et f) RGPD (sécurité de l'application et des données des membres).",
+          "3.8 Blocage automatique : si un nombre inhabituel d'opérations est constaté en peu de temps, par exemple des suppressions, des exports ou des accès à des données d'autrui, l'application bloque le compte par précaution. Une personne de l'association vérifie chaque blocage de compte et le lève s'il n'y a pas d'abus. Vous recevez un e-mail et pouvez à tout moment nous donner votre point de vue. En cas de nombreux échecs de connexion, une adresse IP peut être bloquée pendant 24 heures. Base légale : art. 6 §1 f) RGPD.",
+          "3.9 Communauté, discussions et photos : les publications, commentaires, réactions, pronostics et photos que vous publiez sont visibles avec votre nom pour les autres membres. Les messages directs sont stockés chiffrés. Si vous insérez ou affichez un GIF, votre appareil le charge directement depuis Giphy (États-Unis) ; votre adresse IP est alors transmise. Base légale : art. 6 §1 b) RGPD et, pour les contenus facultatifs, art. 6 §1 a) RGPD.",
+          "3.10 Voyages, covoiturage et billets : pour les voyages et trajets, nous traitons votre participation, les accompagnants, le point de rendez-vous, l'hébergement et les frais partagés, dans la mesure où vous les indiquez, et si nécessaire votre date de naissance. Les autres participants ne voient vos horaires et votre hébergement que si vous les partagez. Les billets contiennent un code QR avec un identifiant aléatoire ; à l'entrée, nous enregistrons quand et combien de personnes sont entrées. Une carte Google Maps peut être intégrée aux événements ; lors de l'affichage, Google reçoit votre adresse IP. Base légale : art. 6 §1 b) et f) RGPD.",
+          "3.11 Votes et élections : pour que personne ne vote deux fois, nous enregistrons votre participation. Lors des votes secrets, votre voix est enregistrée séparément et sans votre nom. Pour les candidats, nous traitons photo, présentation et justificatifs ; seule la commission électorale voit les justificatifs. Base légale : art. 6 §1 b) RGPD.",
+          "3.12 Projets et « Aide recherchée » : si vous proposez votre aide ou répondez à une demande, nous traitons votre message, vos disponibilités et les compétences que vous indiquez vous-même. Le bureau et les responsables de projet voient ces informations. Base légale : art. 6 §1 b) RGPD.",
+          "3.13 Enfants et autres personnes : si vous inscrivez des enfants, nous enregistrons nom, année de naissance, lien, offre et numéro de carte ainsi que votre consentement en tant que titulaire de l'autorité parentale. Les enfants n'ont pas de compte. Pour les autres adultes, nous enregistrons nom, adresse e-mail et lien afin de les inviter ; ils ne deviennent membres qu'après avoir donné leur accord. Base légale : art. 6 §1 a) et b) RGPD.",
+          "3.14 Compte fan : pour un compte fan sans adhésion, nous traitons nom, adresse e-mail, langue, pays ou Land et, si vous le souhaitez, un lieu, ainsi que vos inscriptions aux rencontres. Base légale : art. 6 §1 a) RGPD.",
+          "3.15 Support et notifications : nous enregistrons les demandes au support avec votre nom et l'historique. Nous vous informons dans l'application et par e-mail, en allemand et en français. Les membres reçoivent un e-mail pour leur anniversaire, désactivable dans le profil. Si vous reliez volontairement Telegram, nous enregistrons votre identifiant de discussion et n'envoyons que le titre et un lien. Base légale : art. 6 §1 b) et f) RGPD, pour Telegram art. 6 §1 a) RGPD.",
+          "3.16 Statistiques d'utilisation : nous comptons quelles rubriques de l'application sont utilisées quel jour. Seuls des compteurs par compte sont enregistrés, ni pages consultées ni contenus ; seules des sommes sont analysées. Base légale : art. 6 §1 f) RGPD (amélioration de l'application).",
         ],
       },
       {
@@ -410,9 +449,15 @@ export const DATENSCHUTZ: ContenuBilingue = {
           "Nous faisons appel aux catégories de prestataires suivantes, avec lesquelles nous avons conclu ou conclurons des accords de sous-traitance conformément à l'art. 28 RGPD :",
         ],
         liste: [
-          "Hébergeur du site web",
-          "Services de messagerie (communication associative)",
-          "Prestataires de paiement (paiements en ligne et dons)",
+          "Hébergement de l'application, de la base de données et des fichiers : Railway Corporation (États-Unis)",
+          "Envoi des e-mails : Brevo (Sendinblue SAS, France)",
+          "Traduction de textes de l'association, si elle est utilisée : DeepL SE (Allemagne)",
+        ],
+      },
+      {
+        titre: "",
+        absaetze: [
+          "Prestataires indépendants qui ne reçoivent des données que si vous utilisez leur fonction : PayPal (paiement), Telegram (notifications), Google Maps (cartes intégrées), Giphy (GIF) ainsi que Google, Apple ou Mozilla (push).",
         ],
       },
       {
@@ -422,18 +467,29 @@ export const DATENSCHUTZ: ContenuBilingue = {
         ],
         liste: [
           "Données des membres (actifs) : pour la durée de l'adhésion",
-          "Données des membres (après démission) : 3 ans (délais de prescription)",
+          "Données des membres (après démission) : 3 ans (délais de prescription), puis anonymisation",
           "Pièces comptables, reçus de dons : 10 ans selon § 147 AO",
           "Correspondance commerciale : 6 ans selon § 147 AO",
           "Journaux du serveur : 7 jours maximum",
           "Demandes par e-mail/formulaire de contact : 2 ans après la fin de la communication",
           "Données d'événements : 3 ans après l'événement",
+          "Informations sur les enfants et autres personnes : 1 an après la fin de la campagne d'adhésion, puis anonymisation",
+          "Journal de sécurité de l'application : adresse IP et identifiant du navigateur 90 jours, entrées sur la connexion et le compte 180 jours, entrées sur l'administration 2 ans",
+          "Statistiques d'utilisation par compte : 400 jours au plus",
+          "Justificatifs des candidats : selon le délai fixé par la commission électorale, en général 90 jours après la fin des délais de recours",
+        ],
+      },
+      {
+        titre: "Anonymisation plutôt que suppression",
+        absaetze: [
+          "Si vous demandez la suppression de vos données, nous retirons tout ce qui permet de vous identifier : nom, coordonnées, numéros de pièce d'identité, photo, compte, appareils, messages privés, justificatifs et informations sur votre famille. Les paiements, adhésions et inscriptions sont conservés sans lien avec vous, afin que les rapports et l'historique de l'association restent exacts. Pour cela, nous ne gardons que l'année de naissance, le sexe, le Land et le mois d'adhésion. Vos publications apparaissent sous « Ehemaliges Mitglied » (ancien membre) ; nous les retirons aussi sur demande.",
+          "Si vous avez effectué un paiement, nous devons conserver le nom et l'adresse liés à ces paiements jusqu'à la fin du délai légal de conservation (art. 17 §3 b) RGPD). Ils sont alors chiffrés et bloqués ; seules l'administration de l'application et la direction financière peuvent les consulter en indiquant un motif, et chaque accès est consigné. À la fin du délai, ils sont supprimés automatiquement.",
         ],
       },
       {
         titre: "7. Vos droits selon le RGPD (art. 12 à 22)",
         absaetze: [
-          `Vous pouvez exercer vos droits à tout moment en nous contactant à ${EMAIL}. Nous traiterons votre demande sans délai, au plus tard dans un délai d'un mois (art. 12 RGPD).`,
+          `Vous pouvez exercer vos droits à tout moment en nous contactant à ${EMAIL}. Vous pouvez aussi demander la suppression dans l'application, sous « Mon profil » › « Paramètres » › « Mes données ». Nous traiterons votre demande sans délai, au plus tard dans un délai d'un mois (art. 12 RGPD).`,
           "Vos droits en détail :",
         ],
         liste: [
@@ -461,13 +517,15 @@ export const DATENSCHUTZ: ContenuBilingue = {
           "Chiffrement SSL/TLS de la transmission des données sur notre site",
           "Restrictions d'accès aux données personnelles (principe du besoin d'en connaître)",
           "Contrôles de sécurité réguliers de nos systèmes informatiques",
-          "Protection par mot de passe et authentification à deux facteurs pour les comptes associatifs",
+          "Mot de passe, clés d'accès et authentification à deux facteurs pour les comptes associatifs",
+          "Stockage chiffré des numéros de pièce d'identité et des messages directs",
+          "Protection contre les robots et blocage automatique en cas d'opérations suspectes",
         ],
       },
       {
         titre: "9. Cookies et traceurs",
         absaetze: [
-          "Notre site utilise uniquement des cookies techniquement nécessaires au fonctionnement du site. Aucun cookie d'analyse, de suivi ou marketing n'est déposé sans votre consentement explicite. Les cookies techniquement nécessaires ne sont pas conservés au-delà de la session de navigation (cookies de session) — aucun consentement n'est requis pour ceux-ci selon le § 25 al. 2 n° 2 TTDSG. Si nous introduisons à l'avenir des cookies optionnels, nous recueillerons votre consentement préalable (bandeau cookies selon § 25 al. 1 TTDSG).",
+          "Nous n'utilisons aucun cookie d'analyse, de suivi ou de marketing. L'application n'enregistre dans la mémoire de votre navigateur que ce qui est nécessaire à son fonctionnement : la connexion (jusqu'à la déconnexion si vous choisissez « Rester connecté », sinon jusqu'à la fermeture du navigateur), la langue, le mode clair ou sombre, le panier et de petits repères, par exemple les conseils déjà lus. Aucun consentement n'est requis pour cela. Vous pouvez vider cette mémoire à tout moment dans votre navigateur. Si nous introduisons un jour des cookies facultatifs, nous demanderons votre accord au préalable.",
         ],
       },
       {

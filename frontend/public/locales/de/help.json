@@ -377,7 +377,7 @@
             "loesung": "Die App hat verdächtige Handlungen bemerkt. Die App-Administration prüft und gibt frei unter „Aktivität“, Ansicht „Auffälligkeiten“."
           }
         ],
-        "uebung": "Setze den Statusfilter auf „Angenommen“ und lies Datum und Entscheidung. Das ändert nichts."
+        "uebung": "Registriere auf der Testumgebung ein eigenes Konto „[ÜBUNG] Test Konto“, bestätige die E-Mail und finde den Eintrag in der Liste wieder."
       }
     ]
   },
@@ -4846,6 +4846,50 @@
       "Der Wahlausschuss prüft die Dossiers im Reiter „Prüfverfahren“. Jede Entscheidung braucht zwei Zustimmungen.",
       "Ab der Kampagne findest du die zugelassenen Kandidaturen unter „Kandidaturen“. Abgestimmt wird unter „Abstimmungen & Wahlen“.",
       "Nach der Wahl bleibt das Ergebnis verschlossen, bis zwei Mitglieder des Wahlausschusses es freigeben. Danach siehst du es im Reiter „Ergebnis“ mit dem Protokoll. Einsprüche gegen Wählbarkeit, Ablehnung oder Ergebnis legst du innerhalb von fünf Tagen ein; sie sind vertraulich."
+    ]
+  },
+  "datenschutz": {
+    "titre": "Datenschutz",
+    "intro": "Löschanträge bearbeiten und Personen anonymisieren, ohne Berichte zu verlieren.",
+    "schritte": [
+      "Offene Anträge spätestens innerhalb eines Monats bearbeiten.",
+      "Vor dem Anonymisieren die Hinweise lesen: Es lässt sich nicht rückgängig machen.",
+      "Danach prüfen, ob der Name noch in Texten anderer Personen vorkommt."
+    ],
+    "workflows": [
+      {
+        "id": "DSGVO-01",
+        "rollen": ["super_admin"],
+        "titre": "Eine Person anonymisieren",
+        "wann": "Jemand verlangt die Löschung seiner Daten, in der App, per E-Mail oder mündlich.",
+        "vorher": "Du weißt sicher, dass die Anfrage von der Person selbst kommt. Offene Zahlungen und Bestellungen sind erledigt.",
+        "schritte": [
+          "Unter „Verwaltung“ › „System“ die Seite „Datenschutz“ öffnen.",
+          "Beim Antrag „Prüfen“ klicken oder die Person über die Suche finden.",
+          "Hindernisse klären und Hinweise lesen, zum Beispiel zu Fotos oder zur Familie.",
+          "Das Wort ANONYMISIEREN eintippen und „Endgültig anonymisieren“ klicken.",
+          "Unter „Erledigte Vorgänge“ nachsehen, ob der Name noch in Texten steht."
+        ],
+        "erwartet": [
+          "Oben stehen die offenen Anträge mit Frist.",
+          "Die Prüfung zeigt, was entfernt wird und was ohne Namen bleibt.",
+          "Ohne Hindernisse erscheint das Feld für das Wort.",
+          "Es erscheint „Die Person wurde anonymisiert“. Die Person bekommt eine letzte E-Mail.",
+          "Findet die App den Namen noch, nennt sie Bereich und Anzahl."
+        ],
+        "danach": "In der App steht überall „Ehemaliges Mitglied“. Name und Anschrift zu Zahlungen liegen verschlüsselt im Archiv und werden nach Ablauf der Frist automatisch gelöscht.",
+        "fehler": [
+          {
+            "problem": "Es steht „Vorher zu klären“.",
+            "loesung": "Bestätige oder storniere die offenen Zahlungen im Modul „Zahlungen“ und schließe laufende Bestellungen ab."
+          },
+          {
+            "problem": "Bei einer Steuerprüfung wird ein Name gebraucht.",
+            "loesung": "Unter „Erledigte Vorgänge“ auf „Name ansehen“ klicken und den Grund angeben. Das können App-Administrator und Finanzdirektor."
+          }
+        ],
+        "uebung": "Übe nur auf der Testumgebung mit einem eigenen Konto „[ÜBUNG] Test Konto“. Auch dort ist die Anonymisierung endgültig."
+      }
     ]
   }
 }

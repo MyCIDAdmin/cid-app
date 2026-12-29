@@ -126,6 +126,7 @@ class TypeNotification(models.TextChoices):
         "Anomalie dans le journal d'activité"
     )
     AKTIVITAET_BERICHT = "aktivitaet_bericht", _("Rapport mensuel d'activité")
+    DATENSCHUTZ = "datenschutz", _("Protection des données")
     AKTIVITAET_REVIEW = "aktivitaet_review", _("Revue trimestrielle des droits")
     # Support (Release 33)
     SUPPORT_TICKET_NEU = "support_ticket_neu", _("Nouveau ticket de support")

@@ -48,6 +48,7 @@
 import {
   IconBuildingBank,
   IconActivityHeartbeat,
+  IconShieldLock,
   IconAdjustments,
   IconBellRinging,
   IconBroadcast,
@@ -188,7 +189,13 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
     "/admin/fan-club-logos",
     "/admin/configuration-site",
   ],
-  system: ["/admin/roles", "/admin/einstellungen", "/admin/notifications", "/admin/aktivitaet"],
+  system: [
+    "/admin/roles",
+    "/admin/einstellungen",
+    "/admin/notifications",
+    "/admin/aktivitaet",
+    "/admin/datenschutz",
+  ],
 };
 
 // Icône représentative par groupe (mode rail replié uniquement, voir docstring de module) — un
@@ -459,6 +466,14 @@ export const NAV_ITEMS: NavItem[] = [
     icon: IconActivityHeartbeat,
     group: "administration",
     minRoleLevel: ROLE_LEVELS.super_admin,
+  },
+  // Datenschutz (2026-12-29) — Löschanträge und Anonymisierung ; Finanzdirektor : nur Archiv.
+  {
+    to: "/admin/datenschutz",
+    labelKey: "nav.datenschutz",
+    icon: IconShieldLock,
+    group: "administration",
+    minRoleLevel: ROLE_LEVELS.dir_financier,
   },
   // Zentrale Einstellungen (2026-10-20) — App-Administrator, wie /admin/roles hors matrice.
   {

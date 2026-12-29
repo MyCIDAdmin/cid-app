@@ -65,6 +65,7 @@ LOCAL_APPS = [
     "apps.umfragen",
     "apps.kalender",
     "apps.aktivitaet",
+    "apps.datenschutz",
     "apps.rbac",
     "apps.uebersetzung",
     "apps.partenaires",
@@ -429,6 +430,9 @@ DEEPL_API_KEY = os.environ.get("DEEPL_API_KEY", "")
 # Anschrift des Vereins (Fußzeile von Bekanntmachungen und Aushang), z. B. "Musterstraße 1 · 12345
 # Musterstadt". Nur über die Umgebung gesetzt, nie im Code.
 VEREIN_ANSCHRIFT = os.environ.get("VEREIN_ANSCHRIFT", "")
+# Datenschutz (apps.datenschutz) : Aufbewahrung wie in der Datenschutzerklärung genannt.
+ZAHLUNGSARCHIV_JAHRE = int(os.environ.get("ZAHLUNGSARCHIV_JAHRE", 10))
+EHEMALIGE_AUFBEWAHRUNG_JAHRE = int(os.environ.get("EHEMALIGE_AUFBEWAHRUNG_JAHRE", 3))
 VEREIN_EMAIL = os.environ.get("VEREIN_EMAIL", "info@clubistesindeutschland.org")
 # GIFs im Chat (GIPHY über unseren Server) — ohne Schlüssel bleibt die GIF-Auswahl ausgeblendet.
 GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
