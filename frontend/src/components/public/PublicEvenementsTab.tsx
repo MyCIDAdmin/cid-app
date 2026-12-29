@@ -216,9 +216,9 @@ function MesAnmeldungenSection() {
       {inscriptionsQuery.data?.results.map((inscription) => (
         <div
           key={inscription.id}
-          className="flex items-center justify-between rounded-cid-lg bg-bg-primary p-3 shadow-sm"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-cid-lg bg-bg-primary p-3 shadow-sm"
         >
-          <div>
+          <div className="min-w-0 flex-1 basis-52">
             <div className="text-sm font-bold text-text-primary">
               {inscription.evenement_detail?.titre ?? t("evenement_inconnu")}
             </div>
@@ -248,7 +248,7 @@ function MesAnmeldungenSection() {
               <InscriptionFristHinweis inscription={inscription} />
             </div>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex flex-wrap gap-2">
             {inscription.statut === "en_attente_paiement" && (
               <button
                 type="button"

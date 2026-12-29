@@ -615,7 +615,7 @@ export default function AdminEventsPage() {
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-text-primary">{t("admin.titre")}</h1>
         {!afficherFormulaire && (
           <button
@@ -660,8 +660,8 @@ export default function AdminEventsPage() {
       <div className="space-y-2">
         {evenementsQuery.data?.results.map((evenement) => (
           <div key={evenement.id} className="rounded-cid-lg bg-bg-primary p-3 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
                 {/* Miniature de l'image actuelle (retour utilisateur du 2026-09-28) — permet de
                     vérifier qu'un envoi précédent a bien été pris en compte, sans devoir rouvrir
                     la Startseite publique pour le savoir. */}
@@ -672,8 +672,8 @@ export default function AdminEventsPage() {
                     className="h-10 w-14 shrink-0 rounded-cid object-cover"
                   />
                 )}
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-sm font-bold text-text-primary">{evenement.titre}</span>
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
@@ -696,7 +696,7 @@ export default function AdminEventsPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex flex-wrap items-center gap-1 lg:shrink-0 lg:gap-2">
                 <input
                   type="file"
                   accept="image/*"
@@ -762,13 +762,13 @@ export default function AdminEventsPage() {
               </div>
             </div>
             {imageEnAttente?.evenementId === evenement.id && (
-              <div className="mt-2 flex items-center gap-3 rounded-cid border border-text-tertiary/20 bg-bg-secondary p-2">
+              <div className="mt-2 flex flex-wrap items-center gap-3 rounded-cid border border-text-tertiary/20 bg-bg-secondary p-2">
                 <img
                   src={imageEnAttente.previewUrl}
                   alt={t("admin.image_apercu_alt") ?? ""}
                   className="h-12 w-16 shrink-0 rounded-cid object-cover"
                 />
-                <p className="flex-1 truncate text-xs text-text-secondary">
+                <p className="min-w-0 flex-1 basis-32 truncate text-xs text-text-secondary">
                   {imageEnAttente.fichier.name}
                 </p>
                 <button

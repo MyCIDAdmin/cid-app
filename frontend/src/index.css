@@ -20,6 +20,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ein Raster ohne eigene Spalten (z. B. "grid md:grid-cols-2" auf dem Handy) würde sonst so breit
+   wie sein breitester Inhalt und liefe über den Rahmen hinaus. Jede grid-cols-Klasse geht vor. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /*
  * Jetons de couleur — thème clair (défaut) et sombre (demande utilisateur du 2026-09-16,
  * "Button zu Wechseln zwischen Dunkel und Hell Modus"). tailwind.config.js pointe ses couleurs

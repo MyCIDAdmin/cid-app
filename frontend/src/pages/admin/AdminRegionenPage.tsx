@@ -195,9 +195,9 @@ function RegionKarte({
             </li>
           ))}
         </ul>
-        <form onSubmit={standortHinzufuegen} className="flex gap-2">
+        <form onSubmit={standortHinzufuegen} className="flex flex-wrap gap-2">
           <input
-            className={`${FELD} flex-1`}
+            className={`${FELD} min-w-0 flex-1`}
             value={standortName}
             maxLength={100}
             onChange={(e) => setStandortName(e.target.value)}
@@ -270,9 +270,9 @@ export default function AdminRegionenPage() {
         </p>
       )}
 
-      <form onSubmit={regionAnlegen} className="mb-4 flex gap-2">
+      <form onSubmit={regionAnlegen} className="mb-4 flex flex-wrap gap-2">
         <input
-          className={`${FELD} flex-1`}
+          className={`${FELD} min-w-0 flex-1`}
           value={neuerName}
           maxLength={80}
           onChange={(e) => setNeuerName(e.target.value)}

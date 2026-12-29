@@ -494,7 +494,7 @@ export default function AdminProjetsPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-text-primary">{t("admin.titre")}</h1>
         {!afficherFormulaire && (
           <button
@@ -537,12 +537,10 @@ export default function AdminProjetsPage() {
       <div className="space-y-2">
         {projetsQuery.data?.results.map((projet) => (
           <div key={projet.id} className="rounded-cid-lg bg-bg-primary p-3 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-bold text-text-primary">
-                    {projet.titre}
-                  </span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className=" text-sm font-bold text-text-primary">{projet.titre}</span>
                   <StatutProjetBadge statut={projet.statut} />
                   <SichtbarkeitBadge sichtbarkeit={projet.sichtbarkeit} afficherPublie />
                   {(projet.nb_teilprojekte ?? 0) > 0 && (
@@ -564,7 +562,7 @@ export default function AdminProjetsPage() {
                   {projet.montant_collecte} € · {projet.nb_contributeurs}
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex flex-wrap items-center gap-1 lg:shrink-0 lg:gap-2">
                 <button
                   type="button"
                   onClick={() => setProjetRapport(projet)}

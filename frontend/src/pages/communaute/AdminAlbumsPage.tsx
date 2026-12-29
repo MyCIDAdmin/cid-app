@@ -427,10 +427,10 @@ export default function AdminAlbumsPage() {
       <div className="space-y-2">
         {albumsQuery.data?.results.map((album) => (
           <div key={album.id} className="rounded-cid-lg bg-bg-primary p-3 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate text-sm font-bold text-text-primary">{album.nom}</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className=" text-sm font-bold text-text-primary">{album.nom}</span>
                   <span
                     className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                       album.oeffentlich
@@ -457,7 +457,7 @@ export default function AdminAlbumsPage() {
                   </div>
                 )}
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex flex-wrap items-center gap-1 lg:shrink-0 lg:gap-2">
                 <Link
                   to={`/albums/${album.id}`}
                   className="rounded-cid px-3 py-1 text-xs font-medium text-text-secondary hover:bg-bg-secondary"

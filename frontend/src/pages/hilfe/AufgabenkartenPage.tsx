@@ -39,8 +39,8 @@ function KartenAnsicht({
       id={druck ? undefined : `karte-${kartenSchluessel("", karte).replace(/[^\w-]+/g, "-")}`}
       className="karte rounded-lg border border-text-tertiary/20 bg-bg-secondary p-4 text-sm"
     >
-      <header className="mb-2 flex items-start justify-between gap-3">
-        <div>
+      <header className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1 basis-40 break-words">
           <p className="text-[11px] font-semibold uppercase text-text-tertiary">
             {t(`${bereich}.titre`)}
             {karte.id ? ` · ${karte.id}` : ""}
