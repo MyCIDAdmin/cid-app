@@ -11,12 +11,14 @@ const vorteil = {
 
 describe("vorteilText", () => {
   const vorher = i18n.language;
-  afterEach(() => void i18n.changeLanguage(vorher));
+  afterEach(() => {
+    i18n.language = vorher;
+  });
 
-  it("zeigt den Vorteil in der gewählten Sprache, sonst das Original", async () => {
-    await i18n.changeLanguage("fr");
+  it("zeigt den Vorteil in der gewählten Sprache, sonst das Original", () => {
+    i18n.language = "fr";
     expect(vorteilText(vorteil)).toBe("Carte");
-    await i18n.changeLanguage("de");
+    i18n.language = "de";
     expect(vorteilText(vorteil)).toBe("Karte");
   });
 
