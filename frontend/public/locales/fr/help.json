@@ -4933,5 +4933,47 @@
         "uebung": "S'exercer uniquement sur l'environnement de test avec un compte personnel « [ÜBUNG] Test Konto ». L'anonymisation y est également définitive."
       }
     ]
+  },
+  "verein": {
+    "titre": "Notre association",
+    "intro": "Organigramme avec tâches et postes à pourvoir, et « À propos ».",
+    "schritte": [
+      "Cliquez sur une case pour voir toutes les tâches.",
+      "Saisissez un mot-clé, par exemple « billets » : les responsables sont mis en évidence.",
+      "Les cases en pointillés sont des postes à pourvoir. Vous pouvez y postuler.",
+      "Si vous figurez dans l'organigramme, choisissez en haut qui voit votre nom et votre photo."
+    ]
+  },
+  "organigramm": {
+    "titre": "Gérer l'organigramme",
+    "intro": "Gérer la structure, les personnes, les tâches et les postes à pourvoir.",
+    "schritte": [
+      "Avec « Ajouter une case » ou le signe plus, créez un pôle, une fonction ou un poste à pourvoir.",
+      "Vérifiez dans « Aperçu » ce que voient le public et les personnes connectées.",
+      "Cliquez sur « Publier ». Les nouvelles personnes reçoivent un message et décident pour leur nom et leur photo.",
+      "60 jours avant la fin d'un mandat, l'application envoie un rappel au bureau."
+    ],
+    "workflows": [
+      {
+        "id": "ORGA-01",
+        "rollen": ["bureau_admin", "super_admin"],
+        "titre": "Publier et pourvoir un poste",
+        "wann": "Une fonction ou une tâche est vacante.",
+        "schritte": [
+          "Cliquez sur le signe plus du pôle concerné et choisissez « Poste à pourvoir ».",
+          "Saisissez le titre et les tâches, puis cliquez sur « Enregistrer et publier ».",
+          "Cliquez sur « Publier ».",
+          "Sous « Projets », onglet « Aide recherchée », acceptez une candidature.",
+          "Dans l'organigramme, modifiez la case, cliquez sur « Attribuer à … », enregistrez et publiez."
+        ],
+        "erwartet": [
+          "La fenêtre « Nouvelle case » est ouverte.",
+          "La case est en pointillés et marquée comme annoncée.",
+          "Les membres voient le poste sous « Notre association ».",
+          "La case indique « Candidature acceptée ».",
+          "La personne figure dans l'organigramme et est invitée à donner son accord."
+        ]
+      }
+    ]
   }
 }

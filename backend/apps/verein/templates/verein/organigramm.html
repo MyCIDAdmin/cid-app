@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{% if fr %}fr{% else %}de{% endif %}">
+<head><meta charset="utf-8"><title>Organigramm – Clubistes in Deutschland e.V.</title>
+<style>
+  @page { size: {{ breite }}mm 2000mm; margin: 10mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; color: #1f1f1f; margin: 0; }
+  h1 { font-size: 17pt; margin: 0; color: #b4141e; }
+  .unter { color: #666; margin: 1mm 0 6mm; font-size: 9pt; }
+  .kopf .kasten { width: 78mm; margin: 0 auto; text-align: center; }
+  .kopf .kasten .foto { float: none; margin: 0 auto 1.5mm; }
+  .kopf .kasten ul { text-align: left; }
+  .linie { width: 0; height: 6mm; border-left: .5mm solid #b9b2ae; margin: 0 auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 3mm 0; table-layout: fixed; }
+  td { vertical-align: top; padding: 0 0 6mm; }
+  .kasten { border: .35mm solid #d8d2ce; border-radius: 2.5mm; padding: 2.5mm 3mm; background: #fff; overflow: hidden; }
+  .kasten.bereich { background: #fbeeee; border-color: #e6bfc1; }
+  .kasten.frei { border-style: dashed; border-color: #b4141e; background: #fffdfb; }
+  .foto { float: left; width: 13mm; height: 13mm; border-radius: 50%; margin: 0 2.5mm 1mm 0; }
+  .initialen { background: #b4141e; color: #fff; text-align: center; line-height: 13mm; font-weight: bold; }
+  .titel { font-weight: bold; font-size: 9.5pt; }
+  .name { margin-top: .5mm; }
+  .klein { font-size: 7.5pt; color: #666; margin-top: .5mm; }
+  .frei-text { color: #b4141e; font-size: 8pt; margin-top: .5mm; }
+  ul { clear: both; margin: 1.5mm 0 0; padding-left: 4mm; font-size: 7.8pt; color: #444; }
+  .kinder { margin-left: 3mm; border-left: .5mm solid #b9b2ae; padding: 2.5mm 0 0 3mm; }
+  .kind { margin-bottom: 2.5mm; }
+  footer { border-top: .3mm solid #ddd; padding-top: 2mm; color: #777; font-size: 7.5pt; }
+</style></head>
+<body>
+  <h1>{% if fr %}Organigramme{% else %}Organigramm{% endif %}</h1>
+  <p class="unter">Clubistes in Deutschland e.V.{% if entwurf %} · {% if fr %}Brouillon{% else %}Entwurf{% endif %}{% endif %}</p>
+  <div class="kopf">{% for k in kopf %}{% if not forloop.first %}<div class="linie"></div>{% endif %}{% include "verein/_kasten.html" %}{% endfor %}</div>
+  {% if kopf and reihen %}<div class="linie"></div>{% endif %}
+  {% for reihe in reihen %}<table><tr>{% for k in reihe %}<td>{% if k %}{% include "verein/_ast.html" %}{% endif %}</td>{% endfor %}</tr></table>{% endfor %}
+  <footer>{% if fr %}État au{% else %}Stand:{% endif %} {{ stand|date:"d.m.Y" }} · mycid.org</footer>
+</body></html>

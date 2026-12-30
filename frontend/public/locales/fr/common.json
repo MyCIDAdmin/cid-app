@@ -45,7 +45,9 @@
     "offene_auffaelligkeiten_other": "{{count}} anomalies ouvertes",
     "zahlungskorrekturen": "Corrections de paiement",
     "zahlungsverbindungen": "Coordonnées de paiement",
-    "datenschutz": "Protection des données"
+    "datenschutz": "Protection des données",
+    "verein": "Notre association",
+    "organigramm": "Organigramme"
   },
   "nav_groupe": {
     "general": "Général",

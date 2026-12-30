@@ -1,0 +1,2 @@
+{% include "verein/_kasten.html" %}
+{% if k.kinder %}<div class="kinder">{% for kind in k.kinder %}<div class="kind">{% include "verein/_ast.html" with k=kind %}</div>{% endfor %}</div>{% endif %}

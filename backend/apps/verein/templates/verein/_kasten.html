@@ -1,0 +1,8 @@
+<div class="kasten {{ k.art }}">
+  {% if k.foto %}<img class="foto" src="{{ k.foto }}" alt="">{% elif k.initialen %}<div class="foto initialen">{{ k.initialen }}</div>{% endif %}
+  <div class="titel">{{ k.titel }}</div>
+  {% if k.name %}<div class="name">{{ k.name }}</div>{% endif %}
+  {% if k.art == "frei" %}<div class="frei-text">{% if fr %}Poste à pourvoir{% else %}Freie Stelle{% endif %}</div>{% endif %}
+  {% if k.vertretung %}<div class="klein">{% if fr %}Suppléance : {% else %}Vertretung: {% endif %}{{ k.vertretung }}</div>{% endif %}
+  {% if k.aufgaben %}<ul>{% for a in k.aufgaben %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+</div>

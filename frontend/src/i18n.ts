@@ -50,6 +50,7 @@ i18n
       "tickets",
       "zentral",
       "tour",
+      "verein",
     ],
     defaultNS: "common",
     backend: {

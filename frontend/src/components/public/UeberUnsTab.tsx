@@ -18,14 +18,17 @@
  */
 import { useTranslation } from "react-i18next";
 
+import OrganigrammAnzeige from "../verein/OrganigrammAnzeige";
+
 const VALEURS = ["leidenschaft", "gemeinschaft", "kultur", "exzellenz"] as const;
 const KENNZAHLEN = ["meistertitel", "pokalsiege", "caf"] as const;
 
-export default function UeberUnsTab() {
+/** `ohneOrganigramm` : auf „Unser Verein“ hat es seinen eigenen Reiter. */
+export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigramm?: boolean }) {
   const { t } = useTranslation("public");
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="mb-10 text-center">
         <div className="mb-6 flex items-center justify-center gap-6 sm:gap-10">
           <img
@@ -85,6 +88,12 @@ export default function UeberUnsTab() {
           ))}
         </div>
       </section>
+
+      {!ohneOrganigramm && (
+        <div className="mb-10">
+          <OrganigrammAnzeige oeffentlich leerVerbergen />
+        </div>
+      )}
 
       {/* Contact */}
       <section className="rounded-cid-lg bg-bg-primary p-5 text-center shadow-sm">

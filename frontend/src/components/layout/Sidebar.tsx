@@ -76,6 +76,7 @@ import {
   IconMessages,
   IconMailCog,
   IconMapPin,
+  IconSitemap,
   IconMessageCircle2,
   IconNews,
   IconPhoto,
@@ -186,6 +187,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
   community: [
     "/admin/quiz",
     "/admin/albums",
+    "/admin/organigramm",
     "/admin/regionen",
     "/admin/fan-club-logos",
     "/admin/configuration-site",
@@ -268,6 +270,8 @@ export const NAV_ITEMS: NavItem[] = [
     group: "general",
     module: "kalender",
   },
+  // Unser Verein (30.12.2026) : Organigramm und „Über uns“, für jedes Konto.
+  { to: "/verein", labelKey: "nav.verein", icon: IconSitemap, group: "general" },
   // Regionen (Release 26) : offen für jedes Konto (auch Fans), Details prüft das Backend.
   {
     to: "/regionen",
@@ -552,6 +556,13 @@ export const NAV_ITEMS: NavItem[] = [
     pageSlug: "page_fan_club_logos", // Matrix der Rollenverwaltung (seit 2026-10-12)
   },
   // Regionen-Struktur (Release 26) : nur App Admin (Backend IsSuperAdmin).
+  {
+    to: "/admin/organigramm",
+    labelKey: "nav.organigramm",
+    icon: IconSitemap,
+    group: "administration",
+    pageSlug: "page_organigramm", // Startwert : Bureau Admin
+  },
   {
     to: "/admin/regionen",
     labelKey: "nav.admin_regionen",

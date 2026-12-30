@@ -48,6 +48,8 @@ weasyprint==62.3
 # attribute 'transform' au premier write_pdf() (constaté en préparant AHM-17). 0.11.0 est la
 # dernière version compatible.
 pydyf==0.11.0
+# Organigramm als PNG (PDF-Seite rendern) ; reine Wheels, keine Systempakete.
+pypdfium2==5.16.1
 reportlab==4.2.2
 openpyxl==3.1.5
 

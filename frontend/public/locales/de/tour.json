@@ -264,6 +264,14 @@
     "datenschutz": {
       "titel": "Datenschutz",
       "text": "Hier bearbeitest du Löschanträge. Personen werden anonymisiert, Zahlungen und Historie bleiben erhalten."
+    },
+    "verein": {
+      "titel": "Unser Verein",
+      "text": "Hier siehst du, wer im Verein wofür zuständig ist. Auf freie Stellen kannst du dich direkt melden."
+    },
+    "a_organigramm": {
+      "titel": "Organigramm",
+      "text": "Hier pflegst du den Aufbau des Vereins. Sichtbar werden Änderungen erst mit „Veröffentlichen“."
     }
   },
   "hinweise_zusatz": {

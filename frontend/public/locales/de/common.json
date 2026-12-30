@@ -45,7 +45,9 @@
     "offene_auffaelligkeiten_other": "{{count}} offene Auffälligkeiten",
     "zahlungskorrekturen": "Zahlungskorrekturen",
     "zahlungsverbindungen": "Zahlungsverbindungen",
-    "datenschutz": "Datenschutz"
+    "datenschutz": "Datenschutz",
+    "verein": "Unser Verein",
+    "organigramm": "Organigramm"
   },
   "nav_groupe": {
     "general": "Allgemein",

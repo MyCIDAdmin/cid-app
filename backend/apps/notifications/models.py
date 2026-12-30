@@ -146,6 +146,7 @@ class TypeNotification(models.TextChoices):
     REISE_FRIST = "reise_frist", _("Date limite d'une décision de voyage proche")
     REISE_INFO = "reise_info", _("Information importante d'un voyage")
     REISE_AUFGABE = "reise_aufgabe", _("Tâche de voyage assignée")
+    ORGANIGRAMM = "organigramm", _("Organigramme de l'association")
 
 
 class Notification(models.Model):
