@@ -65,6 +65,8 @@ export interface Zahlungskorrektur {
   entschieden_von_name: string;
   entschieden_am: string | null;
   entscheidung_grund: string;
+  /** Eigene Bestätigung binnen 24 Stunden zurückgenommen, ohne zweite Person. */
+  sofort?: boolean;
   eigene: boolean;
   darf_entscheiden: boolean;
 }

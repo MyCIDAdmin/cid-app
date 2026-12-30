@@ -52,6 +52,8 @@ export interface Cotisation {
   teil_bezahlt?: string;
   /** Eine Korrektur dieser Zahlung wartet auf die Genehmigung. */
   korrektur_offen?: boolean;
+  /** Selbst in den letzten 24 Stunden bestätigt : Zurücksetzen gilt ohne zweite Person. */
+  sofort_ruecksetzbar?: boolean;
   created_at: string;
   updated_at: string;
 }

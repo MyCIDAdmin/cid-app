@@ -35,6 +35,7 @@ from rest_framework.pagination import CursorPagination
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from apps.cotisations import bestaetigungen
 from apps.cotisations.models import HistoriqueStatutCotisation, ModePaiement, StatutCotisation
 from apps.cotisations.notifications import notifier_paiement_confirme
 from apps.membres.models import StatutMembre
@@ -357,6 +358,7 @@ class EvenementViewSet(ModelViewSet):
                 nouveau_statut=StatutCotisation.PAYEE,
                 modifie_par=getattr(user, "membre", None),
             )
+            bestaetigungen.merken("cotisation", cotisation.pk, user)
             notifier_paiement_confirme(cotisation)
             # notifier_paiement_confirme fait passer l'Inscription à "confirmee" en base (voir
             # apps.cotisations.notifications) mais via une instance chargée séparément

@@ -536,6 +536,7 @@ def _registrierung(email, token=""):
         "password": "Password123!",
         "langue_preferee": "de",
         "consentement_rgpd": True,
+        "volljaehrig": True,
         "prenom": "Nora",
         "nom": "Muster",
         "date_naissance": "1990-05-12",

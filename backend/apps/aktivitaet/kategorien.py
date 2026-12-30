@@ -139,6 +139,18 @@ AKTIONEN = {
         "Tous les appareils déconnectés par l'utilisateur",
     ),
     "register": ("konto", "info", "Registrierung", "Inscription"),
+    "geburtsdatum_angegeben": (
+        "konto",
+        "info",
+        "Geburtsdatum angegeben",
+        "Date de naissance indiquée",
+    ),
+    "geburtsdatum_berichtigt": (
+        "konto",
+        "wichtig",
+        "Geburtsdatum berichtigt",
+        "Date de naissance corrigée",
+    ),
     "register_fan": ("konto", "info", "Registrierung als Fan", "Inscription comme supporter"),
     "rencontre_ajoutee": (
         "kalender",

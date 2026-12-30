@@ -85,7 +85,8 @@
     "vorschau_name": "Ton nom",
     "letzte_mitgliedschaft": "Ta dernière adhésion",
     "basis_plus": "Tous les avantages de {{name}}, et en plus :",
-    "basis_alle": "Tous les avantages de {{name}}"
+    "basis_alle": "Tous les avantages de {{name}}",
+    "kind_hinweis": "Les enfants n'ont pas de compte. Finalisez d'abord votre propre adhésion, puis inscrivez votre enfant sous « Étendre mon adhésion »."
   },
   "historique": {
     "titre": "Historique d'adhésion",

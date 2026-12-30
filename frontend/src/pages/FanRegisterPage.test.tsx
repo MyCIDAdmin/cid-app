@@ -39,7 +39,9 @@ const OPTIONEN = {
   ],
 };
 
-function fuelleFormular() {
+function fuelleFormular(geboren = "1990-05-12") {
+  fireEvent.input(screen.getByLabelText("register.date_naissance"), { target: { value: geboren } });
+  fireEvent.click(screen.getByLabelText("alter.bestaetigung"));
   fireEvent.input(screen.getByLabelText("register.prenom"), { target: { value: "Sami" } });
   fireEvent.input(screen.getByLabelText("register.nom"), { target: { value: "Ben Ali" } });
   fireEvent.input(screen.getByLabelText("register.email"), { target: { value: "fan@x.de" } });
@@ -59,6 +61,15 @@ describe("FanRegisterPage", () => {
     vi.mocked(authApi.resendRegistrationCode)
       .mockReset()
       .mockResolvedValue({ message: "neu gesendet" });
+  });
+
+  it("lehnt eine Anmeldung unter 18 Jahren ab", async () => {
+    renderWithProviders(<FanRegisterPage />);
+    fuelleFormular(`${new Date().getFullYear() - 15}-01-01`);
+    fireEvent.click(screen.getByLabelText("fan.consentement"));
+    fireEvent.click(screen.getByText("fan.submit"));
+    expect(await screen.findByText("alter.registrierung_unter_18")).toBeInTheDocument();
+    expect(regionenApi.registriereFan).not.toHaveBeenCalled();
   });
 
   it("verlangt die Einwilligung", async () => {
@@ -108,6 +119,8 @@ describe("FanRegisterPage", () => {
           email: "fan@x.de",
           prenom: "Sami",
           consentement_rgpd: true,
+          date_naissance: "1990-05-12",
+          volljaehrig: true,
           standort: null,
         }),
       ),

@@ -229,6 +229,9 @@ export interface FanRegistrierung {
   password: string;
   prenom: string;
   nom: string;
+  /** Mindestalter 18, vom Server geprüft. */
+  date_naissance: string;
+  volljaehrig: true;
   langue_preferee: "fr" | "de" | "ar";
   pays?: string;
   land_de?: string;

@@ -48,7 +48,7 @@ export default function KorrekturKarte({ korrektur: k }: { korrektur: Zahlungsko
           </p>
         </div>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${FARBE[k.status]}`}>
-          {t(`korrektur.status.${k.status}`)}
+          {t(k.sofort ? "korrektur.status.sofort" : `korrektur.status.${k.status}`)}
         </span>
       </div>
 

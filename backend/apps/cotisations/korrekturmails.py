@@ -119,6 +119,35 @@ def korrektur_beantragt(k, empfaenger) -> None:
         )
 
 
+def sofort_zurueckgesetzt(k, empfaenger) -> None:
+    """Zur Kenntnis : jemand hat die eigene Bestätigung innerhalb von 24 Stunden zurückgenommen."""
+    von = _name(k.beantragt_von)
+    for user in empfaenger:
+        notifier(
+            user,
+            TypeNotification.COTISATION_PAIEMENT_ATTENTE,
+            titre="Zahlung zurückgesetzt",
+            message=f"{von}: {k.bezeichnung}. {k.begruendung}"[:500],
+            lien=SEITE,
+        )
+        _mail(
+            user.email,
+            (
+                "Zahlung zurückgesetzt",
+                [f"{von} hat die eigene Zahlungsbestätigung zurückgenommen. Du musst nichts tun."],
+            ),
+            (
+                "Paiement remis en attente",
+                [f"{von} a annulé sa propre confirmation de paiement. Vous n'avez rien à faire."],
+            ),
+            lien=SEITE,
+            details=(
+                [("Zahlung", k.bezeichnung), ("Begründung", k.begruendung)],
+                [("Paiement", k.bezeichnung), ("Motif", k.begruendung)],
+            ),
+        )
+
+
 def korrektur_entschieden(k) -> None:
     ja = k.status == KorrekturStatus.GENEHMIGT
     notifier(
@@ -151,6 +180,15 @@ def mitglied_informieren(k, objekt) -> None:
             f"Il reste {_euro(offen)} à régler. Ce qui dépend du paiement est inactif d'ici là.",
             "Ce n'est pas exact ? Répondez-nous avec le justificatif de paiement.",
         ]
+        if k.sofort:
+            de[0] = (
+                "wir haben deine Zahlung aus Versehen bestätigt. Sie ist noch nicht (vollständig) "
+                "eingegangen. Hast du schon einen Beleg bekommen, gilt er nicht."
+            )
+            fr[0] = (
+                "nous avons confirmé votre paiement par erreur. Il n'a pas encore été reçu (en "
+                "totalité). Si vous avez déjà reçu un reçu, il n'est pas valable."
+            )
         titel = ("Zahlung wieder offen", "Paiement de nouveau ouvert")
         user = getattr(p.membre, "user", None)
         franzoesisch = getattr(user, "langue_preferee", "") == "fr"

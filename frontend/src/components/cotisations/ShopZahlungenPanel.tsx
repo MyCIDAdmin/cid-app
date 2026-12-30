@@ -178,6 +178,7 @@ export default function ShopZahlungenPanel() {
                             betrag={c.montant_du}
                             teilBezahlt={c.teil_bezahlt}
                             korrekturOffen={c.korrektur_offen}
+                            sofort={c.sofort_ruecksetzbar}
                             zustand={aConfirmer ? "offen" : "bezahlt"}
                             modes={MODES_CONFIRMATION.map((m) => ({
                               wert: m,

@@ -28,13 +28,14 @@ import BrandLogo from "../components/ui/BrandLogo";
 import { useEinladung } from "../hooks/useAdhesions";
 import { useMensch } from "../hooks/useMensch";
 import { BUNDESLANDER } from "../types/membre";
+import { istVolljaehrig } from "../utils/alter";
 import { extractApiErrorMessage } from "../utils/apiError";
 
 const registerSchema = z
   .object({
     prenom: z.string().min(1),
     nom: z.string().min(1),
-    date_naissance: z.string().min(1),
+    date_naissance: z.string().min(1).refine(istVolljaehrig, "unter_18"),
     sexe: z.enum(["homme", "femme", "non_renseigne"]),
     cin: z.string().optional(),
     passeport: z.string().optional(),
@@ -50,6 +51,7 @@ const registerSchema = z
     confirmPassword: z.string().min(1),
     langue_preferee: z.enum(["fr", "de", "ar"]),
     consentement_rgpd: z.literal(true),
+    volljaehrig: z.literal(true),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ["confirmPassword"],
@@ -146,6 +148,7 @@ export default function RegisterPage() {
       // Zod ne l'autorise qu'après coche — cast nécessaire pour la valeur
       // par défaut réelle du champ non contrôlé.
       consentement_rgpd: false as unknown as true,
+      volljaehrig: false as unknown as true,
     },
   });
 
@@ -172,6 +175,7 @@ export default function RegisterPage() {
         password: values.password,
         langue_preferee: values.langue_preferee,
         consentement_rgpd: true as const,
+        volljaehrig: true as const,
         prenom: values.prenom,
         nom: values.nom,
         date_naissance: values.date_naissance,
@@ -313,7 +317,14 @@ export default function RegisterPage() {
                   label={t("register.date_naissance")}
                   htmlFor="date_naissance"
                   requis
-                  erreur={errors.date_naissance && t("register.error_champ_requis")}
+                  erreur={
+                    errors.date_naissance &&
+                    t(
+                      errors.date_naissance.message === "unter_18"
+                        ? "alter.registrierung_unter_18"
+                        : "register.error_champ_requis",
+                    )
+                  }
                 >
                   <input
                     id="date_naissance"
@@ -489,6 +500,15 @@ export default function RegisterPage() {
               >
                 {t("register.lire_datenschutzhinweis")}
               </button>
+              <label className="mt-2 flex items-start gap-2 text-xs text-text-secondary">
+                <input type="checkbox" className="mt-0.5 accent-ca" {...register("volljaehrig")} />
+                {t("alter.bestaetigung")}
+              </label>
+              {errors.volljaehrig && (
+                <span className="mt-1 block text-xs text-status-dangerText">
+                  {t("alter.bestaetigung_fehlt")}
+                </span>
+              )}
               <label className="mt-2 flex items-start gap-2 text-xs text-text-secondary">
                 <input
                   type="checkbox"

@@ -571,7 +571,8 @@
       "offen": "En attente",
       "genehmigt": "Approuvée",
       "abgelehnt": "Refusée",
-      "zurueckgezogen": "Retirée"
+      "zurueckgezogen": "Retirée",
+      "sofort": "Annulée par soi-même"
     },
     "beantragt_von": "Demandée par {{name}} le {{datum}}",
     "entschieden_von": "Traitée par {{name}} le {{datum}}",
@@ -587,6 +588,10 @@
     "seite_text": "Vérifiez les modifications de paiements confirmés. Vos propres demandes sont toujours approuvées par une autre personne.",
     "offene": "En attente d'approbation",
     "keine_offen": "Aucune correction en attente.",
-    "entschiedene": "Déjà traitées"
+    "entschiedene": "Déjà traitées",
+    "knopf_sofort": "Annuler la confirmation",
+    "erklaerung_sofort": "Vous avez confirmé ce paiement vous-même au cours des dernières 24 heures. L'annulation est donc immédiate, sans seconde personne. Les finances et les administrateurs sont informés.",
+    "sofort_senden": "Remettre en attente",
+    "sofort_fertig": "Terminé. Le paiement est de nouveau « En attente », le membre reçoit un e-mail."
   }
 }

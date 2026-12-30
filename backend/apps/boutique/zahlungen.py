@@ -30,6 +30,7 @@ def zahlung_offen(commande: Commande) -> bool:
 
 
 def bestaetige_bestellung(commande: Commande, *, datum=None, mode="", von=None) -> None:
+    from apps.cotisations import bestaetigungen
     from apps.cotisations.teilzahlungen import zeitpunkt
 
     from .notifications import beleg_nach_zahlung
@@ -48,6 +49,7 @@ def bestaetige_bestellung(commande: Commande, *, datum=None, mode="", von=None) 
             "statut",
         ]
     )
+    bestaetigungen.merken("commande", commande.pk, von)
     beleg_nach_zahlung(commande)
     # Nach einer Korrektur können noch (teilweise eingelöste) Gutscheine bestehen.
     if not BonAchat.objects.filter(commande_origine=commande, statut=StatutBonAchat.ACTIF).exists():

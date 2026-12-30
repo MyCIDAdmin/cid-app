@@ -2,7 +2,10 @@
 
 Beantragen darf, wer die Zahlung bestätigen darf. Genehmigen darf, wer auf der Matrix-Seite
 `page_zahlungskorrekturen` schreiben kann, aber nie die Person, die den Antrag gestellt hat (auch
-nicht der App-Administrator). Erst die Genehmigung ändert etwas."""
+nicht der App-Administrator). Erst die Genehmigung ändert etwas.
+
+Ausnahme : Wer eine Zahlung selbst versehentlich bestätigt hat, setzt sie innerhalb von 24 Stunden
+ohne zweite Person zurück. Alle, die sonst genehmigen, werden informiert."""
 
 from decimal import Decimal
 
@@ -15,7 +18,7 @@ from apps.accounts.services import users_role_at_least
 from apps.rbac.models import NiveauAcces
 from apps.rbac.services import has_admin_page_access
 
-from . import korrekturmails, ruecknahme, teilzahlungen
+from . import bestaetigungen, korrekturmails, ruecknahme, teilzahlungen
 from .models import (
     HinweisQuelle,
     HistoriqueStatutCotisation,
@@ -170,11 +173,20 @@ def beantragen(quelle: str, objekt_id, daten: dict, von) -> Zahlungskorrektur:
                 beantragt_von=von,
                 **daten,
             )
+            k.sofort = daten["aktion"] == KorrekturAktion.ZURUECKSETZEN and bool(
+                bestaetigungen.eigene_frische(quelle, [objekt.pk], von)
+            )
+            if k.sofort:
+                _anwenden(k, objekt, von)
     except IntegrityError:
         raise ValidationError(
             {"objekt": "Für diese Zahlung wartet schon eine Korrektur auf die Genehmigung."}
         )
-    korrekturmails.korrektur_beantragt(k, genehmigende(ohne=von))
+    if k.sofort:
+        korrekturmails.sofort_zurueckgesetzt(k, genehmigende(ohne=von))
+        korrekturmails.mitglied_informieren(k, objekt)
+    else:
+        korrekturmails.korrektur_beantragt(k, genehmigende(ohne=von))
     return k
 
 
@@ -234,12 +246,18 @@ def genehmigen(k: Zahlungskorrektur, user) -> Zahlungskorrektur:
                     )
                 }
             )
-        k.folgen = _folgen(k.quelle, objekt, k.aktion, vorschau=False)
-        _ausfuehren(k, objekt)
-        _entschieden(k, KorrekturStatus.GENEHMIGT, user)
+        _anwenden(k, objekt, user)
     korrekturmails.korrektur_entschieden(k)
     korrekturmails.mitglied_informieren(k, objekt)
     return k
+
+
+def _anwenden(k: Zahlungskorrektur, objekt, user) -> None:
+    k.folgen = _folgen(k.quelle, objekt, k.aktion, vorschau=False)
+    _ausfuehren(k, objekt)
+    if k.aktion in ZIEL:
+        bestaetigungen.vergessen(k.quelle, k.objekt_id)
+    _entschieden(k, KorrekturStatus.GENEHMIGT, user)
 
 
 def _ausfuehren(k: Zahlungskorrektur, objekt) -> None:

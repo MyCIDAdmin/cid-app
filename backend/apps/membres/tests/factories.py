@@ -17,7 +17,7 @@ class MembreFactory(DjangoModelFactory):
 
     prenom = factory.Faker("first_name")
     nom = factory.Faker("last_name")
-    date_naissance = factory.Faker("date_of_birth", minimum_age=16, maximum_age=80)
+    date_naissance = factory.Faker("date_of_birth", minimum_age=18, maximum_age=80)
     sexe = Sexe.NON_RENSEIGNE
     email = factory.LazyAttribute(lambda o: f"{o.prenom}.{o.nom}@example.de".lower())
     telephone = "+49 170 1234567"

@@ -375,5 +375,20 @@
       "bots": "{{n}} inscriptions de robots refusées",
       "registrierungen": "{{n}} inscriptions en {{minuten}} minutes"
     }
+  },
+  "alter": {
+    "titel": "Sans accès car moins de 18 ans",
+    "hinweis": "Ces comptes s'ouvrent automatiquement le jour des 18 ans. Si une date est fausse, corrigez-la ici.",
+    "leer": "Aucun compte n'est bloqué en raison de l'âge.",
+    "mitglied": "Membre",
+    "fan": "Sans fiche membre",
+    "geboren": "né(e) le {{datum}}, accès dès le {{frei}}",
+    "berichtigen": "Corriger la date de naissance",
+    "berichtigen_text": "Ne modifiez que si vous connaissez la bonne date. La modification est enregistrée dans le journal.",
+    "datum": "Date de naissance exacte",
+    "grund": "Motif",
+    "fehler": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "abbrechen": "Annuler",
+    "speichern": "Enregistrer"
   }
 }

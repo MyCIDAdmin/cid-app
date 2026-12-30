@@ -165,6 +165,7 @@ class CotisationSerializer(TeilzahlungsFelder, serializers.ModelSerializer):
             "date_paiement",
             "teil_bezahlt",
             "korrektur_offen",
+            "sofort_ruecksetzbar",
             "created_at",
             "updated_at",
         ]

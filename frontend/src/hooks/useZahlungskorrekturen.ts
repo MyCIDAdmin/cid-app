@@ -46,12 +46,9 @@ export function useKorrekturVorschau(payload: KorrekturPayload, aktiv: boolean) 
   });
 }
 
+/** Lädt wie `useErfasseTeilzahlung` erst beim Schließen des Fensters neu. */
 export function useBeantrageKorrektur() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: api.beantrageKorrektur,
-    onSuccess: () => allesNeu(queryClient),
-  });
+  return useMutation({ mutationFn: api.beantrageKorrektur });
 }
 
 export function useEntscheideKorrektur() {

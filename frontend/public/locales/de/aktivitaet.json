@@ -375,5 +375,20 @@
       "bots": "{{n}} Registrierungen durch Bots abgewehrt",
       "registrierungen": "{{n}} Registrierungen in {{minuten}} Minuten"
     }
+  },
+  "alter": {
+    "titel": "Kein Zugang, weil unter 18",
+    "hinweis": "Diese Konten öffnen sich am 18. Geburtstag von selbst. Ist ein Datum falsch, berichtige es hier.",
+    "leer": "Zurzeit ist kein Konto wegen des Alters gesperrt.",
+    "mitglied": "Mitglied",
+    "fan": "Ohne Mitgliedskarte",
+    "geboren": "geboren am {{datum}}, Zugang ab {{frei}}",
+    "berichtigen": "Geburtsdatum berichtigen",
+    "berichtigen_text": "Bitte nur ändern, wenn du das richtige Datum kennst. Die Änderung wird protokolliert.",
+    "datum": "Richtiges Geburtsdatum",
+    "grund": "Begründung",
+    "fehler": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "abbrechen": "Abbrechen",
+    "speichern": "Speichern"
   }
 }

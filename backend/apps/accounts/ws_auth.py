@@ -17,11 +17,13 @@ from rest_framework_simplejwt.tokens import AccessToken
 def get_user_from_token(token: str):
     from django.contrib.auth import get_user_model
 
+    from . import alter
+
     User = get_user_model()
     try:
         validated = AccessToken(token)
         user = User.objects.get(id=validated["user_id"], is_active=True)
-        return user
+        return user if alter.status(user) == alter.OK else AnonymousUser()
     except Exception:
         return AnonymousUser()
 

@@ -51,6 +51,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
+from apps.cotisations import bestaetigungen
 from apps.cotisations.models import HistoriqueStatutCotisation, ModePaiement, StatutCotisation
 from apps.cotisations.notifications import notifier_paiement_confirme
 from apps.rbac.models import NiveauAcces
@@ -472,6 +473,7 @@ class SouscriptionViewSet(ModelViewSet):
                 nouveau_statut=StatutCotisation.PAYEE,
                 modifie_par=getattr(user, "membre", None),
             )
+            bestaetigungen.merken("cotisation", cotisation.pk, user)
             notifier_paiement_confirme(cotisation)
             # notifier_paiement_confirme fait passer la Souscription à `payee` via une requête
             # DB fraîche (cotisation.souscription_adhesion), pas via cette instance en mémoire

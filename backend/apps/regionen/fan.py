@@ -8,7 +8,8 @@
                                „Meine Mitgliedschaft“
 
 Ein Fan-Konto hat keine Mitgliedsfiche ; die Barriere „Nicht-Mitglied“ (apps.rbac.services) gilt
-unverändert. Verarbeitet werden nur Name, E-Mail, Bundesland, Standort und der Zeitpunkt der
+unverändert. Verarbeitet werden nur Name, E-Mail, Geburtsdatum (Zugang ab 18),
+Bundesland, Standort und der Zeitpunkt der
 Einwilligung."""
 
 from django.contrib.auth.password_validation import validate_password
@@ -21,7 +22,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts import mensch
+from apps.accounts import alter, mensch
 from apps.accounts import services as account_services
 from apps.accounts.models import Role, User
 from apps.accounts.tasks import send_email_verification_code
@@ -50,6 +51,7 @@ def fan_dict(profil: FanProfil) -> dict:
         "prenom": profil.prenom,
         "nom": profil.nom,
         "email": profil.user.email,
+        "date_naissance": profil.user.geburtsdatum,
         "pays": profil.pays,
         "land_de": profil.land_de,
         "standort_id": str(standort.pk) if standort else None,
@@ -90,6 +92,8 @@ class FanRegistrierenSerializer(serializers.Serializer):
     standort = serializers.PrimaryKeyRelatedField(
         queryset=Standort.objects.filter(aktiv=True), required=False, allow_null=True
     )
+    date_naissance = serializers.DateField(validators=[alter.volljaehrig])
+    volljaehrig = serializers.BooleanField(write_only=True, validators=[alter.bestaetigt])
     consentement_rgpd = serializers.BooleanField(write_only=True)
 
     def validate_email(self, value):
@@ -159,7 +163,13 @@ class FanRegistrierenView(APIView):
         serializer.is_valid(raise_exception=True)
         d = serializer.validated_data
         with transaction.atomic():
-            user = User(email=d["email"], langue_preferee=d["langue_preferee"], role=Role.MEMBRE)
+            user = User(
+                email=d["email"],
+                langue_preferee=d["langue_preferee"],
+                role=Role.MEMBRE,
+                geburtsdatum=d["date_naissance"],
+                volljaehrig_bestaetigt_am=timezone.now(),
+            )
             user.set_password(d["password"])
             user.save()
             FanProfil.objects.create(
@@ -237,7 +247,7 @@ class FanAendernSerializer(serializers.Serializer):
 
 
 class MitgliedWerdenSerializer(serializers.Serializer):
-    date_naissance = serializers.DateField()
+    date_naissance = serializers.DateField(validators=[alter.volljaehrig])
     sexe = serializers.ChoiceField(choices=Sexe.choices, default=Sexe.NON_RENSEIGNE)
     telephone = serializers.CharField(max_length=30)
     adresse_de = serializers.CharField(max_length=255)

@@ -203,6 +203,7 @@ def test_register_confirm_lie_automatiquement_la_fiche_importee(api_client=None)
             "password": "Password123!",
             "langue_preferee": "fr",
             "consentement_rgpd": True,
+            "volljaehrig": True,
             "prenom": "Sami",
             "nom": "Ben Salah",
             "date_naissance": "1990-05-12",

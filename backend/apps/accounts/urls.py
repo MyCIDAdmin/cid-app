@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import passkeys, views
+from . import alter_views, passkeys, views
 
 app_name = "accounts"
 
@@ -11,6 +11,13 @@ urlpatterns = [
         "token/refresh/",
         views.DeviceAwareTokenRefreshView.as_view(),
         name="token-refresh",
+    ),
+    path("alter/", alter_views.AlterView.as_view(), name="alter"),
+    path("alter/gesperrt/", alter_views.GesperrteView.as_view(), name="alter-gesperrt"),
+    path(
+        "alter/gesperrt/<uuid:pk>/",
+        alter_views.GesperrteView.as_view(),
+        name="alter-berichtigen",
     ),
     path("mensch/", views.MenschAufgabeView.as_view(), name="mensch"),
     path("register/", views.RegisterView.as_view(), name="register"),

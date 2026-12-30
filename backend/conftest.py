@@ -45,3 +45,9 @@ def _reset_channel_layers():
 def _ohne_mensch_pruefung(settings):
     """Registrierungen in Tests brauchen keine Rechenaufgabe ; eigene Tests schalten sie ein."""
     settings.MENSCH_PRUEFUNG = False
+
+
+@pytest.fixture(autouse=True)
+def _ohne_altersschranke(settings):
+    """Viele Testkonten haben kein Geburtsdatum ; test_alter.py schaltet die Schranke ein."""
+    settings.ALTERSPRUEFUNG = False

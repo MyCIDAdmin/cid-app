@@ -340,6 +340,7 @@ export interface Commande {
   zahlung_offen?: boolean;
   teil_bezahlt?: string;
   korrektur_offen?: boolean;
+  sofort_ruecksetzbar?: boolean;
   /** Release 6: Zahlungsfrist einer Reservierung; danach wird die unbezahlte Bestellung storniert. */
   zahlung_bis?: string | null;
   paiement_confirme_par: string | null;
