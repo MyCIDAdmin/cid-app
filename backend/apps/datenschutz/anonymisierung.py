@@ -301,12 +301,14 @@ def _name(membre, user) -> str:
 
 def _membre_daten(lauf, membre) -> str:
     m = {"membre": membre}
+    lauf.datei("verein.OrgaPerson", "foto", **m)
     # Rein persönlich : weg.
     for label in (
         "membres.MembreFaehigkeit",
         "adhesions.Mitgliedskarte",
         "communaute.ChatEinstellung",
         "projets.HilfeAngebot",
+        "verein.OrgaPerson",
         "boutique.PanierReservierung",
     ):
         lauf.loesche(label, **m)

@@ -60,12 +60,15 @@ BEHANDELT = {
     "support.Ticket.user",
     "support.TicketNachricht.autor",
     "token_blacklist.OutstandingToken.user",
+    "verein.OrgaPerson.membre",
     "wahlen.KandidatPerson.membre",
     "wahlen.Kandidatur.einreicher",
 }
 # Bleibt für Historie und Berichte ; zeigt danach „Ehemaliges Mitglied“.
 BLEIBT = set(
     """
+verein.OrgaPerson.bestaetigt_von
+verein.OrgaStand.veroeffentlicht_von
 adhesions.CampagneAdhesion.created_by
 cotisations.Teilzahlung.erfasst_von
 cotisations.Zahlungsbestaetigung.von

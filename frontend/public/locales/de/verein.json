@@ -1,0 +1,166 @@
+{
+  "titel": "Organigramm",
+  "laedt": "Wird geladen…",
+  "fehler": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  "leer": "Das Organigramm wird gerade vorbereitet.",
+  "stand": "Stand: {{datum}}",
+  "seite": {
+    "titel": "Unser Verein",
+    "untertitel": "Wer macht was bei Clubistes in Deutschland?",
+    "ueber_uns": "Über uns"
+  },
+  "suche": {
+    "label": "Zuständige Person suchen",
+    "platzhalter": "Wer ist zuständig für …?",
+    "keine": "Nichts gefunden. Versuche es mit einem anderen Wort.",
+    "treffer_one": "{{count}} Treffer",
+    "treffer_other": "{{count}} Treffer"
+  },
+  "export": {
+    "pdf": "PDF",
+    "png": "Bild",
+    "fehler": "Die Datei konnte nicht erstellt werden."
+  },
+  "kasten": {
+    "frei": "Freie Stelle",
+    "ausgeschrieben": "Freie Stelle · jetzt melden",
+    "initiativ": "Freie Stelle · bewirb dich",
+    "unbesetzt": "Zurzeit nicht besetzt",
+    "weitere_aufgaben_one": "+ {{count}} weitere Aufgabe",
+    "weitere_aufgaben_other": "+ {{count}} weitere Aufgaben"
+  },
+  "baum": {
+    "darunter_one": "{{count}} Bereich oder Amt darunter",
+    "darunter_other": "{{count}} Bereiche und Ämter darunter",
+    "zuklappen": "{{titel}} zuklappen",
+    "aufklappen": "{{titel}} aufklappen"
+  },
+  "detail": {
+    "aufgaben": "Aufgaben",
+    "nachricht": "Nachricht an {{name}}",
+    "name_verborgen": "Der Name wird hier nicht gezeigt.",
+    "amtszeit": "Amtszeit: {{von}} bis {{bis}}",
+    "amtszeit_seit": "Im Amt seit {{von}}",
+    "amtszeit_bis": "Amtszeit bis {{bis}}",
+    "vertretung": "Vertretung: {{name}}"
+  },
+  "bewerbung": {
+    "titel": "Bewirb dich initiativ",
+    "nachricht": "Warum passt die Aufgabe zu dir?",
+    "verfuegbarkeit": "Wann hast du Zeit? (freiwillig)",
+    "senden": "Bewerbung senden",
+    "gesendet": "Danke! Deine Bewerbung ist beim Büro. Du findest sie unter „Projekte“, Reiter „Hilfe gesucht“.",
+    "zur_ausschreibung": "Zur Ausschreibung",
+    "nur_mitglieder": "Bewerben können sich aktive Mitglieder.",
+    "mitglied_werden": "Mitglied werden",
+    "anmelden": "Anmelden"
+  },
+  "mein": {
+    "titel_offen": "Du stehst im Organigramm: Wer darf deinen Namen und dein Bild sehen?",
+    "titel": "Mein Eintrag im Organigramm",
+    "einleitung": "Du bist eingetragen für: {{aemter}}. Solange du nichts auswählst, zeigt die öffentliche Seite nur die Funktion.",
+    "frage": "Wer darf deinen Namen sehen?",
+    "wahl": {
+      "oeffentlich": "Alle, auch auf der öffentlichen Seite „Über uns“ im Internet",
+      "intern": "Nur Personen, die in der App angemeldet sind",
+      "keine": "Niemand, es steht nur die Funktion da"
+    },
+    "mit_bild": "Mein Bild auch zeigen",
+    "widerruf": "Du kannst deine Auswahl jederzeit hier ändern. Sie gilt sofort. Bereits heruntergeladene Dateien können wir nicht zurückholen.",
+    "speichern": "Auswahl speichern",
+    "gespeichert": "Gespeichert.",
+    "bild_waehlen": "Bild auswählen",
+    "bild_hochladen": "Bild hochladen",
+    "bild_ersetzen": "Bild ersetzen",
+    "bild_entfernen": "Bild entfernen"
+  },
+  "art": {
+    "bereich": "Bereich",
+    "amt": "Amt oder Aufgabe",
+    "frei": "Freie Stelle"
+  },
+  "ausschreibung": {
+    "keine": "Nur anzeigen, keine Bewerbung",
+    "initiativ": "Initiativbewerbung möglich",
+    "gesuch": "Ausgeschrieben in „Hilfe gesucht“"
+  },
+  "stelle_status": {
+    "offen": "Die Ausschreibung ist offen.",
+    "besetzt": "Auf die Ausschreibung gibt es eine Zusage.",
+    "geschlossen": "Die Ausschreibung ist geschlossen."
+  },
+  "zustimmung": {
+    "offen": "Zustimmung offen",
+    "oeffentlich": "Name öffentlich",
+    "intern": "Name nur in der App",
+    "keine": "Name verborgen",
+    "bild_offen": "Bild noch nicht freigegeben"
+  },
+  "admin": {
+    "titel": "Organigramm verwalten",
+    "untertitel": "Änderungen sieht zuerst nur das Büro. Sichtbar werden sie mit „Veröffentlichen“.",
+    "geaendert": "Es gibt Änderungen, die noch nicht veröffentlicht sind.",
+    "aktuell": "Veröffentlicht am {{datum}}, keine offenen Änderungen.",
+    "leer": "Noch nichts veröffentlicht.",
+    "notiz": "Notiz (freiwillig)",
+    "veroeffentlichen": "Veröffentlichen",
+    "reiter": {
+      "bearbeiten": "Bearbeiten",
+      "vorschau": "Vorschau",
+      "staende": "Frühere Stände"
+    },
+    "vorschau_oeffentlich": "So sieht es die Öffentlichkeit",
+    "neu": "Kästchen hinzufügen",
+    "anfang": "Beginne mit dem obersten Kästchen, zum Beispiel dem Vorstand.",
+    "hoch": "{{titel}} nach vorn",
+    "runter": "{{titel}} nach hinten",
+    "darunter": "Kästchen unter {{titel}} hinzufügen",
+    "bearbeiten": "{{titel}} bearbeiten",
+    "loeschen": "{{titel}} löschen",
+    "loeschen_titel": "Kästchen löschen",
+    "loeschen_frage": "„{{titel}}“ aus dem Entwurf löschen? Veröffentlicht bleibt es bis zum nächsten „Veröffentlichen“.",
+    "loeschen_ja": "Löschen",
+    "abgelaufen": "Amtszeit abgelaufen",
+    "zusage_da": "Zusage da: Stelle kann besetzt werden",
+    "kein_stand": "Noch nichts veröffentlicht.",
+    "stand_zeile": "Stand {{nummer}} vom {{datum}}",
+    "sichtbar": "jetzt sichtbar",
+    "kaestchen_one": "{{count}} Kästchen",
+    "kaestchen_other": "{{count}} Kästchen",
+    "wiederherstellen": "Wiederherstellen",
+    "wiederherstellen_frage": "Der aktuelle Entwurf wird durch diesen Stand ersetzt. Sichtbar wird er erst, wenn du ihn veröffentlichst.",
+    "wiederhergestellt": "Der Stand liegt jetzt im Entwurf. Prüfe ihn und veröffentliche ihn dann.",
+    "bearbeiten_titel": "Kästchen bearbeiten",
+    "neu_titel": "Neues Kästchen",
+    "art": "Was ist es?",
+    "unter": "Gehört unter",
+    "ganz_oben": "Ganz oben",
+    "titel_de": "Titel (Deutsch)",
+    "titel_fr": "Titel (Französisch)",
+    "aufgaben_de": "Aufgaben (Deutsch), eine pro Zeile",
+    "aufgaben_fr": "Aufgaben (Französisch), eine pro Zeile",
+    "aufgaben_hinweis": "Lässt du Französisch leer, übersetzt die App nach dem Speichern automatisch. Bis dahin steht dort der deutsche Text.",
+    "person": "Person",
+    "vertretung": "Vertretung",
+    "amtszeit_von": "Amtszeit von",
+    "amtszeit_bis": "Amtszeit bis",
+    "mitglied_suchen": "Mitglied suchen",
+    "ohne_konto": "Person ohne Konto eintragen",
+    "mitglied_waehlen": "Stattdessen ein Mitglied wählen",
+    "name_ohne_konto": "Vor- und Nachname",
+    "uebernehmen": "Übernehmen",
+    "person_entfernen": "Person entfernen",
+    "bild_fuer": "Bild für {{name}}",
+    "nicht_aktiv": "Kein aktives Mitglied mehr",
+    "zustimmung_liegt_vor": "Die Person hat zugestimmt, dass Name und Bild öffentlich gezeigt werden.",
+    "bewerbung": "Bewerbung",
+    "besetzen_mit": "Mit {{name}} besetzen",
+    "ausschreiben_titel": "Stelle ausschreiben",
+    "ausschreiben_hinweis": "Titel und Aufgaben werden zu einem Gesuch unter „Projekte“, Reiter „Hilfe gesucht“. Das Gesuch ist dort sofort sichtbar.",
+    "frist": "Bewerbungsfrist (freiwillig)",
+    "auch_oeffentlich": "Auch ohne Anmeldung sichtbar",
+    "ausschreiben": "Speichern und ausschreiben",
+    "abbrechen": "Abbrechen",
+    "speichern": "Speichern"
+  }
+}

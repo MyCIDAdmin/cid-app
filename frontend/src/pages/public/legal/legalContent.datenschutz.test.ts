@@ -16,7 +16,7 @@ describe("Datenschutzerklärung", () => {
       de.sections.map((s) => [s.absaetze?.length, s.liste?.length]),
     );
     const nummern = (l: "de" | "fr") => text(l).match(/^3\.\d+/gm);
-    expect(nummern("de")).toHaveLength(16);
+    expect(nummern("de")).toHaveLength(17);
     expect(nummern("fr")).toEqual(nummern("de"));
   });
 

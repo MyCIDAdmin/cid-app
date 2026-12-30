@@ -1,0 +1,166 @@
+{
+  "titel": "Organigramme",
+  "laedt": "Chargement…",
+  "fehler": "Une erreur est survenue. Veuillez réessayer.",
+  "leer": "L'organigramme est en préparation.",
+  "stand": "État au {{datum}}",
+  "seite": {
+    "titel": "Notre association",
+    "untertitel": "Qui fait quoi chez Clubistes in Deutschland ?",
+    "ueber_uns": "À propos"
+  },
+  "suche": {
+    "label": "Rechercher la personne responsable",
+    "platzhalter": "Qui est responsable de … ?",
+    "keine": "Aucun résultat. Essayez un autre mot.",
+    "treffer_one": "{{count}} résultat",
+    "treffer_other": "{{count}} résultats"
+  },
+  "export": {
+    "pdf": "PDF",
+    "png": "Image",
+    "fehler": "Le fichier n'a pas pu être créé."
+  },
+  "kasten": {
+    "frei": "Poste à pourvoir",
+    "ausgeschrieben": "Poste à pourvoir · postulez",
+    "initiativ": "Poste à pourvoir · candidature spontanée",
+    "unbesetzt": "Actuellement vacant",
+    "weitere_aufgaben_one": "+ {{count}} autre tâche",
+    "weitere_aufgaben_other": "+ {{count}} autres tâches"
+  },
+  "baum": {
+    "darunter_one": "{{count}} élément en dessous",
+    "darunter_other": "{{count}} éléments en dessous",
+    "zuklappen": "Replier {{titel}}",
+    "aufklappen": "Déplier {{titel}}"
+  },
+  "detail": {
+    "aufgaben": "Tâches",
+    "nachricht": "Écrire à {{name}}",
+    "name_verborgen": "Le nom n'est pas affiché ici.",
+    "amtszeit": "Mandat : du {{von}} au {{bis}}",
+    "amtszeit_seit": "En fonction depuis le {{von}}",
+    "amtszeit_bis": "Mandat jusqu'au {{bis}}",
+    "vertretung": "Suppléance : {{name}}"
+  },
+  "bewerbung": {
+    "titel": "Candidature spontanée",
+    "nachricht": "Pourquoi cette fonction vous correspond-elle ?",
+    "verfuegbarkeit": "Vos disponibilités (facultatif)",
+    "senden": "Envoyer la candidature",
+    "gesendet": "Merci ! Votre candidature est arrivée au bureau. Vous la retrouvez sous « Projets », onglet « Aide recherchée ».",
+    "zur_ausschreibung": "Voir l'annonce",
+    "nur_mitglieder": "Les membres actifs peuvent postuler.",
+    "mitglied_werden": "Devenir membre",
+    "anmelden": "Se connecter"
+  },
+  "mein": {
+    "titel_offen": "Vous êtes dans l'organigramme : qui peut voir votre nom et votre photo ?",
+    "titel": "Mon entrée dans l'organigramme",
+    "einleitung": "Vous êtes inscrit·e pour : {{aemter}}. Tant que vous n'avez rien choisi, la page publique n'affiche que la fonction.",
+    "frage": "Qui peut voir votre nom ?",
+    "wahl": {
+      "oeffentlich": "Tout le monde, y compris sur la page publique « À propos »",
+      "intern": "Seulement les personnes connectées à l'application",
+      "keine": "Personne, seule la fonction est affichée"
+    },
+    "mit_bild": "Afficher aussi ma photo",
+    "widerruf": "Vous pouvez modifier votre choix ici à tout moment, avec effet immédiat. Les fichiers déjà téléchargés ne peuvent pas être retirés.",
+    "speichern": "Enregistrer mon choix",
+    "gespeichert": "Enregistré.",
+    "bild_waehlen": "Choisir une photo",
+    "bild_hochladen": "Ajouter une photo",
+    "bild_ersetzen": "Remplacer la photo",
+    "bild_entfernen": "Supprimer la photo"
+  },
+  "art": {
+    "bereich": "Pôle",
+    "amt": "Fonction",
+    "frei": "Poste à pourvoir"
+  },
+  "ausschreibung": {
+    "keine": "Afficher seulement, sans candidature",
+    "initiativ": "Candidature spontanée possible",
+    "gesuch": "Annonce dans « Aide recherchée »"
+  },
+  "stelle_status": {
+    "offen": "L'annonce est ouverte.",
+    "besetzt": "Une candidature a été acceptée.",
+    "geschlossen": "L'annonce est fermée."
+  },
+  "zustimmung": {
+    "offen": "Accord en attente",
+    "oeffentlich": "Nom public",
+    "intern": "Nom visible dans l'application seulement",
+    "keine": "Nom masqué",
+    "bild_offen": "Photo pas encore autorisée"
+  },
+  "admin": {
+    "titel": "Gérer l'organigramme",
+    "untertitel": "Seul le bureau voit les modifications. Elles deviennent visibles avec « Publier ».",
+    "geaendert": "Des modifications ne sont pas encore publiées.",
+    "aktuell": "Publié le {{datum}}, aucune modification en attente.",
+    "leer": "Rien de publié pour le moment.",
+    "notiz": "Note (facultatif)",
+    "veroeffentlichen": "Publier",
+    "reiter": {
+      "bearbeiten": "Modifier",
+      "vorschau": "Aperçu",
+      "staende": "Versions précédentes"
+    },
+    "vorschau_oeffentlich": "Vue du public",
+    "neu": "Ajouter une case",
+    "anfang": "Commencez par la case du haut, par exemple le bureau.",
+    "hoch": "Avancer {{titel}}",
+    "runter": "Reculer {{titel}}",
+    "darunter": "Ajouter une case sous {{titel}}",
+    "bearbeiten": "Modifier {{titel}}",
+    "loeschen": "Supprimer {{titel}}",
+    "loeschen_titel": "Supprimer la case",
+    "loeschen_frage": "Supprimer « {{titel}} » du brouillon ? La case reste publiée jusqu'à la prochaine publication.",
+    "loeschen_ja": "Supprimer",
+    "abgelaufen": "Mandat terminé",
+    "zusage_da": "Candidature acceptée : le poste peut être pourvu",
+    "kein_stand": "Rien de publié pour le moment.",
+    "stand_zeile": "Version {{nummer}} du {{datum}}",
+    "sichtbar": "visible actuellement",
+    "kaestchen_one": "{{count}} case",
+    "kaestchen_other": "{{count}} cases",
+    "wiederherstellen": "Restaurer",
+    "wiederherstellen_frage": "Le brouillon actuel sera remplacé par cette version. Elle ne sera visible qu'après publication.",
+    "wiederhergestellt": "La version est maintenant dans le brouillon. Vérifiez-la, puis publiez-la.",
+    "bearbeiten_titel": "Modifier la case",
+    "neu_titel": "Nouvelle case",
+    "art": "Type",
+    "unter": "Rattaché à",
+    "ganz_oben": "Tout en haut",
+    "titel_de": "Titre (allemand)",
+    "titel_fr": "Titre (français)",
+    "aufgaben_de": "Tâches (allemand), une par ligne",
+    "aufgaben_fr": "Tâches (français), une par ligne",
+    "aufgaben_hinweis": "Si le français reste vide, l'application traduit automatiquement après l'enregistrement. D'ici là, le texte allemand s'affiche.",
+    "person": "Personne",
+    "vertretung": "Suppléance",
+    "amtszeit_von": "Mandat du",
+    "amtszeit_bis": "Mandat au",
+    "mitglied_suchen": "Rechercher un membre",
+    "ohne_konto": "Saisir une personne sans compte",
+    "mitglied_waehlen": "Choisir plutôt un membre",
+    "name_ohne_konto": "Prénom et nom",
+    "uebernehmen": "Valider",
+    "person_entfernen": "Retirer la personne",
+    "bild_fuer": "Photo de {{name}}",
+    "nicht_aktiv": "N'est plus membre actif",
+    "zustimmung_liegt_vor": "La personne accepte que son nom et sa photo soient publics.",
+    "bewerbung": "Candidature",
+    "besetzen_mit": "Attribuer à {{name}}",
+    "ausschreiben_titel": "Publier une annonce",
+    "ausschreiben_hinweis": "Le titre et les tâches deviennent une annonce sous « Projets », onglet « Aide recherchée ». Elle y est visible immédiatement.",
+    "frist": "Date limite (facultatif)",
+    "auch_oeffentlich": "Visible aussi sans connexion",
+    "ausschreiben": "Enregistrer et publier",
+    "abbrechen": "Annuler",
+    "speichern": "Enregistrer"
+  }
+}

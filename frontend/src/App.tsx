@@ -43,6 +43,8 @@ import LiveMatchPage from "./pages/communaute/LiveMatchPage";
 import KalenderPage from "./pages/kalender/KalenderPage";
 import OeffentlicherKalenderPage from "./pages/kalender/OeffentlicherKalenderPage";
 import RegionDetailPage from "./pages/regionen/RegionDetailPage";
+import VereinPage from "./pages/verein/VereinPage";
+import AdminOrganigrammPage from "./pages/admin/AdminOrganigrammPage";
 import RegionenPage from "./pages/regionen/RegionenPage";
 import WettbewerbPage from "./pages/regionen/WettbewerbPage";
 import BerichtPage from "./pages/regionen/BerichtPage";
@@ -680,6 +682,16 @@ export default function App() {
                 <RequireMenuModule cle="kalender">
                   <KalenderPage />
                 </RequireMenuModule>
+              }
+            />
+            {/* Unser Verein (30.12.2026) : für jedes Konto, auch Fans. */}
+            <Route path="/verein" element={<VereinPage />} />
+            <Route
+              path="/admin/organigramm"
+              element={
+                <RequireRole pageSlug="page_organigramm" schreiben>
+                  <AdminOrganigrammPage />
+                </RequireRole>
               }
             />
             {/* Regionen (Release 26) : Menüeintrag „regionen“ ; auch für Konten ohne Mitgliedschaft

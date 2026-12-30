@@ -4933,5 +4933,47 @@
         "uebung": "Übe nur auf der Testumgebung mit einem eigenen Konto „[ÜBUNG] Test Konto“. Auch dort ist die Anonymisierung endgültig."
       }
     ]
+  },
+  "verein": {
+    "titre": "Unser Verein",
+    "intro": "Organigramm mit Aufgaben und freien Stellen, dazu „Über uns“.",
+    "schritte": [
+      "Auf ein Kästchen klicken, um alle Aufgaben zu sehen.",
+      "Im Suchfeld ein Stichwort eingeben, zum Beispiel „Tickets“: Zuständige werden hervorgehoben.",
+      "Gestrichelte Kästchen sind freie Stellen. Darin kannst du dich melden.",
+      "Stehst du selbst im Organigramm, entscheidest du oben, wer Name und Bild sieht."
+    ]
+  },
+  "organigramm": {
+    "titre": "Organigramm verwalten",
+    "intro": "Aufbau, Personen, Aufgaben und freie Stellen des Vereins pflegen.",
+    "schritte": [
+      "Mit „Kästchen hinzufügen“ oder dem Pluszeichen einen Bereich, ein Amt oder eine freie Stelle anlegen.",
+      "Unter „Vorschau“ prüfen, was die Öffentlichkeit und was Angemeldete sehen.",
+      "„Veröffentlichen“ klicken. Neue Personen bekommen dann eine Nachricht und entscheiden über Name und Bild.",
+      "60 Tage vor dem Ende einer Amtszeit erinnert die App das Büro."
+    ],
+    "workflows": [
+      {
+        "id": "ORGA-01",
+        "rollen": ["bureau_admin", "super_admin"],
+        "titre": "Freie Stelle ausschreiben und besetzen",
+        "wann": "Ein Amt oder eine Aufgabe ist frei.",
+        "schritte": [
+          "Beim passenden Bereich auf das Pluszeichen klicken und „Freie Stelle“ wählen.",
+          "Titel und Aufgaben eintragen, dann „Speichern und ausschreiben“ klicken.",
+          "„Veröffentlichen“ klicken.",
+          "Unter „Projekte“, Reiter „Hilfe gesucht“, eine Meldung annehmen.",
+          "Im Organigramm das Kästchen bearbeiten, „Mit … besetzen“ klicken, speichern und veröffentlichen."
+        ],
+        "erwartet": [
+          "Das Fenster „Neues Kästchen“ ist offen.",
+          "Das Kästchen ist gestrichelt und als ausgeschrieben markiert.",
+          "Mitglieder sehen die freie Stelle unter „Unser Verein“.",
+          "Beim Kästchen steht „Zusage da“.",
+          "Die Person steht im Organigramm und wird um ihre Zustimmung gebeten."
+        ]
+      }
+    ]
   }
 }

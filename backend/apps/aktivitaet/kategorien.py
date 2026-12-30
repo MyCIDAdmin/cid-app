@@ -68,6 +68,18 @@ AKTIONEN = {
         "Zahlungsarchiv nach Fristablauf gelöscht",
         "Archive des paiements supprimée après expiration du délai",
     ),
+    "organigramm_zustimmung": (
+        "mitglieder",
+        "info",
+        "Organigramm: Sichtbarkeit von Name und Bild entschieden",
+        "Organigramme : visibilité du nom et de la photo choisie",
+    ),
+    "organigramm_veroeffentlicht": (
+        "mitglieder",
+        "info",
+        "Organigramm veröffentlicht",
+        "Organigramme publié",
+    ),
     "konto_gesperrt": ("konto", "wichtig", "Konto automatisch gesperrt", "Compte bloqué"),
     "ip_gesperrt": ("konto", "wichtig", "IP-Adresse automatisch gesperrt", "Adresse IP bloquée"),
     "sperre_aufgehoben": ("konto", "wichtig", "Sperre aufgehoben", "Blocage levé"),

@@ -242,6 +242,8 @@ PAGES_ADMIN = [
     "page_hilfe_genehmigen",  # Meldungen verbindlich annehmen/ablehnen (Standard ab Büro)
     # Korrektur bestätigter Zahlungen genehmigen, nie die eigene (Standard ab Büro)
     "page_zahlungskorrekturen",
+    # Organigramm (30.12.2026) : Entwurf pflegen und veröffentlichen.
+    "page_organigramm",
 ]
 
 PAGE_ADMIN_LABELS = {
@@ -281,6 +283,7 @@ PAGE_ADMIN_LABELS = {
     "page_hilfe_veroeffentlichen": "Hilfegesuche veröffentlichen",
     "page_hilfe_genehmigen": "Hilfe-Meldungen genehmigen",
     "page_zahlungskorrekturen": "Zahlungskorrekturen genehmigen",
+    "page_organigramm": "Organigramm (pflegen und veröffentlichen)",
 }
 
 # Welche Verwaltungsseiten zu welchem Modul gehören. Wer auf einer dieser Seiten Lesen bzw.

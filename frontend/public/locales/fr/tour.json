@@ -264,6 +264,14 @@
     "datenschutz": {
       "titel": "Protection des données",
       "text": "Ici, vous traitez les demandes de suppression. Les personnes sont anonymisées, les paiements et l'historique restent."
+    },
+    "verein": {
+      "titel": "Notre association",
+      "text": "Vous voyez ici qui est responsable de quoi. Vous pouvez postuler directement aux postes à pourvoir."
+    },
+    "a_organigramm": {
+      "titel": "Organigramme",
+      "text": "Vous gérez ici la structure de l'association. Les modifications ne sont visibles qu'après « Publier »."
     }
   },
   "hinweise_zusatz": {
