@@ -320,5 +320,15 @@
     "label": "Bereich",
     "abstimmungen": "Abstimmungen",
     "wahlen": "Wahlen"
+  },
+  "fremdinhalt": {
+    "google": {
+      "hinweis": "Die Karte kommt von Google. Beim Laden erhält Google deine IP-Adresse.",
+      "laden": "Karte laden"
+    },
+    "giphy": {
+      "hinweis": "GIFs kommen von GIPHY (USA). Beim Laden erhält GIPHY deine IP-Adresse.",
+      "laden": "GIFs laden"
+    }
   }
 }

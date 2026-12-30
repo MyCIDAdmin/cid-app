@@ -257,6 +257,7 @@ PAGES_ADMIN = [
     "page_organigramm",
     "page_organigramm_veroeffentlichen",
     "page_ueber_uns",
+    "page_datenschutz_aufsicht",
 ]
 
 PAGE_ADMIN_LABELS = {
@@ -299,6 +300,8 @@ PAGE_ADMIN_LABELS = {
     "page_organigramm": "Organigramm bearbeiten",
     "page_organigramm_veroeffentlichen": "Organigramm veröffentlichen",
     "page_ueber_uns": "Texte „Über uns“ bearbeiten",
+    # Nur Lesen : „Aktivität“ und „Datenschutz“ ansehen (Datenschutzbeauftragter).
+    "page_datenschutz_aufsicht": "Datenschutz-Aufsicht (Aktivität und Löschanträge ansehen)",
 }
 
 # Welche Verwaltungsseiten zu welchem Modul gehören. Wer auf einer dieser Seiten Lesen bzw.

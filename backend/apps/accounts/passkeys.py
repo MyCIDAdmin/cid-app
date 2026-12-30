@@ -45,7 +45,7 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
 )
 
-from . import services
+from . import services, sitzung
 from .models import Passkey
 from .serializers import UserSerializer
 from .views import _client_ip, _issue_tokens
@@ -276,4 +276,4 @@ class PasskeyLoginVerifyView(APIView):
         services.log_audit_event(
             "login_passkey_success", user=user, ip_address=ip, user_agent=agent
         )
-        return Response({**tokens, "user": UserSerializer(user).data})
+        return sitzung.uebergeben(request, Response({**tokens, "user": UserSerializer(user).data}))

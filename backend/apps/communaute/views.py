@@ -65,6 +65,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.netz import client_ip
 from apps.accounts.services import log_audit_event
 from apps.cotisations.tasks import sende_tippspiel_mail_task
 from apps.membres.models import Membre, StatutMembre
@@ -182,10 +183,7 @@ from .tasks import notifier_publication_importante
 
 
 def _client_ip(request) -> str:
-    xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
+    return client_ip(request) or ""
 
 
 class PublicationCursorPagination(CursorPagination):

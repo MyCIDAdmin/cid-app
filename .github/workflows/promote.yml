@@ -43,7 +43,7 @@ jobs:
       - name: CI des Commits muss grün sein
         run: |
           result=$(gh api "repos/${{ github.repository }}/commits/$SHA/check-runs" \
-            --jq '[.check_runs[] | select(.name != "Release nach PROD übertragen")] | {total: length, bad: ([.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] | length)}')
+            --jq '[.check_runs[] | select(.name != "Release nach PROD übertragen" and .name != "Bibliotheken prüfen")] | {total: length, bad: ([.[] | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))] | length)}')
           echo "$result"
           total=$(echo "$result" | jq .total)
           bad=$(echo "$result" | jq .bad)

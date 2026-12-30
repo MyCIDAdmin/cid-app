@@ -76,3 +76,10 @@ export const lehneAb = async (arg: { id: string; grund: string }) =>
   (await apiClient.post<Loeschvorgang>(`${BASIS}/vorgaenge/${arg.id}/ablehnen/`, arg)).data;
 export const oeffneArchiv = async (arg: { id: string; grund: string }) =>
   (await apiClient.post<Archiv>(`${BASIS}/vorgaenge/${arg.id}/archiv/`, arg)).data;
+
+/** Eigene Daten als ZIP ; verlangt das Passwort. */
+export const ladeMeineDaten = async (passwort: string) =>
+  (await apiClient.post<Blob>(`${BASIS}/mein/daten/`, { passwort }, { responseType: "blob" })).data;
+/** Auskunft für eine andere Person (App-Administrator). */
+export const ladeAuskunft = async (p: Person) =>
+  (await apiClient.post<Blob>(`${BASIS}/auskunft/`, ziel(p), { responseType: "blob" })).data;

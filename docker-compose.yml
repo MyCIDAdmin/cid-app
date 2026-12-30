@@ -139,7 +139,7 @@ services:
 
   # --- Reverse proxy / point d'entrée unique ---
   nginx:
-    image: nginx:1.25-alpine
+    image: nginx:stable-alpine
     restart: unless-stopped
     volumes:
       - ./nginx/conf.d/dev.conf:/etc/nginx/conf.d/default.conf:ro

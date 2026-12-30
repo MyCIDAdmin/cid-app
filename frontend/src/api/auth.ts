@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { CidUser, UiPraeferenzen } from "../store/authStore";
+import { type CidUser, sitzungsKopf, type UiPraeferenzen } from "../store/authStore";
 import { getDeviceId } from "../utils/deviceId";
 import { passkeyAbfragen, passkeyErstellen, type PasskeyOptionen } from "../utils/webauthn";
 
@@ -15,11 +15,15 @@ export interface LoginResponse {
 export async function login(email: string, password: string): Promise<LoginResponse> {
   // task #218 (2026-09-24) : `device_id` permet au backend de terminer toute session encore
   // active sur ce même appareil — voir utils/deviceId.ts.
-  const { data } = await apiClient.post<LoginResponse>("/auth/login/", {
-    email,
-    password,
-    device_id: getDeviceId(),
-  });
+  const { data } = await apiClient.post<LoginResponse>(
+    "/auth/login/",
+    {
+      email,
+      password,
+      device_id: getDeviceId(),
+    },
+    sitzungsKopf(),
+  );
   return data;
 }
 
@@ -32,11 +36,15 @@ export async function verify2FA(
   method: "totp" | "email_otp",
   code: string,
 ): Promise<LoginResponse> {
-  const { data } = await apiClient.post<LoginResponse>("/auth/2fa/verify/", {
-    login_ticket: loginTicket,
-    method,
-    code,
-  });
+  const { data } = await apiClient.post<LoginResponse>(
+    "/auth/2fa/verify/",
+    {
+      login_ticket: loginTicket,
+      method,
+      code,
+    },
+    sitzungsKopf(),
+  );
   return data;
 }
 
@@ -248,10 +256,14 @@ export async function loginMitPasskey(): Promise<LoginResponse> {
     "/auth/passkeys/login/options/",
   );
   const credential = await passkeyAbfragen(data.options);
-  const { data: antwort } = await apiClient.post<LoginResponse>("/auth/passkeys/login/verify/", {
-    challenge_id: data.challenge_id,
-    credential,
-    device_id: getDeviceId(),
-  });
+  const { data: antwort } = await apiClient.post<LoginResponse>(
+    "/auth/passkeys/login/verify/",
+    {
+      challenge_id: data.challenge_id,
+      credential,
+      device_id: getDeviceId(),
+    },
+    sitzungsKopf(),
+  );
   return antwort;
 }

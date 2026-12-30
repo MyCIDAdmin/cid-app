@@ -43,6 +43,7 @@ défaut de django-storages est conservé.
 """
 
 from django.conf import settings
+from django.utils.functional import cached_property
 from storages.backends.s3boto3 import S3Boto3Storage
 from storages.utils import clean_name
 
@@ -70,11 +71,8 @@ class OffreIconeStorage(S3Boto3Storage):
             self.url_protocol = "https:" if settings.MINIO_PUBLIC_USE_SSL else "http:"
 
 
-class JustificatifsStorage(S3Boto3Storage):
-    bucket_name = settings.MINIO_BUCKET_JUSTIFICATIFS
-    querystring_expire = 900  # 15 minutes — FDD §9 "URL MinIO signée (TTL 15 min)"
-    default_acl = None
-    file_overwrite = False
+class SignierterLink(S3Boto3Storage):
+    """Signiert Links gegen den öffentlichen Endpunkt (siehe Kopf dieser Datei)."""
 
     def url(self, name, parameters=None, expire=None, http_method=None):
         if not settings.MINIO_PUBLIC_ENDPOINT:
@@ -87,6 +85,13 @@ class JustificatifsStorage(S3Boto3Storage):
         params["Bucket"] = self.bucket.name
         params["Key"] = name
 
+        return self._oeffentlicher_client.generate_presigned_url(
+            "get_object", Params=params, ExpiresIn=expire, HttpMethod=http_method
+        )
+
+    @cached_property
+    def _oeffentlicher_client(self):
+        """Einmal je Prozess : der Aufbau kostet mehr als die Signatur (Alben mit vielen Fotos)."""
         public_endpoint_url = (
             f"{'https' if settings.MINIO_PUBLIC_USE_SSL else 'http'}"
             f"://{settings.MINIO_PUBLIC_ENDPOINT}"
@@ -95,14 +100,22 @@ class JustificatifsStorage(S3Boto3Storage):
         # self.connection (voir S3Storage.connection) — seul l'endpoint (et use_ssl
         # assorti) change, pour que la signature soit calculée contre l'hôte réellement
         # appelé par le navigateur plutôt que contre l'hôte interne.
-        public_resource = self._create_session().resource(
-            "s3",
-            region_name=self.region_name,
-            use_ssl=settings.MINIO_PUBLIC_USE_SSL,
-            endpoint_url=public_endpoint_url,
-            config=self.client_config,
-            verify=self.verify,
+        return (
+            self._create_session()
+            .resource(
+                "s3",
+                region_name=self.region_name,
+                use_ssl=settings.MINIO_PUBLIC_USE_SSL,
+                endpoint_url=public_endpoint_url,
+                config=self.client_config,
+                verify=self.verify,
+            )
+            .meta.client
         )
-        return public_resource.meta.client.generate_presigned_url(
-            "get_object", Params=params, ExpiresIn=expire, HttpMethod=http_method
-        )
+
+
+class JustificatifsStorage(SignierterLink):
+    bucket_name = settings.MINIO_BUCKET_JUSTIFICATIFS
+    querystring_expire = 900  # 15 minutes — FDD §9 "URL MinIO signée (TTL 15 min)"
+    default_acl = None
+    file_overwrite = False

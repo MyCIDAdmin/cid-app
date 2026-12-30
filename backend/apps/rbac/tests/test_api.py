@@ -95,8 +95,15 @@ def test_roles_list_super_admin_voit_les_5_roles_systeme(api_client):
     assert resp.status_code == 200
     resultats = resp.data["results"]
     slugs = {r["slug"] for r in resultats}
-    assert slugs == {"membre", "rh", "bureau_admin", "dir_financier", "super_admin"}
-    assert all(r["is_system"] for r in resultats)
+    assert slugs == {
+        "membre",
+        "rh",
+        "bureau_admin",
+        "dir_financier",
+        "super_admin",
+        "datenschutzbeauftragter",
+    }
+    assert all(r["is_system"] for r in resultats if r["slug"] != "datenschutzbeauftragter")
 
 
 def test_creation_role_personnalise(api_client):

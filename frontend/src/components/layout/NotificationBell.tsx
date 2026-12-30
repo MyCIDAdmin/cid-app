@@ -5,6 +5,7 @@
  * notification la marque lue et navigue vers `lien` si renseigné.
  */
 import { useEffect, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -18,10 +19,7 @@ import type { Notification } from "../../types/notification";
 import { useEscapeSchliessen } from "../../hooks/useEscapeSchliessen";
 import { lokaleSprache } from "../../utils/datum";
 
-function formatRelatif(
-  iso: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
-): string {
+function formatRelatif(iso: string, t: TFunction<"notifications">): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const minutes = Math.floor(diffMs / 60_000);
   if (minutes < 1) return t("cloche.a_instant");

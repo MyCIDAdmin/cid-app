@@ -273,7 +273,10 @@ class Teilnahme(models.Model):
     veranstaltung = models.ForeignKey(
         Veranstaltung, on_delete=models.CASCADE, related_name="teilnahmen"
     )
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    # Leer : Name nach Ablauf der Frist entfernt (apps.datenschutz.fristen).
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="+"
+    )
     anwesend = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -304,6 +307,7 @@ class FanProfil(models.Model):
         Standort, null=True, blank=True, on_delete=models.SET_NULL, related_name="fans"
     )
     datenschutz_am = models.DateTimeField()
+    datenschutz_fassung = models.CharField(max_length=20, blank=True)
     mitgliedsantrag_am = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -147,6 +147,30 @@ def has_admin_page_access(user, page_slug: str, required: str = NiveauAcces.LECT
     return _NIVEAUX_ORDONNES[niveau] >= _NIVEAUX_ORDONNES[required]
 
 
+def konten_mit_verwaltungsrechten():
+    """Aktive Konten, deren Rollen mindestens eine Verwaltungsseite öffnen. Die Rolle „Normales
+    Mitglied“ zählt nicht : sie hat jedes Konto."""
+    from django.db.models import Q
+
+    from apps.accounts.models import User
+
+    from .registry import PAGES_ADMIN
+
+    slugs = set(
+        RoleModulePermission.objects.filter(module__in=PAGES_ADMIN, role__actif=True)
+        .exclude(niveau_acces=NiveauAcces.AUCUN)
+        .exclude(role__slug=Role.MEMBRE)
+        .values_list("role__slug", flat=True)
+    ) | {Role.SUPER_ADMIN.value}
+    return User.objects.filter(is_active=True).filter(
+        Q(role__in=slugs) | Q(role_assignments__role__slug__in=slugs)
+    )
+
+
+def hat_verwaltungsrechte(user) -> bool:
+    return konten_mit_verwaltungsrechten().filter(pk=user.pk).exists()
+
+
 def est_membre_actif(user) -> bool:
     """Point 3/4 (2026-10-05) : un compte "membre" n'est traité comme Mitglied que si sa fiche
     Membre est ACTIVE (adhésion approuvée + payée). Un rôle supérieur (RH et au-delà) est

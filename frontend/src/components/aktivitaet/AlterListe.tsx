@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import { berichtigeGeburtsdatum, type GesperrtesKonto, listGesperrteKonten } from "../../api/alter";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { heuteIso, lokaleSprache } from "../../utils/datum";
@@ -13,6 +14,7 @@ const tag = (iso: string) => new Date(iso).toLocaleDateString(lokaleSprache());
 
 export default function AlterListe() {
   const { t } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const { data } = useQuery({ queryKey: KEY, queryFn: listGesperrteKonten, retry: false });
   const [auswahl, setAuswahl] = useState<GesperrtesKonto | null>(null);
   if (!data) return null;
@@ -34,13 +36,15 @@ export default function AlterListe() {
                 {t("alter.geboren", { datum: tag(k.geburtsdatum), frei: tag(k.frei_ab) })}
               </span>
             </div>
-            <button
-              type="button"
-              className="rounded-cid border border-ca px-3 py-1 text-xs font-medium text-ca"
-              onClick={() => setAuswahl(k)}
-            >
-              {t("alter.berichtigen")}
-            </button>
+            {darfHandeln && (
+              <button
+                type="button"
+                className="rounded-cid border border-ca px-3 py-1 text-xs font-medium text-ca"
+                onClick={() => setAuswahl(k)}
+              >
+                {t("alter.berichtigen")}
+              </button>
+            )}
           </li>
         ))}
       </ul>

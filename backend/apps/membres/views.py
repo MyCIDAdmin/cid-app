@@ -23,11 +23,14 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters as drf_filters
 from rest_framework import serializers, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.pagination import CursorPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from apps.accounts.netz import client_ip
+from apps.accounts.services import log_audit_event
 from apps.rbac.exceptions import Conflict
 from apps.rbac.permissions import module_access_permission
 from apps.rbac.services import has_admin_page_access
@@ -198,6 +201,21 @@ class MembreViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+    @action(detail=True, methods=["post"], url_path="ausweis")
+    def ausweis(self, request, pk=None):
+        """Ausweis- und Passnummer einer Karte im Klartext, jeder Abruf steht im Protokoll."""
+        membre = self.get_object()
+        if membre.user_id != request.user.id:
+            if not has_admin_page_access(request.user, "page_membres"):
+                raise PermissionDenied()
+            log_audit_event(
+                "ausweis_angesehen",
+                user=request.user,
+                ip_address=client_ip(request),
+                objekt_id=str(membre.pk),
+            )
+        return Response({"cin": membre.cin or "", "passeport": membre.passeport or ""})
 
     @action(detail=True, methods=["post"], url_path="changer_statut")
     def changer_statut(self, request, pk=None):

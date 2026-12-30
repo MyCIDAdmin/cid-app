@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { useMeinAntrag, useMeinAntragAendern } from "../../hooks/useDatenschutz";
 import { lokaleSprache } from "../../utils/datum";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import DatenHerunterladen from "./DatenHerunterladen";
 
 export default function DatenAbschnitt() {
   const { t } = useTranslation("datenschutz");
@@ -25,6 +26,7 @@ export default function DatenAbschnitt() {
           {t("mein.erklaerung")}
         </Link>
       </p>
+      <DatenHerunterladen />
       {data?.offen && data.frist && (
         <p className="mb-2 text-sm text-text-primary">
           {t("mein.laeuft", { datum: new Date(data.frist).toLocaleDateString(lokaleSprache()) })}

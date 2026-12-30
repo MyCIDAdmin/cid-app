@@ -228,6 +228,21 @@ en particulier :
 - Backup PostgreSQL configuré (Railway propose des backups automatiques sur
   les plans payants — vérifier la rétention et tester une restauration)
 
+### 9.1 Schlüssel wechseln (`SECRET_FIELD_KEY`)
+
+Verschlüsselt sind Ausweisnummern, Direktnachrichten, das PayPal-Geheimnis, Wahlschlüssel und das
+Zahlungsarchiv. Vorher eine Datensicherung anlegen.
+
+1. Neuen Schlüssel erzeugen : `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+2. In `backend`, `celery_worker` und `celery_beat` : `SECRET_FIELD_KEY=<neu>,<alt>` und neu deployen.
+3. Im `backend` : `python manage.py felder_neu_verschluesseln --pruefen`, dann ohne `--pruefen`.
+4. In allen drei Diensten den alten Schlüssel entfernen und neu deployen.
+
+`SECRET_KEY` braucht mindestens 32 Zeichen und in allen drei Diensten denselben Wert, sonst startet
+der Server nicht. Ein Wechsel meldet alle Personen ab und macht offene Links ungültig.
+
+`/admin` verlangt die Authenticator-App (im Profil der App einrichten) und ein Konto mit `is_staff`.
+
 ## 10. Portabilité & migration
 
 Deux exigences explicites du projet, appliquées dans toute l'architecture :

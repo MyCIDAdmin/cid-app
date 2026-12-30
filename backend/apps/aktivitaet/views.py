@@ -28,7 +28,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import AuditLogEntry
-from apps.accounts.permissions import IsSuperAdmin
+from apps.accounts.netz import client_ip
+from apps.accounts.permissions import AufsichtLesen, IsSuperAdmin
 from apps.accounts.services import log_audit_event
 
 from . import bericht, erinnerung
@@ -39,11 +40,6 @@ from .services import ERLAUBTE_TAGE, eintrag_dict, journal_filtern, name_von, pe
 
 PRO_SEITE = 50
 EXPORT_MAX = 20000
-
-
-def _ip(request) -> str | None:
-    xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    return (xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR")) or None
 
 
 def _zugriff_protokollieren(request, aktion="aktivitaet_geoeffnet", dedupe=True, **meta):
@@ -61,14 +57,14 @@ def _zugriff_protokollieren(request, aktion="aktivitaet_geoeffnet", dedupe=True,
     log_audit_event(
         aktion,
         user=request.user,
-        ip_address=_ip(request),
+        ip_address=client_ip(request),
         user_agent=request.META.get("HTTP_USER_AGENT", ""),
         **meta,
     )
 
 
 class UebersichtView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         from .services import uebersicht
@@ -90,14 +86,14 @@ class TotpErinnerungView(APIView):
     def post(self, request):
         user_id = request.data.get("user") or None
         try:
-            ergebnis = erinnerung.senden(request.user, user_id=user_id, ip=_ip(request))
+            ergebnis = erinnerung.senden(request.user, user_id=user_id, ip=client_ip(request))
         except (ValueError, DjangoValidationError):
             raise ValidationError("Ungültige Person.") from None
         return Response(ergebnis)
 
 
 class JournalView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         # „Gerade passiert“ im Cockpit fragt alle 30 Sekunden nach: das Öffnen des Cockpits ist
@@ -132,7 +128,7 @@ def _zelle(wert) -> str:
 
 
 class ExportView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         qs = journal_filtern(request.query_params)[:EXPORT_MAX]
@@ -171,7 +167,7 @@ class ExportView(APIView):
 class AktionenView(APIView):
     """Auswahllisten für die Filter : Kategorien und alle bekannten sowie vorkommenden Aktionen."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         vorhanden = set(AuditLogEntry.objects.values_list("action", flat=True).distinct())
@@ -219,7 +215,7 @@ def auffaelligkeit_dict(a: Auffaelligkeit) -> dict:
 class AuffaelligkeitenView(APIView):
     """Liste der erkannten Auffälligkeiten (neueste zuerst, höchstens 200)."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         status = request.query_params.get("status", "offen")
@@ -267,7 +263,7 @@ def sperre_dict(s: Sperre) -> dict:
 class SperrenView(APIView):
     """Alle derzeit gesperrten Konten und IP-Adressen."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         return Response([sperre_dict(s) for s in Sperre.aktive().select_related("user")])
@@ -285,7 +281,7 @@ class SperreAufhebenView(APIView):
 class NutzungView(APIView):
     """Nutzungsstatistik : aktive Personen pro Tag und Modul — nur Summen, nie einzelne Personen."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         try:
@@ -319,7 +315,7 @@ def _bericht(jahr: int, monat: int) -> Monatsbericht:
 class BerichteView(APIView):
     """Liste der vorhandenen Monatsberichte und der Monate, die sich erzeugen lassen."""
 
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         _zugriff_protokollieren(request)
@@ -333,7 +329,7 @@ class BerichteView(APIView):
 
 
 class BerichtDetailView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request, jahr, monat):
         _zugriff_protokollieren(request)
@@ -374,7 +370,7 @@ def _review(pk) -> RechteReview:
 
 
 class ReviewListeView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request):
         _zugriff_protokollieren(request)
@@ -400,7 +396,7 @@ class ReviewListeView(APIView):
 
 
 class ReviewDetailView(APIView):
-    permission_classes = [IsSuperAdmin]
+    permission_classes = [AufsichtLesen]
 
     def get(self, request, pk):
         _zugriff_protokollieren(request)
@@ -541,7 +537,7 @@ class PflegeView(APIView):
             log_audit_event(
                 "datenpflege_geaendert",
                 user=request.user,
-                ip_address=_ip(request),
+                ip_address=client_ip(request),
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:255],
                 aenderungen=geaendert,
             )
@@ -567,7 +563,7 @@ class PflegeAusfuehrenView(APIView):
         log_audit_event(
             "datenpflege_manuell",
             user=request.user,
-            ip_address=_ip(request),
+            ip_address=client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", "")[:255],
             summe=pflege.summe(ergebnis),
             arten={k: v for k, v in ergebnis.items() if v},

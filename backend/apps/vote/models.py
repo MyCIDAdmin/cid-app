@@ -148,6 +148,20 @@ class VoteSession(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def save(self, *args, **kwargs):
+        """Mit dem Schließen verschwindet der geheime Schlüssel : danach kann niemand mehr eine
+        Stimme einer Person zuordnen, auch nicht mit Zugriff auf Datenbank und Server. Gebraucht
+        wird er nur, um während der Abstimmung doppelte Stimmen zu erkennen."""
+        if self.statut == StatutSession.CLOTUREE and self.anonymat_sel:
+            self.anonymat_sel = ""
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "anonymat_sel"}
+            super().save(*args, **kwargs)
+            # Der Zeitpunkt einer Stimme darf nicht zur Teilnahmeliste passen.
+            self.bulletins.update(created_at=self.date_ouverture)
+            return
+        super().save(*args, **kwargs)
+
     class Meta:
         db_table = "vote_sessions"
         verbose_name = _("Session de vote")

@@ -97,6 +97,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
+import { SEITE_AUFSICHT } from "../../hooks/useAufsicht";
 import { useOffeneAuffaelligkeiten } from "../../hooks/useAktivitaet";
 import { useMarquerLuesPrefixe, useNotificationsNonLues } from "../../hooks/useNotifications";
 import { useMesAcces, useVisibiliteEffective } from "../../hooks/useRbac";
@@ -120,6 +121,8 @@ export interface NavItem {
    * components/RequireRole.tsx) — un item réservé à un rôle système fixe, jamais piloté par la
    * matrice (ex. "/admin/roles", volontairement hors matrice). */
   minRoleLevel?: number;
+  /** Zusammen mit `minRoleLevel` : dieses Recht der Matrix genügt ebenfalls. */
+  oderSeite?: string;
   /** Phase D (ajoutée le 2026-09-23) : visibilité pilotée par la matrice apps.rbac
    * (`has_admin_page_access`, voir hooks/useRbac.ts::useMesAcces) plutôt que par un seuil
    * `minRoleLevel` statique — l'item disparaît/apparaît selon ce qu'un Administrateur App a
@@ -486,6 +489,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: IconActivityHeartbeat,
     group: "administration",
     minRoleLevel: ROLE_LEVELS.super_admin,
+    oderSeite: SEITE_AUFSICHT,
   },
   // Datenschutz (2026-12-29) — Löschanträge und Anonymisierung ; Finanzdirektor : nur Archiv.
   {
@@ -494,6 +498,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: IconShieldLock,
     group: "administration",
     minRoleLevel: ROLE_LEVELS.dir_financier,
+    oderSeite: SEITE_AUFSICHT,
   },
   // Zentrale Einstellungen (2026-10-20) — App-Administrator, wie /admin/roles hors matrice.
   {
@@ -719,7 +724,10 @@ export function useSidebarNav() {
 
   const visibleItems = NAV_ITEMS.filter(
     (item) =>
-      hasRoleAtLeast(user, item.minRoleLevel ?? 1) && aAccesPage(item) && moduleEstVisible(item),
+      (hasRoleAtLeast(user, item.minRoleLevel ?? 1) ||
+        (item.oderSeite !== undefined && pageEstAccessible(mesAcces?.[item.oderSeite]))) &&
+      aAccesPage(item) &&
+      moduleEstVisible(item),
   );
 
   // Le seul item réellement actif pour le pathname courant — voir docstring de module (bug

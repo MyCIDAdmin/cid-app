@@ -60,6 +60,8 @@ from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
+from config.privatbild import OEFFENTLICHE_ORDNER
+
 # (nom du bucket, lecture publique ?) — cid-media/produits/projets/evenements sont montrés
 # dans l'app à tout membre authentifié (evenements : même à un visiteur anonyme si
 # Evenement.visible_public, voir apps.evenements.storage.EvenementsStorage), jamais de données
@@ -86,6 +88,9 @@ MAX_TENTATIVES = 2
 
 
 def politique_lecture_publique(bucket_name: str) -> str:
+    # cid-media enthält auch Profilbilder, Alben und Neuigkeiten : nur die öffentlichen Ordner
+    # sind ohne Signatur lesbar (config/privatbild.py).
+    ordner = OEFFENTLICHE_ORDNER if bucket_name == settings.AWS_STORAGE_BUCKET_NAME else ("",)
     return json.dumps(
         {
             "Version": "2012-10-17",
@@ -94,7 +99,7 @@ def politique_lecture_publique(bucket_name: str) -> str:
                     "Effect": "Allow",
                     "Principal": "*",
                     "Action": ["s3:GetObject"],
-                    "Resource": [f"arn:aws:s3:::{bucket_name}/*"],
+                    "Resource": [f"arn:aws:s3:::{bucket_name}/{o}*" for o in ordner],
                 }
             ],
         }

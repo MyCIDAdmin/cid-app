@@ -5,9 +5,9 @@
  */
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
-import { useAuthStore } from "../store/authStore";
+import { sitzungsKopf, useAuthStore } from "../store/authStore";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
 export const apiClient = axios.create({ baseURL: API_BASE_URL });
 
@@ -31,16 +31,29 @@ apiClient.interceptors.request.use((config) => {
 
 let refreshPromise: Promise<string> | null = null;
 
-async function refreshAccessToken(): Promise<string> {
-  const { refreshToken, setTokens, logout } = useAuthStore.getState();
-  if (!refreshToken) {
-    logout();
-    throw new Error("Pas de refresh token disponible.");
-  }
+/**
+ * Mehrere Tabs teilen sich das Cookie : nacheinander erneuern, sonst gilt das Token des zweiten Tabs
+ * schon als verbraucht und er wird abgemeldet.
+ */
+async function nacheinander(aktion: () => Promise<string>): Promise<string> {
+  return navigator.locks ? navigator.locks.request("cid-sitzung", aktion) : aktion();
+}
+
+function refreshAccessToken(): Promise<string> {
+  return nacheinander(erneuern);
+}
+
+async function erneuern(): Promise<string> {
+  const { refreshToken, isAuthenticated, setTokens, logout } = useAuthStore.getState();
+  if (!isAuthenticated) throw new Error("Nicht angemeldet.");
   try {
-    const { data } = await axios.post(`${API_BASE_URL}/auth/token/refresh/`, {
-      refresh: refreshToken,
-    });
+    const { data } = await axios.post(
+      `${API_BASE_URL}/auth/token/refresh/`,
+      refreshToken ? { refresh: refreshToken } : {},
+      sitzungsKopf(),
+    );
+    // Während der Anfrage abgemeldet : die Sitzung nicht wieder öffnen.
+    if (!useAuthStore.getState().isAuthenticated) throw new Error("Abgemeldet.");
     // Bug corrigé le 2026-09-28 (retour utilisateur : "warum ich [...] manchmal rausgekickt
     // [werde]") : SIMPLE_JWT tourne avec ROTATE_REFRESH_TOKENS + BLACKLIST_AFTER_ROTATION
     // (voir config.settings.base) — chaque refresh invalide l'ANCIEN refresh token et en

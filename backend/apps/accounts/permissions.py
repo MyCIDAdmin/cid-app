@@ -38,6 +38,19 @@ class IsSuperAdmin(RoleAtLeast):
     min_level = ROLE_LEVELS[Role.SUPER_ADMIN]
 
 
+class AufsichtLesen(IsSuperAdmin):
+    """App-Administrator, zum Ansehen (GET) auch das Recht „Datenschutz-Aufsicht“."""
+
+    def has_permission(self, request, view):
+        if super().has_permission(request, view):
+            return True
+        from apps.rbac.services import has_admin_page_access
+
+        return request.method == "GET" and has_admin_page_access(
+            request.user, "page_datenschutz_aufsicht"
+        )
+
+
 class IsDirecteurFinancierOrAbove(RoleAtLeast):
     min_level = ROLE_LEVELS[Role.DIR_FINANCIER]
 

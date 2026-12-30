@@ -508,8 +508,8 @@ class AnmeldungView(APIView):
 def _teilnehmer_dict(t: Teilnahme, verwalter: bool) -> dict:
     name = services.anzeigename_von(t.user)
     return {
-        "user": str(t.user_id),
-        "name": name or (t.user.email if verwalter else ""),
+        "user": str(t.user_id or t.pk),
+        "name": name or (t.user.email if verwalter and t.user else "Ehemaliges Mitglied"),
         "anwesend": t.anwesend,
     }
 

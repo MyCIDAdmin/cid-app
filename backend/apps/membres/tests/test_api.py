@@ -12,7 +12,7 @@ from django.urls import reverse
 from PIL import Image
 from rest_framework.test import APIClient
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import AuditLogEntry, Role, User
 from apps.adhesions.tests.factories import SouscriptionFactory
 from apps.membres.models import Membre, StatutMembre
 from apps.membres.tests.factories import MembreFactory
@@ -204,7 +204,28 @@ def test_cin_masque_pour_membre_consultant_un_autre_via_rh(api_client, rh_user):
     _auth(api_client, rh_user)
     resp = api_client.get(reverse("membres:membre-detail", args=[membre.id]))
     assert resp.status_code == 200
-    assert resp.data["cin"] == "99887766"  # RH+ voit le CIN en clair
+    assert resp.data["cin"] == "•••••766"
+
+
+def test_ausweis_einsicht_mit_protokoll_und_speichern_mit_verdeckter_nummer(api_client, rh_user):
+    membre = MembreFactory(cin="99887766")
+    _auth(api_client, rh_user)
+    url = reverse("membres:membre-detail", args=[membre.id])
+    r = api_client.post(url + "ausweis/")
+    assert r.status_code == 200 and r.data["cin"] == "99887766"
+    eintrag = AuditLogEntry.objects.get(action="ausweis_angesehen")
+    assert "99887766" not in str(eintrag.metadata)
+    r = api_client.patch(url, {"cin": "•••••766", "ville_de": "Bonn"}, format="json")
+    assert r.status_code == 200, r.data
+    membre.refresh_from_db()
+    assert membre.cin == "99887766" and membre.ville_de == "Bonn"
+
+
+def test_ausweis_einsicht_nicht_fuer_andere_mitglieder(api_client, membre_user):
+    membre = MembreFactory(cin="99887766")
+    _auth(api_client, membre_user)
+    r = api_client.post(reverse("membres:membre-detail", args=[membre.id]) + "ausweis/")
+    assert r.status_code in (403, 404)
 
 
 def test_cin_en_clair_pour_le_proprietaire_de_la_fiche(api_client, membre_user):

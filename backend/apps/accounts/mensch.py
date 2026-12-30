@@ -75,8 +75,7 @@ def pruefen(request) -> None:
     grund = _grund(request.data)
     if not grund:
         return
-    from apps.aktivitaet.middleware import client_ip
-
+    from .netz import client_ip
     from .services import log_audit_event
 
     log_audit_event(

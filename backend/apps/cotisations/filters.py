@@ -7,6 +7,8 @@ from .models import Cotisation, ModePaiement, StatutCotisation, TypeArticle
 
 
 class CotisationFilter(django_filters.FilterSet):
+    # „Meine“ : auch Konten mit Verwaltungsrechten bekommen dann nur die eigenen Zeilen.
+    mine = django_filters.BooleanFilter(method="filter_mine")
     statut = django_filters.ChoiceFilter(choices=StatutCotisation.choices)
     type_article = django_filters.ChoiceFilter(choices=TypeArticle.choices)
     # Ajouté le 2026-09-21 (page "Ausstehende Zahlungen", retour utilisateur : "Filter
@@ -32,6 +34,9 @@ class CotisationFilter(django_filters.FilterSet):
         method="filter_q",
         label="Recherche libre (nom/prénom/numéro de membre ou libellé)",
     )
+
+    def filter_mine(self, queryset, name, value):
+        return queryset.filter(membre__user=self.request.user) if value else queryset
 
     class Meta:
         model = Cotisation

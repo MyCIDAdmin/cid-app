@@ -64,6 +64,7 @@ describe("Composer", () => {
   it("GIF-Taste öffnet bei aktivem Dienst die Suche", () => {
     zeige({ dienste: { gif: true, uebersetzung: false } });
     fireEvent.click(screen.getByRole("button", { name: "chats.gif" }));
+    fireEvent.click(screen.getByText("fremdinhalt.giphy.laden"));
     expect(screen.getByTestId("gif-auswahl")).toBeInTheDocument();
   });
 

@@ -35,7 +35,7 @@ from .models import (
 )
 from .vorteile import alle_vorteile
 
-EINWILLIGUNG_VERSION = "2026-10-v1"
+EINWILLIGUNG_VERSION = "2026-12-v2"
 _NAME_MAX = 100
 _CENT = Decimal("0.01")
 # Bis zu diesem Höchstalter gilt ein Angebot als Kinderangebot (wie im Frontend).

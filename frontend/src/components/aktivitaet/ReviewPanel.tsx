@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import {
   useKontoEntscheiden,
   useReview,
@@ -17,6 +18,7 @@ import { rollenText, zeitpunkt } from "../../utils/aktivitaet";
 
 function ReviewDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation(["aktivitaet", "utilisateurs"]);
+  const darfHandeln = useDarfHandeln();
   const { data, isLoading, isError } = useReview(id);
   const entscheiden = useKontoEntscheiden();
   const abschliessen = useReviewAbschliessen();
@@ -26,7 +28,7 @@ function ReviewDetail({ id }: { id: string }) {
   if (isError || !data) {
     return <p className="text-sm text-status-dangerText">{t("erreur_chargement")}</p>;
   }
-  const offen = data.status === "offen";
+  const offen = darfHandeln && data.status === "offen";
   const entscheide = (positionId: string, entscheidung: Entscheidung, notiz: string) =>
     entscheiden.mutate({ reviewId: id, positionId, entscheidung, notiz });
 
@@ -126,6 +128,7 @@ function ReviewDetail({ id }: { id: string }) {
 
 export default function ReviewPanel() {
   const { t, i18n } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const liste = useReviews();
   const anlegen = useReviewAnlegen();
   const [auswahl, setAuswahl] = useState<string | null>(null);
@@ -153,7 +156,7 @@ export default function ReviewPanel() {
             {r.status === "offen" ? ` (${r.offen}/${r.anzahl})` : ""}
           </button>
         ))}
-        {!aktuell && (
+        {darfHandeln && !aktuell && (
           <button
             type="button"
             disabled={anlegen.isPending}

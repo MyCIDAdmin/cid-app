@@ -1,7 +1,8 @@
 /**
  * Store d'authentification Zustand (TDD §1, PPS Sprint 3-4).
  * Persistance en localStorage OU sessionStorage selon "Rester connecté"
- * (AHM-50) — accès/refresh JWT, profil utilisateur. ATTENTION :
+ * (AHM-50) — access JWT (15 min), profil utilisateur ; le refresh token vit dans un cookie
+ * HttpOnly (voir sitzungsKopf). ATTENTION :
  * localStorage/sessionStorage sont vulnérables XSS, compensé par CSP
  * stricte côté backend (SCD §3.4) — ne jamais y stocker de donnée
  * sensible en plus.
@@ -45,6 +46,14 @@ export function setRememberMe(remember: boolean) {
   } catch {
     // best effort — localStorage/sessionStorage indisponible (navigation privée, etc.)
   }
+}
+
+/** Bittet den Server, das Refresh-Token als HttpOnly-Cookie zu setzen (accounts/sitzung.py). */
+export function sitzungsKopf() {
+  return {
+    headers: { "X-Sitzung": isRememberMeEnabled() ? "dauer" : "fenster" },
+    withCredentials: true,
+  };
 }
 
 const dynamicAuthStorage: StateStorage = {
@@ -115,12 +124,13 @@ export interface CidUser {
 
 interface AuthState {
   accessToken: string | null;
+  /** Nur gesetzt, wenn der Server kein Cookie setzen konnte ; sonst liegt es im HttpOnly-Cookie. */
   refreshToken: string | null;
   user: CidUser | null;
   isAuthenticated: boolean;
-  setTokens: (access: string, refresh: string) => void;
+  setTokens: (access: string, refresh?: string) => void;
   setUser: (user: CidUser) => void;
-  loginSuccess: (access: string, refresh: string, user: CidUser) => void;
+  loginSuccess: (access: string, refresh: string | undefined, user: CidUser) => void;
   logout: () => void;
 }
 
@@ -132,7 +142,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       setTokens: (access, refresh) =>
-        set({ accessToken: access, refreshToken: refresh, isAuthenticated: true }),
+        set({ accessToken: access, refreshToken: refresh ?? null, isAuthenticated: true }),
       setUser: (user) => set({ user }),
       loginSuccess: (access, refresh, user) => {
         // Vide le cache React Query avant d'installer la nouvelle identité :
@@ -141,7 +151,7 @@ export const useAuthStore = create<AuthState>()(
         // cache — au compte qui vient de se connecter, le temps que
         // staleTime expire. Voir queryClient.ts pour le détail du bug.
         queryClient.clear();
-        set({ accessToken: access, refreshToken: refresh, user, isAuthenticated: true });
+        set({ accessToken: access, refreshToken: refresh ?? null, user, isAuthenticated: true });
       },
       logout: () => {
         queryClient.clear();

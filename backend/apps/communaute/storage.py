@@ -22,6 +22,8 @@ l'endpoint d'écriture (interne) de l'endpoint de lecture (public) exposé dans 
 from django.conf import settings
 from storages.backends.s3boto3 import S3Boto3Storage
 
+from config.privatbild import PrivatBildStorage
+
 
 class PublicationsStorage(S3Boto3Storage):
     bucket_name = settings.AWS_STORAGE_BUCKET_NAME
@@ -36,9 +38,9 @@ class PublicationsStorage(S3Boto3Storage):
             self.url_protocol = "https:" if settings.MINIO_PUBLIC_USE_SSL else "http:"
 
 
-# Alias sémantique — même bucket/mêmes réglages que PublicationsStorage (voir docstring de
-# tête), nommé différemment pour que `Photo.image.storage` se lise sans ambiguïté dans
-# models.py plutôt que de réutiliser une classe au nom "Publications" pour un tout autre
-# modèle (Photo, module Albums).
-class AlbumsStorage(PublicationsStorage):
-    pass
+class FilStorage(PrivatBildStorage):
+    """Bilder und Dokumente der Neuigkeiten : nur über signierte Links lesbar."""
+
+
+class AlbumsStorage(PrivatBildStorage):
+    """Fotos der Alben : nur über signierte Links lesbar, auch freigegebene Fotos."""

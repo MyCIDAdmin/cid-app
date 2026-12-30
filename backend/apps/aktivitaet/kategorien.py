@@ -37,6 +37,30 @@ AKTIONEN = {
         "Anmeldung gesperrt (zu viele Versuche)",
         "Connexion bloquée (trop de tentatives)",
     ),
+    "ausweis_angesehen": (
+        "mitglieder",
+        "warnung",
+        "Ausweisnummer eines Mitglieds angesehen",
+        "Numéro de pièce d'identité d'un membre consulté",
+    ),
+    "eigene_daten_exportiert": (
+        "konto",
+        "warnung",
+        "Eigene Daten heruntergeladen",
+        "Données personnelles téléchargées",
+    ),
+    "auskunft_erstellt": (
+        "konto",
+        "wichtig",
+        "Auskunft über eine Person erstellt",
+        "Extrait des données d'une personne créé",
+    ),
+    "datenschutz_fristen": (
+        "betrieb",
+        "info",
+        "Alte Daten nach Fristablauf entfernt",
+        "Anciennes données supprimées après échéance",
+    ),
     "loeschung_beantragt": ("konto", "wichtig", "Löschung beantragt", "Suppression demandée"),
     "loeschung_zurueckgezogen": (
         "konto",

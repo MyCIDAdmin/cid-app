@@ -9,7 +9,7 @@ import type { PartnerLogoEintrag } from "./partner";
 
 export type TypeEvenement = "deplacement" | "fete" | "conference" | "tournoi" | "ag";
 export type StatutEvenement = "brouillon" | "publie" | "annule";
-export type RegimeAlimentaire = "aucun" | "halal" | "vegetarien";
+export type RegimeAlimentaire = "aucun" | "ohne_schwein" | "vegetarien";
 export type StatutInscription = "en_attente_paiement" | "confirmee" | "annulee" | "liste_attente";
 export type StatutReservationCovoiturage = "confirmee" | "annulee";
 

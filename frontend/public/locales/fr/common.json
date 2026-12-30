@@ -320,5 +320,15 @@
     "label": "Rubrique",
     "abstimmungen": "Votes",
     "wahlen": "Élections"
+  },
+  "fremdinhalt": {
+    "google": {
+      "hinweis": "La carte vient de Google. En la chargeant, Google reçoit votre adresse IP.",
+      "laden": "Charger la carte"
+    },
+    "giphy": {
+      "hinweis": "Les GIF viennent de GIPHY (États-Unis). En les chargeant, GIPHY reçoit votre adresse IP.",
+      "laden": "Charger les GIF"
+    }
   }
 }

@@ -10,7 +10,13 @@ type RequireRoleProps = PropsWithChildren<
   {
     redirectTo?: string;
   } & (
-    | { minRoleLevel: number; pageSlug?: never; schreiben?: never }
+    | {
+        minRoleLevel: number;
+        /** Alternativ genügt dieses Recht der Matrix (z. B. Datenschutz-Aufsicht). */
+        oderSeite?: string;
+        pageSlug?: never;
+        schreiben?: never;
+      }
     | {
         /**
          * Phase D (ajoutée le 2026-09-23) : gate piloté par la matrice (apps.rbac,
@@ -23,6 +29,7 @@ type RequireRoleProps = PropsWithChildren<
         /** Mit `schreiben` genügt Lesen nicht : die Route verlangt „Lesen & Schreiben“. */
         schreiben?: boolean;
         minRoleLevel?: never;
+        oderSeite?: never;
       }
   )
 >;
@@ -43,6 +50,7 @@ export default function RequireRole({
   minRoleLevel,
   pageSlug,
   schreiben = false,
+  oderSeite,
   redirectTo = "/membres",
   children,
 }: RequireRoleProps) {
@@ -66,6 +74,12 @@ export default function RequireRole({
   }
 
   if (!hasRoleAtLeast(user, minRoleLevel)) {
+    if (oderSeite !== undefined) {
+      if (chargementAcces) {
+        return <p className="p-6 text-sm text-text-tertiary">{t("chargement")}</p>;
+      }
+      if (pageEstAccessible(mesAcces?.[oderSeite])) return <>{children}</>;
+    }
     return <Navigate to={redirectTo} replace />;
   }
   return <>{children}</>;

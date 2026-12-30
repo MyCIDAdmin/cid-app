@@ -40,6 +40,9 @@ class AuditLogEntryAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         return False
 
+    def has_delete_permission(self, request, obj=None):
+        return False  # gelöscht wird nur über die Fristen der Datenpflege
+
 
 @admin.register(EmailOTP)
 class EmailOTPAdmin(admin.ModelAdmin):

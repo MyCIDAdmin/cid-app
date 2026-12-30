@@ -160,7 +160,8 @@ def test_teilzahlung_nur_mit_recht_und_nicht_in_der_zukunft(finanz, buero):
             "quelle": "cotisation",
             "objekt": str(c.pk),
             "betrag": "10",
-            "datum": (HEUTE + timedelta(days=1)).isoformat(),
+            # Zwei Tage : HEUTE entsteht beim Laden, der Lauf kann über Mitternacht gehen.
+            "datum": (HEUTE + timedelta(days=2)).isoformat(),
             "mode_paiement": "especes",
         },
         format="json",

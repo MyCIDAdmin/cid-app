@@ -245,3 +245,8 @@ export async function fusionnerRapprochement(inscritId: string, importeId: strin
 export async function ecarterRapprochement(inscritId: string): Promise<void> {
   await apiClient.post("/membres/rapprochement/ecarter/", { inscrit_id: inscritId });
 }
+
+/** Volle Ausweis- und Passnummer einer Karte ; der Abruf steht im Protokoll. */
+export async function getAusweis(id: string): Promise<{ cin: string; passeport: string }> {
+  return (await apiClient.post<{ cin: string; passeport: string }>(`/membres/${id}/ausweis/`)).data;
+}

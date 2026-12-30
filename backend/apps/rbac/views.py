@@ -32,6 +32,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from apps.accounts import services as accounts_services
 from apps.accounts.models import ROLE_LEVELS, Role, User
+from apps.accounts.netz import client_ip
 from apps.accounts.permissions import IsSuperAdmin
 
 from . import services as rbac_services
@@ -60,10 +61,7 @@ from .serializers import (
 
 
 def _client_ip(request) -> str:
-    xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
+    return client_ip(request) or ""
 
 
 # Niveau numérique par slug de rôle système — même valeurs que accounts.ROLE_LEVELS (clé Role

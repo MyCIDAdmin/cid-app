@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import { useAuffaelligkeiten, useAuffaelligkeitErledigen } from "../../hooks/useAktivitaet";
 import type { AuffaelligkeitStatus, JournalFilter } from "../../types/aktivitaet";
 import AlterListe from "./AlterListe";
@@ -19,6 +20,7 @@ export default function AuffaelligkeitenPanel({
   imJournalOeffnen: (filter: JournalFilter) => void;
 }) {
   const { t, i18n } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const [status, setStatus] = useState<AuffaelligkeitStatus>("offen");
   const { data, isLoading, isError } = useAuffaelligkeiten(status);
   const erledigen = useAuffaelligkeitErledigen();
@@ -93,7 +95,7 @@ export default function AuffaelligkeitenPanel({
                       {t("uebersicht.im_journal")}
                     </button>
                   )}
-                  {a.status === "offen" && (
+                  {darfHandeln && a.status === "offen" && (
                     <button
                       type="button"
                       className="text-status-successText disabled:opacity-50"

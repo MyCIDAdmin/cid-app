@@ -23,6 +23,8 @@ import { useUebersetzen } from "../../hooks/useChats";
 import type { ChatDienste, ChatNachricht } from "../../types/chats";
 import type { GifDaten, TreffpunktDaten, UmfrageDaten } from "../../types/communaute";
 import { SCHNELL_REAKTIONEN, langDatum, uhrzeit } from "../../utils/chatsDesign";
+import { useFremdinhalt } from "../../hooks/useFremdinhalt";
+import FremdinhaltHinweis from "../ui/FremdinhaltHinweis";
 
 export interface BlasenAktionen {
   onAntworten: (n: ChatNachricht) => void;
@@ -162,6 +164,7 @@ function TreffpunktKarte({ daten }: { daten: TreffpunktDaten }) {
 export default function NachrichtBlase(props: Props) {
   const { nachricht: n, direkt, dienste, hervorgehoben } = props;
   const { t, i18n } = useTranslation("communaute");
+  const gifErlaubt = useFremdinhalt("giphy");
   const [offen, setOffen] = useState(false);
   const [uebersetzt, setUebersetzt] = useState<string | null>(null);
   const uebersetzen = useUebersetzen();
@@ -386,7 +389,7 @@ export default function NachrichtBlase(props: Props) {
               </div>
             </form>
           )}
-          {gif && nurHttps(gif.url) && (
+          {gif && nurHttps(gif.url) && gifErlaubt && (
             <img
               src={gif.url}
               alt={gif.titel || t("chats.gif")}
@@ -394,6 +397,7 @@ export default function NachrichtBlase(props: Props) {
               className="max-h-56 max-w-full rounded-cid-lg"
             />
           )}
+          {gif && nurHttps(gif.url) && !gifErlaubt && <FremdinhaltHinweis anbieter="giphy" />}
           {n.art === "umfrage" && (
             <UmfrageKarte n={n} direkt={direkt} onAbstimmen={props.onAbstimmen} />
           )}

@@ -4,7 +4,8 @@ rôles >= Bureau Admin (SCD §3.2/§3.3, FDD §3.1, E-001 du RICEFW).
 """
 
 import hashlib
-import random
+import logging
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -42,6 +43,9 @@ def users_role_at_least(min_level: int):
     return User.objects.filter(role__in=roles_eligibles, is_active=True)
 
 
+audit_logger = logging.getLogger("apps.audit")
+
+
 def log_audit_event(action: str, user=None, ip_address=None, user_agent="", **metadata):
     """Trace un événement de sécurité — jamais de données sensibles (SCD §8.1)."""
     AuditLogEntry.objects.create(
@@ -51,6 +55,11 @@ def log_audit_event(action: str, user=None, ip_address=None, user_agent="", **me
         user_agent=user_agent[:255],
         metadata=metadata,
     )
+    # Zweite Spur außerhalb der Datenbank (Serverprotokoll des Hosters) : ohne Name, IP und Inhalte.
+    from apps.aktivitaet.kategorien import AKTIONEN
+
+    if AKTIONEN.get(action, ("", ""))[1] == "wichtig":
+        audit_logger.info("audit %s konto=%s", action, getattr(user, "pk", None) or "-")
 
 
 def maskiere_email(email: str) -> str:
@@ -115,14 +124,17 @@ def requires_2fa(user, request_ip: str, device_fingerprint_hash: str | None) -> 
     """
     Détermine si le 2FA doit être déclenché pour cette connexion
     (SCD §3.3) :
-      - obligatoire pour rôle >= Bureau Admin ou si require_2fa=True
+      - obligatoire pour rôle >= Bureau Admin, si require_2fa=True, ou dès qu'un rôle donne
+        accès à une page de gestion (Personalabteilung, eigene Rollen ; M4, 30.12.2026)
       - conditionnel pour un Membre Normal : nouvelle IP, nouveau device,
         ou > 30 jours depuis la dernière connexion réussie
     """
     if ist_demo_konto_ohne_2fa(user):
         return False
 
-    if user.two_fa_mandatory:
+    from apps.rbac.services import hat_verwaltungsrechte
+
+    if user.two_fa_mandatory or hat_verwaltungsrechte(user):
         return True
 
     if user.last_known_ip and user.last_known_ip != request_ip:
@@ -158,7 +170,7 @@ def generate_email_otp(user, purpose: str = "login_2fa") -> str:
     if recent_count >= settings.OTP_EMAIL_MAX_PER_10MIN:
         raise ValueError("Trop de demandes de code — réessayez plus tard.")
 
-    code = f"{random.randint(0, 999999):06d}"
+    code = f"{secrets.randbelow(1_000_000):06d}"
     code_hash = hashlib.sha256(code.encode()).hexdigest()
     EmailOTP.objects.create(
         user=user,

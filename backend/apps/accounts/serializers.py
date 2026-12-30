@@ -8,6 +8,7 @@ from apps.membres.models import Bundesland, Membre, Pays, Sexe, StatutMembre
 
 from . import alter, services
 from .models import Role
+from .zustimmung import FASSUNG
 
 User = get_user_model()
 
@@ -273,6 +274,8 @@ class RegisterSerializer(serializers.Serializer):
             langue_preferee=validated_data["langue_preferee"],
             role=Role.MEMBRE,
             volljaehrig_bestaetigt_am=timezone.now(),
+            zustimmung_am=timezone.now(),
+            zustimmung_fassung=FASSUNG,
         )
         user.set_password(password)
         user.save()

@@ -41,6 +41,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
+from apps.membres.serializers import _mask
 from apps.membres.utils_http import safe_cell
 
 # Champs de tri acceptés par MembreExportView (voir export_views.py) — liste blanche
@@ -146,10 +147,8 @@ def _valeurs_membre(membre, *, cotisations_payees_ids) -> dict:
     de liste positionnelle — construire_classeur_export peut ainsi n'en garder qu'un
     sous-ensemble (voir `champs`) sans avoir à réordonner quoi que ce soit à la main.
 
-    CIN exportée en clair (demande utilisateur du 2026-09-16, 3e — voir docstring de module) :
-    `membre.cin` est un EncryptedCharField, déchiffré automatiquement à l'accès ; l'export
-    reste réservé à RH+ (IsRHOrAbove, voir MembreExportView), qui peut de toute façon déjà
-    consulter la CIN en clair fiche par fiche (MembreSerializer._can_view_pii).
+    Ausweisnummer verdeckt (30.12.2026, Datenschutz) : Listen verlassen die App und lassen sich
+    nicht mehr löschen. Die volle Nummer steht nur auf der Karte, mit Eintrag im Protokoll.
     """
     return {
         "numero_membre": membre.numero_membre,
@@ -157,7 +156,7 @@ def _valeurs_membre(membre, *, cotisations_payees_ids) -> dict:
         "nom": membre.nom,
         "email": membre.email,
         "telephone": membre.telephone,
-        "cin": membre.cin,
+        "cin": _mask(membre.cin) or "",
         "date_naissance": _formater_date(membre.date_naissance),
         "age": membre.age,
         "sexe": membre.get_sexe_display(),

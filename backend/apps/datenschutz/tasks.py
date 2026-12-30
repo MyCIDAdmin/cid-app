@@ -16,6 +16,17 @@ def archive_loeschen() -> int:
 
 
 @shared_task
+def fristen_anwenden() -> dict:
+    """Täglich : Daten nach Ablauf ihrer Frist entfernen (fristen.py)."""
+    from . import fristen
+
+    ergebnis = fristen.anwenden()
+    if any(ergebnis.values()):
+        log_audit_event("datenschutz_fristen", **ergebnis)
+    return ergebnis
+
+
+@shared_task
 def abschluss_mail(email: str, mit_archiv: bool) -> bool:
     """Letzte E-Mail an die bisherige Adresse (Art. 12 Abs. 3 DSGVO : Mitteilung der Maßnahme)."""
     de = [

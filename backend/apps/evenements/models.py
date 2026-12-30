@@ -53,7 +53,8 @@ class RegimeAlimentaire(models.TextChoices):
     """Mockup #m-inscription — sélecteur "Régime alimentaire"."""
 
     AUCUN = "aucun", _("Aucun")
-    HALAL = "halal", _("Halal")
+    # Neutral statt „Halal“ : die Angabe soll nichts über die Religion sagen (Art. 9 DSGVO).
+    OHNE_SCHWEIN = "ohne_schwein", _("Sans porc")
     VEGETARIEN = "vegetarien", _("Végétarien")
 
 
@@ -288,8 +289,12 @@ class Inscription(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
     evenement = models.ForeignKey(Evenement, on_delete=models.CASCADE, related_name="inscriptions")
+    # Leer : Name nach Ablauf der Frist entfernt (apps.datenschutz.fristen), die Zahlen bleiben.
     membre = models.ForeignKey(
-        "membres.Membre", on_delete=models.PROTECT, related_name="inscriptions_evenements"
+        "membres.Membre",
+        null=True,
+        on_delete=models.PROTECT,
+        related_name="inscriptions_evenements",
     )
 
     places = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])

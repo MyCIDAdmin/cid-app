@@ -80,6 +80,8 @@ describe("NachrichtBlase", () => {
       titel: "Tor",
     };
     zeige(nachricht({ art: "gif", text: "", daten: gif }));
+    expect(screen.queryByAltText("Tor")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("fremdinhalt.giphy.laden"));
     expect(screen.getByAltText("Tor")).toHaveAttribute("src", gif.url);
   });
 

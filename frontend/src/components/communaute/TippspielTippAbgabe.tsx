@@ -15,6 +15,7 @@
  * bleiben bestehen (Tastatur, Screenreader), die Knöpfe ergänzen sie.
  */
 import { useMemo, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -44,7 +45,7 @@ function weiter(wert: string, schritt: number): string {
 }
 
 /** „Tippschluss in 3 Tagen / 5 Std. / 20 Min.“ (Sperre = 1 Tag vor Anpfiff). */
-function sperreIn(iso: string, t: (k: string, o?: Record<string, unknown>) => string): string {
+function sperreIn(iso: string, t: TFunction<"communaute">): string {
   const rest = new Date(iso).getTime() - UN_JOUR_MS - Date.now();
   const minuten = Math.max(1, Math.round(rest / 60000));
   if (minuten >= 2 * 24 * 60)
