@@ -17,7 +17,7 @@ import { extractApiErrorMessage } from "../utils/apiError";
 
 const resetSchema = z
   .object({
-    password: z.string().min(8),
+    password: z.string().min(10),
     confirmPassword: z.string().min(1),
   })
   .refine((values) => values.password === values.confirmPassword, {

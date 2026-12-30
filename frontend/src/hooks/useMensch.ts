@@ -1,7 +1,9 @@
 /**
  * Mensch-Prüfung für die beiden Registrierungsseiten : löst die Aufgabe schon beim Ausfüllen im
  * Hintergrund. `mitPruefung(senden)` hängt das Ergebnis an und holt einmal eine neue Aufgabe, wenn
- * die alte abgelaufen ist (z. B. Seite lange offen gelassen).
+ * die alte abgelaufen ist (z. B. Seite lange offen gelassen). Hat das Handy das versteckte Feld
+ * automatisch ausgefüllt, wird es vor dem zweiten Versuch geleert : Niemand sieht das Feld, also
+ * könnte es auch niemand selbst berichtigen.
  */
 import { useCallback, useEffect, useRef } from "react";
 import { isAxiosError } from "axios";
@@ -43,7 +45,8 @@ export function useMensch() {
         await versuch();
       } catch (fehler) {
         const code = isAxiosError<{ code?: string }>(fehler) && fehler.response?.data?.code;
-        if (code !== "mensch_pruefung" || falle.current?.value) throw fehler;
+        if (code !== "mensch_pruefung") throw fehler;
+        if (falle.current) falle.current.value = "";
         void starten().catch(() => undefined);
         await versuch();
       }

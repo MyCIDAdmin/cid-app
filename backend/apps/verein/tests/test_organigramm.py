@@ -285,3 +285,18 @@ def test_deepl_fuellt_nur_leere_felder(buero):
         assert uebersetze_knoten_task(k["id"]) is True
     knoten = OrgaKnoten.objects.get()
     assert knoten.titel_fr == "Trésorerie" and knoten.aufgaben_fr == ["Justificatifs"]
+
+
+def test_uebersetzung_nennt_deepl_die_quellsprache(buero, settings):
+    """„Kasse“ allein hielt DeepL nicht für Deutsch und machte daraus „Chats“."""
+    settings.DEEPL_API_KEY = "test:fx"
+    k = _knoten(buero, titel_de="Kasse", aufgaben_de=["Zahlungen bestätigen"])
+    with patch("apps.uebersetzung.deepl.requests.post") as post:
+        post.return_value.json.return_value = {
+            "translations": [{"text": "Trésorerie", "detected_source_language": "DE"}]
+        }
+        uebersetze_knoten_task(k["id"])
+    titel, aufgabe = (a.kwargs["json"] for a in post.call_args_list)
+    assert titel["text"] == ["Kasse"] and titel["source_lang"] == aufgabe["source_lang"] == "DE"
+    assert "Zahlungen bestätigen" in titel["context"]
+    assert OrgaKnoten.objects.get().titel_fr == "Trésorerie"
