@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.VITE_SITE_URL || "https://my-cid.de").replace(/\/+$/, "");
   return {
     plugins: [react(), siteUrlPlugin(siteUrl)],
+    // Wie bis Vite 5 : ältere Handys sollen die App weiter öffnen können.
+    build: { target: ["es2020", "edge88", "firefox78", "chrome87", "safari14"] },
     server: {
       host: true,
       port: 5173,

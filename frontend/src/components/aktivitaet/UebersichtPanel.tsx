@@ -7,6 +7,8 @@
  */
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import { Link } from "react-router-dom";
 
 import {
@@ -271,6 +273,7 @@ export default function UebersichtPanel({
   ansichtOeffnen: (ansicht: Ansicht) => void;
 }) {
   const { t, i18n } = useTranslation(["aktivitaet", "utilisateurs"]);
+  const darfHandeln = useDarfHandeln();
   const [tage, setTage] = useState<number>(30);
   const [alarmOffen, setAlarmOffen] = useState(false);
   const [meldung, setMeldung] = useState<{ text: string; fehler: boolean } | null>(null);
@@ -444,14 +447,16 @@ export default function UebersichtPanel({
           >
             {t("cockpit.alarmregeln.knopf")}
           </button>
-          <button
-            type="button"
-            onClick={() => void berichtAnMichSenden()}
-            disabled={berichtErzeugen.isPending || berichtSenden.isPending}
-            className="rounded-cid-lg bg-ca px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
-          >
-            {t("cockpit.bericht.knopf")}
-          </button>
+          {darfHandeln && (
+            <button
+              type="button"
+              onClick={() => void berichtAnMichSenden()}
+              disabled={berichtErzeugen.isPending || berichtSenden.isPending}
+              className="rounded-cid-lg bg-ca px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {t("cockpit.bericht.knopf")}
+            </button>
+          )}
         </span>
       </div>
 
@@ -511,27 +516,29 @@ export default function UebersichtPanel({
             </p>
           ) : (
             <ul className="divide-y divide-text-tertiary/10">
-              {aufgaben.map((a) => (
-                <li key={a.key} className="flex flex-wrap items-center gap-3 py-3">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: tonFarbe[a.ton] }}
-                  />
-                  <div className="min-w-0 flex-1" style={{ minWidth: "12rem" }}>
-                    <div className="text-sm font-medium text-text-primary">{a.titel}</div>
-                    <div className="text-xs text-text-secondary">{a.text}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={a.aktion}
-                    disabled={a.beschaeftigt}
-                    className="rounded-cid-lg border border-text-tertiary/30 px-3 py-1.5 text-xs font-medium text-text-primary disabled:opacity-50"
-                  >
-                    {a.knopf}
-                  </button>
-                </li>
-              ))}
+              {aufgaben
+                .filter((a) => darfHandeln || a.key !== "totp")
+                .map((a) => (
+                  <li key={a.key} className="flex flex-wrap items-center gap-3 py-3">
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: tonFarbe[a.ton] }}
+                    />
+                    <div className="min-w-0 flex-1" style={{ minWidth: "12rem" }}>
+                      <div className="text-sm font-medium text-text-primary">{a.titel}</div>
+                      <div className="text-xs text-text-secondary">{a.text}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={a.aktion}
+                      disabled={a.beschaeftigt}
+                      className="rounded-cid-lg border border-text-tertiary/30 px-3 py-1.5 text-xs font-medium text-text-primary disabled:opacity-50"
+                    >
+                      {a.knopf}
+                    </button>
+                  </li>
+                ))}
             </ul>
           )}
         </section>
@@ -632,7 +639,7 @@ export default function UebersichtPanel({
                       >
                         {u.totp ? t("uebersicht.totp_ja") : t("uebersicht.totp_nein")}
                       </span>
-                      {!u.totp && (
+                      {darfHandeln && !u.totp && (
                         <button
                           type="button"
                           onClick={() => erinnern(u.id)}

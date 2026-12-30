@@ -65,7 +65,8 @@
     "page_organigramm": "Modifier l'organigramme",
     "verein": "Notre association (organigramme, À propos)",
     "page_organigramm_veroeffentlichen": "Publier l'organigramme",
-    "page_ueber_uns": "Modifier les textes « À propos »"
+    "page_ueber_uns": "Modifier les textes « À propos »",
+    "page_datenschutz_aufsicht": "Contrôle de la protection des données (consulter l’activité et les demandes)"
   },
   "attribution": {
     "col_roles_attribues": "Rôles attribués",

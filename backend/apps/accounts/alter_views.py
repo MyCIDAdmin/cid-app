@@ -14,6 +14,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.rbac.services import has_admin_page_access
+
 from . import alter
 from .models import Role, User
 from .services import log_audit_event
@@ -69,7 +71,8 @@ class GesperrteView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        _nur_app_admin(request.user)
+        if not has_admin_page_access(request.user, "page_datenschutz_aufsicht"):
+            _nur_app_admin(request.user)
         liste = []
         for u in alter.gesperrte_konten():
             person = getattr(u, "membre", None) or getattr(u, "fan_profil", None)

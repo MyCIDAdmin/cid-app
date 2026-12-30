@@ -20,6 +20,7 @@
  * ni de tri (absents du mockup #pg-boutique, qui n'a qu'un filtre catégorie).
  */
 import { useMemo, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -78,7 +79,7 @@ function labelVariante(variante: VarianteProduit): string {
 function labelRegleReduction(
   regle: RegleReduction,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: (key: string, opts?: Record<string, unknown>) => any,
+  t: TFunction<"boutique">,
 ): string {
   return regle.type_reduction === "pourcentage"
     ? t("catalogue.regle_pourcentage", { seuil: regle.seuil_quantite, pct: regle.pourcentage })

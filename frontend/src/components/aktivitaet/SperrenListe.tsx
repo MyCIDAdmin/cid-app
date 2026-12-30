@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import { useSperreAufheben, useSperren } from "../../hooks/useAktivitaet";
 import type { Sperre } from "../../types/aktivitaet";
 import { zeitpunkt } from "../../utils/aktivitaet";
@@ -12,6 +13,7 @@ import ConfirmDialog from "../ui/ConfirmDialog";
 
 export default function SperrenListe() {
   const { t, i18n } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const { data } = useSperren();
   const aufheben = useSperreAufheben();
   const [auswahl, setAuswahl] = useState<Sperre | null>(null);
@@ -37,13 +39,15 @@ export default function SperrenListe() {
                 {s.bis && ` · ${t("sperren.bis", { zeit: zeitpunkt(s.bis, i18n.language) })}`}
               </span>
             </div>
-            <button
-              type="button"
-              className="rounded-cid border border-ca px-3 py-1 text-xs font-medium text-ca"
-              onClick={() => setAuswahl(s)}
-            >
-              {t("sperren.freigeben")}
-            </button>
+            {darfHandeln && (
+              <button
+                type="button"
+                className="rounded-cid border border-ca px-3 py-1 text-xs font-medium text-ca"
+                onClick={() => setAuswahl(s)}
+              >
+                {t("sperren.freigeben")}
+              </button>
+            )}
           </li>
         ))}
       </ul>

@@ -17,7 +17,10 @@ class FakeWebSocket {
   onerror: (() => void) | null = null;
   onclose: (() => void) | null = null;
   sent: string[] = [];
-  constructor(url: string) {
+  constructor(
+    url: string,
+    public protokolle?: string[],
+  ) {
     this.url = url;
     FakeWebSocket.instances.push(this);
   }
@@ -51,8 +54,10 @@ describe("useChatSocket", () => {
   it("verbindet Direktchats mit /messagerie/{id}/ und Gruppen mit /groupes/{id}/", () => {
     renderHook(() => useChatSocket("direkt", "c1"));
     renderHook(() => useChatSocket("gruppe", "g1"));
-    expect(FakeWebSocket.instances[0].url).toContain("/messagerie/c1/?token=jwt");
-    expect(FakeWebSocket.instances[1].url).toContain("/groupes/g1/?token=jwt");
+    expect(FakeWebSocket.instances[0].url).toContain("/messagerie/c1/");
+    expect(FakeWebSocket.instances[0].url).not.toContain("token");
+    expect(FakeWebSocket.instances[0].protokolle).toEqual(["cid", "jwt"]);
+    expect(FakeWebSocket.instances[1].url).toContain("/groupes/g1/");
   });
 
   it("verbindet nicht ohne Chat", () => {

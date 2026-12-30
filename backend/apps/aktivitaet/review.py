@@ -33,16 +33,20 @@ def quartal_von(jetzt=None) -> str:
 
 
 def privilegierte_konten():
-    """Aktive Konten mit Rolle ab Bureau Admin oder mit einer zugewiesenen eigenen Rolle."""
+    """Aktive Konten ab Bureau Admin, mit eigener Rolle oder mit Zugriff auf eine Verwaltungsseite
+    (auch die Personalabteilung)."""
+    from django.db.models import Q
+
+    from apps.rbac.services import konten_mit_verwaltungsrechten
+
     rollen = [r for r, n in ROLE_LEVELS.items() if n >= STUFE]
     eigene = UserRoleAssignment.objects.filter(role__is_system=False, role__actif=True).values(
         "user_id"
     )
-    from django.db.models import Q
-
+    mit_rechten = konten_mit_verwaltungsrechten().values("pk")
     return (
         User.objects.filter(is_active=True)
-        .filter(Q(role__in=rollen) | Q(pk__in=eigene))
+        .filter(Q(role__in=rollen) | Q(pk__in=eigene) | Q(pk__in=mit_rechten))
         .select_related("membre")
         .distinct()
     )

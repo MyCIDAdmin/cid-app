@@ -206,15 +206,28 @@ MENSCH_PRUEFUNG = os.environ.get("MENSCH_PRUEFUNG", "True") == "True"
 # --- django-axes : protection brute force (SCD §3.5) ---
 AXES_FAILURE_LIMIT = 10
 AXES_COOLOFF_TIME = 1  # heure
-AXES_LOCKOUT_PARAMETERS = ["ip_address", "username"]
+# Konto UND Adresse zusammen : zehn Fehlversuche sperren weder alle anderen hinter derselben Adresse
+# noch lässt sich ein fremdes Konto von außen aussperren. Viele Versuche einer Adresse auf
+# verschiedene Konten sperrt apps.aktivitaet.sperren, neue Adressen brauchen ohnehin den zweiten
+# Faktor.
+AXES_LOCKOUT_PARAMETERS = [["ip_address", "username"]]
+AXES_CLIENT_IP_CALLABLE = "apps.accounts.netz.client_ip"
+# Ohne diese Angabe sucht axes das Feld `email` (USERNAME_FIELD) und findet den Namen nie.
+AXES_USERNAME_CALLABLE = "apps.accounts.netz.anmeldename"
 AXES_RESET_ON_SUCCESS = True
 
 # =============================================================================
 # Chiffrement des champs sensibles (CIN, passeport, TOTP, messages) — AES-256
 # =============================================================================
-FIELD_ENCRYPTION_KEY = os.environ.get(
-    "SECRET_FIELD_KEY", "changeme-32-bytes-base64-urlsafe-dev-key-only"
-)
+# Mehrere Schlüssel, durch Komma getrennt : der erste verschlüsselt, alle entschlüsseln. So lässt
+# sich der Schlüssel wechseln (docs/RAILWAY.md, Abschnitt „Schlüssel wechseln“).
+FIELD_ENCRYPTION_KEY = [
+    k.strip()
+    for k in os.environ.get(
+        "SECRET_FIELD_KEY", "changeme-32-bytes-base64-urlsafe-dev-key-only"
+    ).split(",")
+    if k.strip()
+]
 
 # =============================================================================
 # DRF + JWT (SCD §3.4)
@@ -502,6 +515,7 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "apps": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "weasyprint": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
 

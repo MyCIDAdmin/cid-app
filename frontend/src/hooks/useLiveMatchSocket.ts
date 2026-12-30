@@ -4,7 +4,7 @@
  * / hooks/useGroupeChatSocket.ts (voir leurs docstrings pour {VITE_WS_BASE_URL} et le choix
  * du WebSocket natif).
  *
- * {VITE_WS_BASE_URL}/live/{match_id}/?token=<JWT>
+ * {VITE_WS_BASE_URL}/live/{match_id}/ (JWT als Unterprotokoll, siehe utils/socket.ts)
  *
  * Envoyer un commentaire ou une réaction passe EXCLUSIVEMENT par ce canal — jamais par un
  * POST REST (voir consumers.py docstring). Le score/chrono/statut, eux, sont modifiés
@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "../store/authStore";
+import { oeffneSocket } from "../utils/socket";
 import type {
   LiveMatchSocketMessage,
   ReactionsMatch,
@@ -68,8 +69,8 @@ export function useLiveMatchSocket(matchId: string | undefined): UseLiveMatchSoc
     setMiseAJourMatch(null);
     setEvenements([]);
 
-    const url = `${WS_BASE_URL}/live/${matchId}/?token=${encodeURIComponent(accessToken)}`;
-    const ws = new WebSocket(url);
+    const url = `${WS_BASE_URL}/live/${matchId}/`;
+    const ws = oeffneSocket(url, accessToken);
     wsRef.current = ws;
 
     ws.onopen = () => setStatut("ouvert");

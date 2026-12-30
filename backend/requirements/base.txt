@@ -1,6 +1,6 @@
 # --- Core ---
-Django==5.2.18
-djangorestframework==3.17.2
+Django==5.2.20
+djangorestframework==3.18.3
 django-cors-headers==4.9.0
 django-filter==26.2
 python-dotenv==1.2.2
@@ -18,7 +18,7 @@ argon2-cffi==23.1.0
 
 # --- Chiffrement champs sensibles ---
 django-encrypted-model-fields==0.6.5
-cryptography==49.0.0
+cryptography==50.0.2
 
 # --- WebSocket / temps réel ---
 channels==4.3.2
@@ -26,8 +26,9 @@ channels-redis==4.2.0
 daphne==4.2.2
 # Transitive Abhängigkeiten von daphne, wegen bekannter Sicherheitslücken explizit angehoben
 # (Sicherheitsprüfung 2026-10-07, pip-audit).
-Twisted==26.4.0
+Twisted==26.10.0
 pyOpenSSL==26.4.0
+autobahn==26.11.2
 
 # --- Async / tâches planifiées ---
 celery==5.4.0
@@ -41,13 +42,9 @@ django-storages==1.14.6
 boto3==1.35.24
 
 # --- PDF / exports ---
-weasyprint==62.3
-# pydyf n'est pas fixé par weasyprint 62.3 (aucune borne dans ses métadonnées) : sans pin
-# explicite, pip installe la dernière version (0.12.x) dont l'API Stream (pdf/stream.py) n'est
-# plus compatible avec ce que weasyprint 62.3 attend — AttributeError: 'super' object has no
-# attribute 'transform' au premier write_pdf() (constaté en préparant AHM-17). 0.11.0 est la
-# dernière version compatible.
-pydyf==0.11.0
+weasyprint==70.0
+# pydyf mit fester Version : weasyprint nutzt dessen interne Schnittstelle (beide zusammen anheben).
+pydyf==0.13.0
 # Organigramm als PNG (PDF-Seite rendern) ; reine Wheels, keine Systempakete.
 pypdfium2==5.16.1
 reportlab==4.2.2
@@ -64,7 +61,7 @@ stripe==11.1.0
 requests==2.33.0
 
 # --- Utilitaires ---
-Pillow==12.3.0
+Pillow==13.0.0
 gunicorn==23.0.0
 
 # --- Email (ajouté le 2026-09-19) ---

@@ -5,6 +5,7 @@
  */
 import { IconTicket } from "@tabler/icons-react";
 import { useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -13,7 +14,7 @@ import { useMeineTickets, useTicketErneuern, useTicketSenden } from "../../hooks
 import type { Ticket } from "../../types/tickets";
 import { extractApiErrorMessage } from "../../utils/apiError";
 
-function personenText(t: (k: string, o?: Record<string, unknown>) => string, ticket: Ticket) {
+function personenText(t: TFunction<"tickets">, ticket: Ticket) {
   const teile = [t("personen_erwachsene", { count: ticket.erwachsene })];
   if (ticket.kinder > 0) teile.push(t("personen_kinder", { count: ticket.kinder }));
   return teile.join(", ");

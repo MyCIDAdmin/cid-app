@@ -14,6 +14,8 @@ import re
 from django.core.cache import cache
 from django.http import JsonResponse
 
+from apps.accounts.netz import client_ip
+
 from . import kategorien as kat
 from . import nutzung
 
@@ -44,11 +46,6 @@ _IGNORIERT = {
     "ruecknahme",
 }
 _SCHREIBEND = {"POST": "erstellt", "PUT": "geaendert", "PATCH": "geaendert", "DELETE": "geloescht"}
-
-
-def client_ip(request):
-    xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return (xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR")) or None
 
 
 def maskiere_pfad(pfad: str) -> str:

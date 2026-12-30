@@ -2,12 +2,17 @@ from django.conf import settings
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
+from django_otp.admin import OTPAdminSite
 
 
 def health_check(request):
     """Endpoint de santé — utilisé par Docker healthcheck et Railway."""
     return JsonResponse({"status": "ok", "service": "cid-backend"})
 
+
+# /admin verlangt immer den zweiten Faktor (Authenticator-App, im Profil einzurichten) ; ohne
+# bestätigtes Gerät kommt niemand hinein.
+admin.site.__class__ = OTPAdminSite
 
 urlpatterns = [
     path("health/", health_check, name="health-check"),

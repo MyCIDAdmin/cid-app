@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import {
   useBericht,
   useBerichte,
@@ -74,6 +75,7 @@ function BerichtInhalt({ daten }: { daten: BerichtDaten }) {
 
 export default function BerichtePanel() {
   const { t, i18n } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const liste = useBerichte();
   const [auswahl, setAuswahl] = useState<{ jahr: number; monat: number } | null>(null);
   const bericht = useBericht(auswahl?.jahr ?? null, auswahl?.monat ?? null);
@@ -147,24 +149,26 @@ export default function BerichtePanel() {
                   : t("berichte.nicht_versendet"),
               })}
             </p>
-            <div className="flex gap-3 text-xs font-medium">
-              <button
-                type="button"
-                className="text-ca disabled:opacity-50"
-                disabled={erzeugen.isPending}
-                onClick={() => erzeugen.mutate(auswahl)}
-              >
-                {t("berichte.neu_berechnen")}
-              </button>
-              <button
-                type="button"
-                className="text-ca disabled:opacity-50"
-                disabled={senden.isPending}
-                onClick={() => senden.mutate(auswahl, { onSuccess: () => setGesendet(true) })}
-              >
-                {t("berichte.an_mich")}
-              </button>
-            </div>
+            {darfHandeln && (
+              <div className="flex gap-3 text-xs font-medium">
+                <button
+                  type="button"
+                  className="text-ca disabled:opacity-50"
+                  disabled={erzeugen.isPending}
+                  onClick={() => erzeugen.mutate(auswahl)}
+                >
+                  {t("berichte.neu_berechnen")}
+                </button>
+                <button
+                  type="button"
+                  className="text-ca disabled:opacity-50"
+                  disabled={senden.isPending}
+                  onClick={() => senden.mutate(auswahl, { onSuccess: () => setGesendet(true) })}
+                >
+                  {t("berichte.an_mich")}
+                </button>
+              </div>
+            )}
           </div>
           {gesendet && (
             <p role="status" className="text-xs text-status-successText">

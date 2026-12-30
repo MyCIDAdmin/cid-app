@@ -1,7 +1,7 @@
 /**
  * Hook WebSocket temps réel — module vote (SDD §2.3, apps.vote.consumers.VoteConsumer).
  *
- * {VITE_WS_BASE_URL}/votes/{session_id}/?token=<JWT> — authentification par
+ * {VITE_WS_BASE_URL}/votes/{session_id}/ (JWT als Unterprotokoll, siehe utils/socket.ts) — authentification par
  * apps.accounts.ws_auth (JWT en query string, PAS de header). Le backend parle WebSocket brut
  * via Django Channels, PAS le protocole Socket.IO : bien que `socket.io-client` figure dans
  * package.json (prévu au départ pour un futur module communaute temps réel), il est
@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "../store/authStore";
+import { oeffneSocket } from "../utils/socket";
 import type { ParticipationUpdate, Resultats, VoteSocketMessage } from "../types/vote";
 
 const WS_BASE_URL = import.meta.env.VITE_WS_BASE_URL ?? "ws://localhost:8000/ws";
@@ -53,8 +54,8 @@ export function useVoteSocket(sessionId: string | undefined): UseVoteSocketResul
     setErreur(null);
     setVoteEnregistre(false);
 
-    const url = `${WS_BASE_URL}/votes/${sessionId}/?token=${encodeURIComponent(accessToken)}`;
-    const ws = new WebSocket(url);
+    const url = `${WS_BASE_URL}/votes/${sessionId}/`;
+    const ws = oeffneSocket(url, accessToken);
     wsRef.current = ws;
 
     ws.onopen = () => setStatut("ouvert");

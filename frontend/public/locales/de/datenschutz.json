@@ -114,5 +114,6 @@
     "laeuft": "Dein Antrag ist eingegangen. Wir bearbeiten ihn bis {{datum}}.",
     "frage_titel": "Löschung beantragen?",
     "frage_text": "Dein Konto wird geschlossen und deine Mitgliedschaft endet. Das lässt sich danach nicht rückgängig machen. Bis zur Bearbeitung kannst du den Antrag zurückziehen."
-  }
+  },
+  "intro_aufsicht": "Du siehst alle Löschanträge und Anonymisierungen. Bearbeiten kann sie nur der App-Administrator."
 }

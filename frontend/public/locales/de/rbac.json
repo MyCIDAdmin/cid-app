@@ -65,7 +65,8 @@
     "page_organigramm": "Organigramm bearbeiten",
     "verein": "Unser Verein (Organigramm, Über uns)",
     "page_organigramm_veroeffentlichen": "Organigramm veröffentlichen",
-    "page_ueber_uns": "Texte „Über uns“ bearbeiten"
+    "page_ueber_uns": "Texte „Über uns“ bearbeiten",
+    "page_datenschutz_aufsicht": "Datenschutz-Aufsicht (Aktivität und Löschanträge ansehen)"
   },
   "attribution": {
     "col_roles_attribues": "Zugewiesene Rollen",

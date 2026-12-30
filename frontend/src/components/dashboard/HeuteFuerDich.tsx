@@ -116,10 +116,10 @@ export default function HeuteFuerDich() {
                 </span>
                 <div className="min-w-0 flex-1 basis-48">
                   <p className="text-sm font-semibold text-text-primary">
-                    {t(`uebersicht.aufgaben.${a.schluessel}.titel`, a.werte)}
+                    {t(`uebersicht.aufgaben.${a.schluessel}.titel`, a.werte ?? {})}
                   </p>
                   <p className="text-xs text-text-secondary">
-                    {t(`uebersicht.aufgaben.${a.schluessel}.zeile`, a.werte)}
+                    {t(`uebersicht.aufgaben.${a.schluessel}.zeile`, a.werte ?? {})}
                   </p>
                 </div>
                 <div className="flex gap-2">

@@ -47,6 +47,7 @@ from apps.membres.rapprochement import lier_automatiquement
 
 from . import mensch, services
 from .models import RegistrationDecision, Role
+from .netz import client_ip
 from .permissions import HasInscriptionsAdminAccess, HasInscriptionsAdminWriteAccess, IsSuperAdmin
 from .serializers import (
     ChangeRoleSerializer,
@@ -82,10 +83,7 @@ LOGIN_TICKET_MAX_AGE = 300  # 5 minutes
 
 
 def _client_ip(request) -> str:
-    xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "")
+    return client_ip(request) or ""
 
 
 def _issue_tokens(user: User, device_hash: str | None = None, request=None) -> dict:

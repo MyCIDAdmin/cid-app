@@ -114,5 +114,6 @@
     "laeuft": "Votre demande est enregistrée. Nous la traiterons avant le {{datum}}.",
     "frage_titel": "Demander la suppression ?",
     "frage_text": "Votre compte sera fermé et votre adhésion prendra fin. C'est irréversible une fois effectué. Vous pouvez retirer la demande tant qu'elle n'est pas traitée."
-  }
+  },
+  "intro_aufsicht": "Vous voyez toutes les demandes de suppression et les anonymisations. Seul l’administrateur de l’application peut les traiter."
 }

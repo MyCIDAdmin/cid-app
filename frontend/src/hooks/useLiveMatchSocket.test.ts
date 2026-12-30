@@ -23,7 +23,10 @@ class FakeWebSocket {
   onclose: (() => void) | null = null;
   sent: string[] = [];
 
-  constructor(url: string) {
+  constructor(
+    url: string,
+    public protokolle?: string[],
+  ) {
     this.url = url;
     FakeWebSocket.instances.push(this);
   }
@@ -58,10 +61,12 @@ describe("useLiveMatchSocket", () => {
     vi.unstubAllGlobals();
   });
 
-  it("se connecte à l'URL ws/live/{id}/ avec le token en query string", () => {
+  it("se connecte à l'URL ws/live/{id}/ avec le token en sous-protocole, jamais dans l'URL", () => {
     renderHook(() => useLiveMatchSocket("match-1"));
     expect(FakeWebSocket.instances).toHaveLength(1);
-    expect(FakeWebSocket.instances[0].url).toContain("/ws/live/match-1/?token=jwt-token");
+    expect(FakeWebSocket.instances[0].url).toContain("/ws/live/match-1/");
+    expect(FakeWebSocket.instances[0].url).not.toContain("token");
+    expect(FakeWebSocket.instances[0].protokolle).toEqual(["cid", "jwt-token"]);
   });
 
   it("ne se connecte pas sans matchId", () => {

@@ -25,6 +25,7 @@ from rest_framework.views import APIView
 from apps.accounts import alter, mensch
 from apps.accounts import services as account_services
 from apps.accounts.models import Role, User
+from apps.accounts.netz import client_ip
 from apps.accounts.tasks import send_email_verification_code
 from apps.membres.models import Bundesland, Membre, Pays, Sexe, StatutMembre
 from apps.membres.rapprochement import lier_automatiquement
@@ -34,11 +35,6 @@ from .models import FanProfil, Region, RegionLand, RegionPays, Standort
 from .permissions import IsAuthenticated
 
 SPRACHEN = [("fr", "Français"), ("de", "Deutsch"), ("ar", "العربية")]
-
-
-def _ip(request) -> str | None:
-    kette = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    return kette.split(",")[0].strip() or request.META.get("REMOTE_ADDR")
 
 
 def _region_dict(region: Region | None) -> dict | None:
@@ -189,7 +185,7 @@ class FanRegistrierenView(APIView):
         code = account_services.generate_email_otp(user, purpose="email_verification")
         send_email_verification_code.delay(str(user.id), code)
         mensch.verbrauchen(request)
-        account_services.log_audit_event("register_fan", user=user, ip_address=_ip(request))
+        account_services.log_audit_event("register_fan", user=user, ip_address=client_ip(request))
         return Response(
             {"message": "Inscription reçue. Un code de vérification vient d'être envoyé."},
             status=201,
@@ -294,6 +290,6 @@ class MitgliedWerdenView(APIView):
         # Eine importierte Fiche mit derselben (nun bestätigten) E-Mail wird übernommen.
         lier_automatiquement(membre)
         account_services.log_audit_event(
-            "fan_mitgliedsantrag", user=request.user, ip_address=_ip(request)
+            "fan_mitgliedsantrag", user=request.user, ip_address=client_ip(request)
         )
         return Response({"weiter": "/adhesions"}, status=201)

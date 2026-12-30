@@ -22,13 +22,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.accounts.permissions import IsDirecteurFinancierOrAbove, IsSuperAdmin
+from apps.accounts.netz import client_ip
+from apps.accounts.permissions import AufsichtLesen, IsDirecteurFinancierOrAbove, IsSuperAdmin
 from apps.accounts.services import log_audit_event
-from apps.aktivitaet.middleware import client_ip
 from apps.membres.models import Membre
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
+from apps.rbac.services import has_admin_page_access
 
 from . import anonymisierung as an
 from .models import Loeschvorgang
@@ -130,11 +131,12 @@ class MeinAntragView(APIView):
 
 
 class VorgaengeView(APIView):
-    permission_classes = [IsDirecteurFinancierOrAbove]
+    permission_classes = [IsDirecteurFinancierOrAbove | AufsichtLesen]
 
     def get(self, request):
         qs = Loeschvorgang.objects.select_related("membre", "user__fan_profil")
-        if request.user.role != Role.SUPER_ADMIN:  # Finanzen : nur, was ein Archiv hat
+        # Finanzen : nur, was ein Archiv hat ; die Datenschutz-Aufsicht sieht alles.
+        if not has_admin_page_access(request.user, "page_datenschutz_aufsicht"):
             qs = qs.exclude(aufbewahren_bis__isnull=True)
         return Response([_vorgang(v) for v in qs[:300]])
 

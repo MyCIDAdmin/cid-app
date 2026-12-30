@@ -55,7 +55,7 @@ function PersonenListe({
   );
 }
 
-function Erledigt({ vorgang }: { vorgang: Loeschvorgang }) {
+function Erledigt({ vorgang, darfOeffnen }: { vorgang: Loeschvorgang; darfOeffnen: boolean }) {
   const { t } = useTranslation("datenschutz");
   const archiv = useArchiv();
   const funde = Object.entries(vorgang.restfunde);
@@ -72,7 +72,7 @@ function Erledigt({ vorgang }: { vorgang: Loeschvorgang }) {
               ` · ${t("archiv_bis", { datum: datum(vorgang.aufbewahren_bis) })}`}
           </span>
         </span>
-        {vorgang.archiv_vorhanden && !archiv.data && (
+        {darfOeffnen && vorgang.archiv_vorhanden && !archiv.data && (
           <MitGrund
             knopf={t("archiv.oeffnen")}
             frage={t("archiv.frage")}
@@ -116,6 +116,8 @@ export default function AdminDatenschutzPage() {
   const { t } = useTranslation("datenschutz");
   const user = useAuthStore((s) => s.user);
   const istAdmin = hasRoleAtLeast(user, ROLE_LEVELS.super_admin);
+  // Datenschutz-Aufsicht : sieht alle Vorgänge, ändert nichts und öffnet kein Archiv.
+  const nurAufsicht = !hasRoleAtLeast(user, ROLE_LEVELS.dir_financier);
   const vorgaenge = useVorgaenge();
   const [suche, setSuche] = useState("");
   const treffer = usePersonensuche(istAdmin ? suche : "");
@@ -138,7 +140,7 @@ export default function AdminDatenschutzPage() {
     <div>
       <h1 className="mb-1 text-xl font-semibold text-text-primary">{t("titel")}</h1>
       <p className="mb-4 max-w-prose text-sm text-text-tertiary">
-        {t(istAdmin ? "intro" : "intro_finanzen")}
+        {t(nurAufsicht ? "intro_aufsicht" : istAdmin ? "intro" : "intro_finanzen")}
       </p>
       {fertig && (
         <p
@@ -162,7 +164,7 @@ export default function AdminDatenschutzPage() {
       )}
       {vorgaenge.isError && <p className="text-sm text-status-dangerText">{t("fehler")}</p>}
 
-      {istAdmin && (
+      {(istAdmin || nurAufsicht) && (
         <>
           <section className={KARTE}>
             <h2 className="text-sm font-bold text-text-primary">
@@ -190,57 +192,61 @@ export default function AdminDatenschutzPage() {
                       {v.grund && ` · ${v.grund}`}
                     </span>
                   </span>
-                  <span className="flex flex-wrap gap-2">
-                    {v.person && (
-                      <button type="button" className={KNOPF} onClick={() => waehle(v.person!)}>
-                        {t("pruefen")}
-                      </button>
-                    )}
-                    <MitGrund
-                      knopf={t("offen.ablehnen")}
-                      frage={t("offen.ablehnen_frage")}
-                      laeuft={ablehnen.isPending}
-                      onAbsenden={(grund) => ablehnen.mutate({ id: v.id, grund })}
-                    />
-                  </span>
+                  {istAdmin && (
+                    <span className="flex flex-wrap gap-2">
+                      {v.person && (
+                        <button type="button" className={KNOPF} onClick={() => waehle(v.person!)}>
+                          {t("pruefen")}
+                        </button>
+                      )}
+                      <MitGrund
+                        knopf={t("offen.ablehnen")}
+                        frage={t("offen.ablehnen_frage")}
+                        laeuft={ablehnen.isPending}
+                        onAbsenden={(grund) => ablehnen.mutate({ id: v.id, grund })}
+                      />
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className={KARTE}>
-            <h2 className="text-sm font-bold text-text-primary">{t("suche.titel")}</h2>
-            <input
-              type="search"
-              value={suche}
-              onChange={(e) => setSuche(e.target.value)}
-              aria-label={t("suche.feld")}
-              placeholder={t("suche.feld")}
-              className="mt-2 block w-full max-w-sm rounded-cid border border-text-tertiary/30 bg-bg-primary px-3 py-2 text-sm"
-            />
-            {treffer.data?.length === 0 && (
-              <p className="mt-2 text-xs text-text-tertiary">{t("suche.leer")}</p>
-            )}
-            {suche.trim().length >= 2 && treffer.data && (
-              <PersonenListe personen={treffer.data} onWahl={waehle} />
-            )}
-            <button
-              type="button"
-              aria-expanded={zeigeVorschlaege}
-              onClick={() => setZeigeVorschlaege((z) => !z)}
-              className="mt-3 text-xs font-medium text-ca"
-            >
-              {t("vorschlaege.zeigen")}
-            </button>
-            {zeigeVorschlaege && vorschlaege.data && (
-              <>
-                <p className="mt-2 text-xs text-text-tertiary">
-                  {t(vorschlaege.data.length ? "vorschlaege.hinweis" : "vorschlaege.leer")}
-                </p>
-                <PersonenListe personen={vorschlaege.data} onWahl={waehle} />
-              </>
-            )}
-          </section>
+          {istAdmin && (
+            <section className={KARTE}>
+              <h2 className="text-sm font-bold text-text-primary">{t("suche.titel")}</h2>
+              <input
+                type="search"
+                value={suche}
+                onChange={(e) => setSuche(e.target.value)}
+                aria-label={t("suche.feld")}
+                placeholder={t("suche.feld")}
+                className="mt-2 block w-full max-w-sm rounded-cid border border-text-tertiary/30 bg-bg-primary px-3 py-2 text-sm"
+              />
+              {treffer.data?.length === 0 && (
+                <p className="mt-2 text-xs text-text-tertiary">{t("suche.leer")}</p>
+              )}
+              {suche.trim().length >= 2 && treffer.data && (
+                <PersonenListe personen={treffer.data} onWahl={waehle} />
+              )}
+              <button
+                type="button"
+                aria-expanded={zeigeVorschlaege}
+                onClick={() => setZeigeVorschlaege((z) => !z)}
+                className="mt-3 text-xs font-medium text-ca"
+              >
+                {t("vorschlaege.zeigen")}
+              </button>
+              {zeigeVorschlaege && vorschlaege.data && (
+                <>
+                  <p className="mt-2 text-xs text-text-tertiary">
+                    {t(vorschlaege.data.length ? "vorschlaege.hinweis" : "vorschlaege.leer")}
+                  </p>
+                  <PersonenListe personen={vorschlaege.data} onWahl={waehle} />
+                </>
+              )}
+            </section>
+          )}
         </>
       )}
 
@@ -251,7 +257,7 @@ export default function AdminDatenschutzPage() {
         )}
         <ul className="divide-y divide-text-tertiary/10">
           {erledigt.map((v) => (
-            <Erledigt key={v.id} vorgang={v} />
+            <Erledigt key={v.id} vorgang={v} darfOeffnen={!nurAufsicht} />
           ))}
         </ul>
       </section>

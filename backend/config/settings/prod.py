@@ -5,6 +5,13 @@ DEBUG = False
 if not ALLOWED_HOSTS:  # noqa: F405
     raise RuntimeError("ALLOWED_HOSTS doit être défini en production")
 
+# Ohne eigenen Schlüssel wären Sitzungen und Links fälschbar : lieber gar nicht starten.
+if len(SECRET_KEY) < 32 or SECRET_KEY.startswith(("insecure", "changeme")):  # noqa: F405
+    raise RuntimeError(
+        "SECRET_KEY fehlt oder ist unsicher (mindestens 32 zufällige Zeichen, "
+        "gleicher Wert in backend, celery_worker und celery_beat)"
+    )
+
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 63072000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True

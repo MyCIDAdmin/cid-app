@@ -1,0 +1,39 @@
+# Bekannte Schwachstellen in Bibliotheken (30.12.2026). Läuft jeden Montag und bei jeder Änderung der
+# Abhängigkeiten und schlägt bei Funden fehl ; GitHub schickt dann eine E-Mail. Die Freigabe nach PROD
+# warnt nur (promote.yml), damit eine dringende Korrektur nie an einer neuen Meldung hängen bleibt.
+name: Schwachstellen
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "backend/requirements/**"
+      - "frontend/package*.json"
+      - ".github/workflows/schwachstellen.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bibliotheken:
+    name: Bibliotheken prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Server
+        run: |
+          pip install --quiet pip-audit
+          # CVE-2026-137940 (Pillow ImageMath) : ohne Korrektur, ImageMath nutzt die App nicht.
+          pip-audit -r backend/requirements/prod.txt --ignore-vuln CVE-2026-137940
+      - name: Web-App
+        if: always()
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high

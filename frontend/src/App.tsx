@@ -6,6 +6,7 @@ import usePraeferenzenSync from "./hooks/usePraeferenzenSync";
 import AltersSchranke from "./components/auth/AltersSchranke";
 import RequireAuth from "./components/RequireAuth";
 import RequireMenuModule from "./components/RequireMenuModule";
+import { SEITE_AUFSICHT } from "./hooks/useAufsicht";
 import RequireRole from "./components/RequireRole";
 import AdminConfigurationSitePage from "./pages/admin/AdminConfigurationSitePage";
 import AdminFanClubLogosPage from "./pages/admin/AdminFanClubLogosPage";
@@ -303,7 +304,7 @@ export default function App() {
             <Route
               path="/admin/aktivitaet"
               element={
-                <RequireRole minRoleLevel={ROLE_LEVELS.super_admin}>
+                <RequireRole minRoleLevel={ROLE_LEVELS.super_admin} oderSeite={SEITE_AUFSICHT}>
                   <AktivitaetPage />
                 </RequireRole>
               }
@@ -313,7 +314,7 @@ export default function App() {
             <Route
               path="/admin/datenschutz"
               element={
-                <RequireRole minRoleLevel={ROLE_LEVELS.dir_financier}>
+                <RequireRole minRoleLevel={ROLE_LEVELS.dir_financier} oderSeite={SEITE_AUFSICHT}>
                   <AdminDatenschutzPage />
                 </RequireRole>
               }

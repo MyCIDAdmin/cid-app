@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "../store/authStore";
+import { oeffneSocket } from "../utils/socket";
 import type { ChatKanal } from "../types/chats";
 import type { NachrichtArt, NachrichtDaten } from "../types/communaute";
 
@@ -108,9 +109,7 @@ export function useChatSocket(
     setTippende([]);
 
     const pfad = kanal === "direkt" ? "messagerie" : "groupes";
-    const ws = new WebSocket(
-      `${WS_BASE_URL}/${pfad}/${id}/?token=${encodeURIComponent(accessToken)}`,
-    );
+    const ws = oeffneSocket(`${WS_BASE_URL}/${pfad}/${id}/`, accessToken);
     wsRef.current = ws;
     const timerKarte = timer.current;
 

@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useDarfHandeln } from "../../hooks/useAufsicht";
 import { ANSICHTEN, type Ansicht, type JournalFilter } from "../../types/aktivitaet";
 import AuffaelligkeitenPanel from "./AuffaelligkeitenPanel";
 import BerichtePanel from "./BerichtePanel";
@@ -17,6 +18,7 @@ import UebersichtPanel from "./UebersichtPanel";
 
 export default function AktivitaetTab({ startAnsicht = "uebersicht" }: { startAnsicht?: Ansicht }) {
   const { t } = useTranslation("aktivitaet");
+  const darfHandeln = useDarfHandeln();
   const [ansicht, setAnsicht] = useState<Ansicht>(startAnsicht);
   const [filter, setFilter] = useState<JournalFilter>({ seite: 1 });
 
@@ -29,7 +31,7 @@ export default function AktivitaetTab({ startAnsicht = "uebersicht" }: { startAn
     <div>
       <p className="mb-3 text-xs text-text-tertiary">{t("hinweis")}</p>
       <div className="mb-3 flex flex-wrap gap-2">
-        {ANSICHTEN.map((a) => (
+        {ANSICHTEN.filter((a) => darfHandeln || a !== "pflege").map((a) => (
           <button
             key={a}
             type="button"
@@ -52,7 +54,7 @@ export default function AktivitaetTab({ startAnsicht = "uebersicht" }: { startAn
       {ansicht === "nutzung" && <NutzungPanel />}
       {ansicht === "berichte" && <BerichtePanel />}
       {ansicht === "review" && <ReviewPanel />}
-      {ansicht === "pflege" && <PflegePanel />}
+      {darfHandeln && ansicht === "pflege" && <PflegePanel />}
       {ansicht === "journal" && <JournalPanel filter={filter} setFilter={setFilter} />}
     </div>
   );

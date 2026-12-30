@@ -14,6 +14,7 @@ import type {
   Nutzung,
   Uebersicht,
 } from "../../types/aktivitaet";
+import { type CidUser, useAuthStore } from "../../store/authStore";
 import AktivitaetTab from "./AktivitaetTab";
 
 vi.mock("../../hooks/useAktivitaet", () => ({
@@ -394,6 +395,17 @@ describe("AktivitaetTab", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks();
+    useAuthStore.setState({ user: { id: "a", role: "super_admin" } as unknown as CidUser });
+  });
+
+  it("zeigt der Datenschutz-Aufsicht alles ohne Knöpfe zum Ändern", () => {
+    useAuthStore.setState({ user: { id: "d", role: "membre" } as unknown as CidUser });
+    renderWithProviders(<AktivitaetTab startAnsicht="auffaelligkeiten" />);
+
+    expect(screen.queryByText("auffaelligkeiten.erledigen")).not.toBeInTheDocument();
+    expect(screen.queryByText("sperren.freigeben")).not.toBeInTheDocument();
+    expect(screen.queryByText("ansicht.pflege")).not.toBeInTheDocument();
+    expect(screen.getByText("ansicht.journal")).toBeInTheDocument();
   });
 
   it("zeigt die Übersicht mit Kacheln und Konten", () => {
