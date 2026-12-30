@@ -16,7 +16,9 @@
 import { IconExternalLink, IconMapPin } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
+import { useFremdinhalt } from "../../hooks/useFremdinhalt";
 import { sicherUrl } from "../../utils/sicherUrl";
+import FremdinhaltHinweis from "./FremdinhaltHinweis";
 
 export interface MapsApercuProps {
   /** Adresse texte affichée et utilisée pour générer la vignette d'aperçu. */
@@ -29,6 +31,7 @@ export interface MapsApercuProps {
 
 export default function MapsApercu({ adresse, mapsUrl, className = "" }: MapsApercuProps) {
   const { t } = useTranslation("common");
+  const geladen = useFremdinhalt("google");
 
   if (!adresse.trim()) return null;
   const ziel = sicherUrl(mapsUrl);
@@ -39,13 +42,17 @@ export default function MapsApercu({ adresse, mapsUrl, className = "" }: MapsApe
         <IconMapPin size={16} className="mt-0.5 shrink-0" />
         <span>{adresse}</span>
       </p>
-      <iframe
-        title={adresse}
-        src={`https://www.google.com/maps?q=${encodeURIComponent(adresse)}&output=embed`}
-        className="h-40 w-full rounded-cid border-0"
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
+      {geladen ? (
+        <iframe
+          title={adresse}
+          src={`https://www.google.com/maps?q=${encodeURIComponent(adresse)}&output=embed`}
+          className="h-40 w-full rounded-cid border-0"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <FremdinhaltHinweis anbieter="google" className="min-h-28 w-full" />
+      )}
       {ziel && (
         <a
           href={ziel}

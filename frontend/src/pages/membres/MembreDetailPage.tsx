@@ -7,16 +7,18 @@
  * formulaire cible (MembreFormPage) lui masque ensuite les champs
  * administratifs.
  */
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
+import { getAusweis } from "../../api/membres";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import StatutBadge from "../../components/ui/StatutBadge";
 import { useChangerStatutMembre, useDeleteMembre, useMembre } from "../../hooks/useMembres";
 import { useAuthStore } from "../../store/authStore";
 import { PAYS_ALLEMAGNE, STATUTS_MEMBRE } from "../../types/membre";
-import type { StatutMembre } from "../../types/membre";
+import type { Membre, StatutMembre } from "../../types/membre";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { usePageAccess } from "../../hooks/useRbac";
 
@@ -30,6 +32,35 @@ function Champ({ label, valeur }: { label: string; valeur: string | null | undef
       <dt className="text-xs font-medium uppercase text-text-tertiary">{label}</dt>
       <dd className="mt-0.5 text-sm text-text-primary">{valeur || "—"}</dd>
     </div>
+  );
+}
+
+/** Ausweis- und Passnummer : für die Verwaltung verdeckt, jede Einsicht steht im Protokoll. */
+function AusweisFelder({ membre, eigene }: { membre: Membre; eigene: boolean }) {
+  const { t } = useTranslation("membres");
+  const abruf = useMutation({ mutationFn: () => getAusweis(membre.id) });
+  const werte = abruf.data ?? membre;
+  return (
+    <>
+      <Champ label={t("champ.cin")} valeur={werte.cin} />
+      <Champ label={t("champ.passeport")} valeur={werte.passeport} />
+      {!eigene && !abruf.data && (membre.cin || membre.passeport) && (
+        <div className="sm:col-span-2">
+          <button
+            type="button"
+            disabled={abruf.isPending}
+            onClick={() => abruf.mutate()}
+            className="rounded-cid border border-ca px-3 py-1 text-xs font-medium text-ca disabled:opacity-50"
+          >
+            {t("ausweis.anzeigen")}
+          </button>
+          <p className="mt-1 text-xs text-text-tertiary">{t("ausweis.hinweis")}</p>
+          {abruf.isError && (
+            <p className="mt-1 text-xs text-status-dangerText">{t("ausweis.fehler")}</p>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -137,8 +168,7 @@ export default function MembreDetailPage() {
             <Champ label={t("champ.sexe")} valeur={t(`sexe.${membre.sexe}`)} />
             <Champ label={t("champ.email")} valeur={membre.email} />
             <Champ label={t("champ.telephone")} valeur={membre.telephone} />
-            <Champ label={t("champ.cin")} valeur={membre.cin} />
-            <Champ label={t("champ.passeport")} valeur={membre.passeport} />
+            <AusweisFelder membre={membre} eigene={membre.user === user?.id} />
           </dl>
         </section>
 

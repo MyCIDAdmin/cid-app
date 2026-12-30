@@ -113,7 +113,13 @@
     "zurueckziehen": "Antrag zurückziehen",
     "laeuft": "Dein Antrag ist eingegangen. Wir bearbeiten ihn bis {{datum}}.",
     "frage_titel": "Löschung beantragen?",
-    "frage_text": "Dein Konto wird geschlossen und deine Mitgliedschaft endet. Das lässt sich danach nicht rückgängig machen. Bis zur Bearbeitung kannst du den Antrag zurückziehen."
+    "frage_text": "Dein Konto wird geschlossen und deine Mitgliedschaft endet. Das lässt sich danach nicht rückgängig machen. Bis zur Bearbeitung kannst du den Antrag zurückziehen.",
+    "laden": "Meine Daten herunterladen",
+    "laden_hinweis": "Du bekommst eine ZIP-Datei mit allem, was die App über dich speichert: eine Seite zum Lesen und eine Datei für andere Programme.",
+    "laden_laeuft": "Wird erstellt…",
+    "passwort": "Passwort zur Bestätigung",
+    "passwort_falsch": "Das Passwort stimmt nicht."
   },
-  "intro_aufsicht": "Du siehst alle Löschanträge und Anonymisierungen. Bearbeiten kann sie nur der App-Administrator."
+  "intro_aufsicht": "Du siehst alle Löschanträge und Anonymisierungen. Bearbeiten kann sie nur der App-Administrator.",
+  "auskunft": "Auskunft (ZIP)"
 }

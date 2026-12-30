@@ -113,7 +113,13 @@
     "zurueckziehen": "Retirer la demande",
     "laeuft": "Votre demande est enregistrée. Nous la traiterons avant le {{datum}}.",
     "frage_titel": "Demander la suppression ?",
-    "frage_text": "Votre compte sera fermé et votre adhésion prendra fin. C'est irréversible une fois effectué. Vous pouvez retirer la demande tant qu'elle n'est pas traitée."
+    "frage_text": "Votre compte sera fermé et votre adhésion prendra fin. C'est irréversible une fois effectué. Vous pouvez retirer la demande tant qu'elle n'est pas traitée.",
+    "laden": "Télécharger mes données",
+    "laden_hinweis": "Vous recevez un fichier ZIP avec tout ce que l'application enregistre sur vous : une page à lire et un fichier pour d'autres programmes.",
+    "laden_laeuft": "Création en cours…",
+    "passwort": "Mot de passe pour confirmer",
+    "passwort_falsch": "Le mot de passe est incorrect."
   },
-  "intro_aufsicht": "Vous voyez toutes les demandes de suppression et les anonymisations. Seul l’administrateur de l’application peut les traiter."
+  "intro_aufsicht": "Vous voyez toutes les demandes de suppression et les anonymisations. Seul l’administrateur de l’application peut les traiter.",
+  "auskunft": "Extrait (ZIP)"
 }

@@ -159,6 +159,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Zugang ab 18 (alter.py) : nur für Konten ohne Mitgliedsfiche, sonst gilt deren Datum.
     geburtsdatum = models.DateField(null=True, blank=True)
     volljaehrig_bestaetigt_am = models.DateTimeField(null=True, blank=True)
+    # Nachweis der Zustimmung bei der Registrierung (Art. 7 Abs. 1 DSGVO), siehe zustimmung.py.
+    zustimmung_am = models.DateTimeField(null=True, blank=True)
+    zustimmung_fassung = models.CharField(max_length=20, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

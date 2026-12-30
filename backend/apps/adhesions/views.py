@@ -637,6 +637,8 @@ class JustificatifRabaisViewSet(ModelViewSet):
         # d'URL publique permanente ; get_object() applique déjà has_object_permission
         # (RH+ ou membre propriétaire).
         justificatif = self.get_object()
+        if not justificatif.fichier:  # nach 90 Tagen gelöscht (datenschutz/fristen.py)
+            return Response({"code": "nachweis_geloescht"}, status=status.HTTP_410_GONE)
         return Response({"url": justificatif.fichier.url, "expires_in": 900})
 
     @action(detail=True, methods=["post"])

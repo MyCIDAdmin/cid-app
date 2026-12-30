@@ -299,6 +299,8 @@ def _top_contributeurs(
         **filtres_membre,
     )
     for inscription in inscriptions:
+        if inscription.membre_id is None:  # Name nach Fristablauf entfernt
+            continue
         entree = totaux[inscription.membre_id]
         entree["membre"] = inscription.membre
         entree["evenements"] += inscription.montant_paye

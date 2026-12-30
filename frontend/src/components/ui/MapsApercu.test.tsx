@@ -1,10 +1,21 @@
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { erlaubeFremdinhalt, vergissFremdinhalte } from "../../hooks/useFremdinhalt";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import MapsApercu from "./MapsApercu";
 
 describe("MapsApercu", () => {
+  beforeEach(() => erlaubeFremdinhalt("google"));
+
+  it("lädt die Karte erst nach dem Klick", () => {
+    vergissFremdinhalte();
+    renderWithProviders(<MapsApercu adresse="Berlin" />);
+    expect(document.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByText("fremdinhalt.google.laden"));
+    expect(document.querySelector("iframe")).not.toBeNull();
+  });
+
   it("affiche l'adresse et une vignette d'aperçu générée depuis le texte", () => {
     renderWithProviders(<MapsApercu adresse="Alexanderplatz, Berlin" />);
     expect(screen.getByText("Alexanderplatz, Berlin")).toBeInTheDocument();

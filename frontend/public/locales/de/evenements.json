@@ -36,7 +36,6 @@
   "modal_places": "Plätze",
   "modal_regime": "Ernährungsweise",
   "regime_aucun": "Keine",
-  "regime_halal": "Halal",
   "regime_vegetarien": "Vegetarisch",
   "modal_remarques": "Bemerkungen",
   "modal_remarques_placeholder": "Barrierefreiheit, besondere Bedürfnisse…",
@@ -160,5 +159,6 @@
   "warteliste_modal_hinweis": "Die Veranstaltung ist ausgebucht. Du kommst auf die Warteliste und rückst automatisch nach, sobald ein Platz frei wird – dann hast du Zeit zu bezahlen.",
   "warteliste_bestaetigt_titel": "Du stehst auf der Warteliste",
   "warteliste_bestaetigt_text": "Du bist auf Platz {{position}}. Sobald ein Platz frei wird, rückst du automatisch nach und wirst benachrichtigt.",
-  "inscription_statut_liste_attente": "Warteliste"
+  "inscription_statut_liste_attente": "Warteliste",
+  "regime_ohne_schwein": "Ohne Schweinefleisch"
 }

@@ -39,7 +39,7 @@ from .vorteile import alle_vorteile
 
 NULL = Decimal("0.00")
 #: Eigener Text im Formular (adhesions.json, erweitern.einwilligung) : bei Änderung hochzählen.
-EINWILLIGUNG_VERSION = "2026-12-v1"
+EINWILLIGUNG_VERSION = "2026-12-v2"
 MAX_PERSONEN = 10
 VOLLJAEHRIG = 18
 

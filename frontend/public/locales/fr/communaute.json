@@ -611,7 +611,7 @@
     "erwaehnen": "Mentionner un membre",
     "gif_suchen": "Rechercher un GIF…",
     "gif_fehler": "Les GIF sont momentanément indisponibles.",
-    "gif_hinweis": "Les GIF viennent de GIPHY. Vos données ne sont pas transmises.",
+    "gif_hinweis": "Les GIF viennent de GIPHY. GIPHY reçoit alors l'adresse IP, mais aucune donnée de l'application.",
     "gif_tag_tor": "But",
     "gif_tag_jubel": "Joie",
     "gif_tag_danke": "Merci",

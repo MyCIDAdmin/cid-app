@@ -1,6 +1,8 @@
 """Datenschutz — API unter /api/v1/datenschutz/.
 
   GET/POST/DELETE mein/              eigener Löschantrag : ansehen, stellen, zurückziehen
+  POST   mein/daten/                 eigene Daten als ZIP, verlangt das Passwort
+  POST   auskunft/                   Daten einer anderen Person als ZIP (App-Admin)
   GET    vorgaenge/                  Anträge und erledigte Vorgänge (Finanzdirektor, App-Admin)
   GET    vorschlaege/                ehemalige Mitglieder nach Ablauf der Frist (App-Admin)
   GET    personen/?q=                Personensuche (App-Admin)
@@ -14,11 +16,13 @@ import json
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
@@ -32,6 +36,7 @@ from apps.notifications.services import notifier
 from apps.rbac.services import has_admin_page_access
 
 from . import anonymisierung as an
+from . import auskunft
 from .models import Loeschvorgang
 
 BESTAETIGUNG = "ANONYMISIEREN"
@@ -128,6 +133,44 @@ class MeinAntragView(APIView):
             v.save(update_fields=["status", "entschieden_am"])
             log_audit_event("loeschung_zurueckgezogen", user=request.user)
         return self.get(request)
+
+
+def _zip(membre, user) -> HttpResponse:
+    antwort = HttpResponse(auskunft.als_zip(membre, user), content_type="application/zip")
+    antwort["Content-Disposition"] = 'attachment; filename="MyCID-Daten.zip"'
+    antwort["Cache-Control"] = "no-store"
+    return antwort
+
+
+class MeineDatenView(APIView):
+    """Eigene Daten herunterladen (Art. 15 und 20 DSGVO). Verlangt das Passwort : eine offen
+    gelassene Sitzung reicht nicht."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
+
+    def post(self, request):
+        if not request.user.check_password(str(request.data.get("passwort") or "")):
+            return Response({"code": "passwort_falsch"}, status=400)
+        log_audit_event("eigene_daten_exportiert", user=request.user, ip_address=client_ip(request))
+        return _zip(getattr(request.user, "membre", None), request.user)
+
+
+class AuskunftView(APIView):
+    """Auskunft für eine andere Person, die sie per E-Mail oder Brief verlangt."""
+
+    permission_classes = [IsSuperAdmin]
+
+    def post(self, request):
+        membre, user = _ziel(request.data)
+        log_audit_event(
+            "auskunft_erstellt",
+            user=request.user,
+            ip_address=client_ip(request),
+            objekt_id=str((membre or user).pk),
+        )
+        return _zip(membre, user)
 
 
 class VorgaengeView(APIView):

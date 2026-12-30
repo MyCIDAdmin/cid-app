@@ -439,5 +439,10 @@
       "Jugendarbeit": "Travail avec les jeunes"
     }
   },
-  "tab_faehigkeiten": "Compétences"
+  "tab_faehigkeiten": "Compétences",
+  "ausweis": {
+    "anzeigen": "Afficher le numéro complet",
+    "hinweis": "La consultation est enregistrée à votre nom.",
+    "fehler": "Le numéro n'a pas pu être chargé."
+  }
 }

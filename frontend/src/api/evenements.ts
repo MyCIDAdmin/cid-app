@@ -101,6 +101,8 @@ export async function inscrireEspeces(payload: InscrireEspecesPayload): Promise<
 }
 
 export interface InscriptionsFiltres {
+  /** Nur die eigenen Anmeldungen, auch bei Verwaltungsrechten. */
+  mine?: boolean;
   evenement?: string;
   statut?: StatutInscription;
   cursor?: string;

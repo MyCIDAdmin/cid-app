@@ -34,9 +34,11 @@ import type {
  * propres écritures.
  */
 export async function listMesCotisations(): Promise<CursorPage<Cotisation>> {
-  // Pas de paramètre de tri à transmettre : CotisationCursorPagination
-  // impose déjà l'ordre (-created_at, id) côté serveur.
-  const { data } = await apiClient.get<CursorPage<Cotisation>>("/cotisations/");
+  // `mine` : auch Konten mit Verwaltungsrechten bekommen hier nur die eigenen Zahlungen.
+  // Die Reihenfolge (-created_at, id) gibt der Server vor.
+  const { data } = await apiClient.get<CursorPage<Cotisation>>("/cotisations/", {
+    params: { mine: true },
+  });
   return data;
 }
 

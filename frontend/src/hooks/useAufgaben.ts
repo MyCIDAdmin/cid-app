@@ -21,7 +21,7 @@ export function useAufgaben(): { aufgaben: Aufgabe[]; laedt: boolean } {
   const reisenOffen = useModuleOuvert("covoiturage").ouvert;
   const votes = useSessionVoteActive({ enabled: voteOffen });
   const cotisations = useMesCotisations();
-  const anmeldungen = useInscriptions({ statut: "en_attente_paiement" });
+  const anmeldungen = useInscriptions({ statut: "en_attente_paiement", mine: true });
   const saison = useSaison(reisenOffen);
   const spiele = useCalendrierRencontres();
   const tippspiele = useTippspiele();

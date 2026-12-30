@@ -6,6 +6,8 @@ app_name = "datenschutz"
 
 urlpatterns = [
     path("mein/", views.MeinAntragView.as_view(), name="mein"),
+    path("mein/daten/", views.MeineDatenView.as_view(), name="mein-daten"),
+    path("auskunft/", views.AuskunftView.as_view(), name="auskunft"),
     path("vorgaenge/", views.VorgaengeView.as_view(), name="vorgaenge"),
     path("vorgaenge/<uuid:pk>/ablehnen/", views.AblehnenView.as_view(), name="ablehnen"),
     path("vorgaenge/<uuid:pk>/archiv/", views.ArchivView.as_view(), name="archiv"),

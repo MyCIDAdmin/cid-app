@@ -181,6 +181,7 @@ describe("VeranstaltungKarte", () => {
     zeige({ ort_maps_url: "https://maps.app.goo.gl/x" });
     expect(document.querySelector("iframe")).toBeNull();
     fireEvent.click(screen.getByText("v_karte_zeigen"));
+    fireEvent.click(screen.getByText("fremdinhalt.google.laden"));
     expect(document.querySelector("iframe")).not.toBeNull();
     expect(screen.getByText("maps.ouvrir").closest("a")).toHaveAttribute(
       "href",

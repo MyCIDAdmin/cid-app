@@ -3,10 +3,11 @@
  * (Art. 17 DSGVO). Nur App-Administrator ; der Finanzdirektor sieht allein die Vorgänge mit
  * aufbewahrtem Namen zu Zahlungen und kann ihn mit Angabe eines Grundes öffnen.
  */
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Loeschvorgang, Person } from "../../api/datenschutz";
+import { ladeAuskunft, type Loeschvorgang, type Person } from "../../api/datenschutz";
 import MitGrund from "../../components/datenschutz/MitGrund";
 import PersonAnonymisieren from "../../components/datenschutz/PersonAnonymisieren";
 import {
@@ -18,6 +19,7 @@ import {
 } from "../../hooks/useDatenschutz";
 import { hasRoleAtLeast, ROLE_LEVELS, useAuthStore } from "../../store/authStore";
 import { extractApiErrorMessage } from "../../utils/apiError";
+import { declencherTelechargement } from "../../utils/telechargement";
 import { lokaleSprache } from "../../utils/datum";
 
 const KARTE = "mb-4 rounded-cid-lg bg-bg-primary p-4 shadow-sm";
@@ -33,6 +35,10 @@ function PersonenListe({
   onWahl: (person: Person) => void;
 }) {
   const { t } = useTranslation("datenschutz");
+  const auskunft = useMutation({
+    mutationFn: ladeAuskunft,
+    onSuccess: (blob) => declencherTelechargement(blob, "MyCID-Auskunft.zip"),
+  });
   return (
     <ul className="mt-2 divide-y divide-text-tertiary/10">
       {personen.map((p) => (
@@ -46,9 +52,19 @@ function PersonenListe({
               {[p.nummer, p.email].filter(Boolean).join(" · ")}
             </span>
           </span>
-          <button type="button" className={KNOPF} onClick={() => onWahl(p)}>
-            {t("pruefen")}
-          </button>
+          <span className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={KNOPF}
+              disabled={auskunft.isPending}
+              onClick={() => auskunft.mutate(p)}
+            >
+              {t("auskunft")}
+            </button>
+            <button type="button" className={KNOPF} onClick={() => onWahl(p)}>
+              {t("pruefen")}
+            </button>
+          </span>
         </li>
       ))}
     </ul>

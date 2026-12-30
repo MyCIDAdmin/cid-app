@@ -238,7 +238,7 @@ export default function ModaleInscription({
               className="w-full rounded-cid border border-text-tertiary/30 px-2 py-1.5 text-sm"
             >
               <option value="aucun">{t("regime_aucun")}</option>
-              <option value="halal">{t("regime_halal")}</option>
+              <option value="ohne_schwein">{t("regime_ohne_schwein")}</option>
               <option value="vegetarien">{t("regime_vegetarien")}</option>
             </select>
           </div>

@@ -36,7 +36,6 @@
   "modal_places": "Places",
   "modal_regime": "Régime alimentaire",
   "regime_aucun": "Aucun",
-  "regime_halal": "Halal",
   "regime_vegetarien": "Végétarien",
   "modal_remarques": "Remarques",
   "modal_remarques_placeholder": "Accessibilité, besoins particuliers…",
@@ -160,5 +159,6 @@
   "warteliste_modal_hinweis": "L'événement est complet. Vous serez sur la liste d'attente et avancerez automatiquement dès qu'une place se libère – vous aurez alors du temps pour payer.",
   "warteliste_bestaetigt_titel": "Vous êtes sur la liste d'attente",
   "warteliste_bestaetigt_text": "Vous êtes au rang {{position}}. Dès qu'une place se libère, vous avancez automatiquement et êtes prévenu(e).",
-  "inscription_statut_liste_attente": "Liste d'attente"
+  "inscription_statut_liste_attente": "Liste d'attente",
+  "regime_ohne_schwein": "Sans porc"
 }

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useGifSuche } from "../../hooks/useChats";
+import { useFremdinhalt } from "../../hooks/useFremdinhalt";
 import type { GifDaten } from "../../types/communaute";
+import FremdinhaltHinweis from "../ui/FremdinhaltHinweis";
 import { FELD } from "./ui";
 
 const SCHLAGWORTE = ["tor", "jubel", "danke", "reise", "lachen"] as const;
@@ -23,7 +25,8 @@ export default function GifAuswahl({
     const id = window.setTimeout(() => setQ(eingabe.trim()), 350);
     return () => window.clearTimeout(id);
   }, [eingabe]);
-  const abfrage = useGifSuche(q, verfuegbar);
+  const erlaubt = useFremdinhalt("giphy");
+  const abfrage = useGifSuche(q, verfuegbar && erlaubt);
 
   if (!verfuegbar) {
     return (
@@ -32,6 +35,14 @@ export default function GifAuswahl({
         className="border-t border-text-tertiary/15 bg-bg-primary p-3 text-sm text-text-secondary"
       >
         {t("chats.gif_nicht_eingerichtet")}
+      </div>
+    );
+  }
+
+  if (!erlaubt) {
+    return (
+      <div className="border-t border-text-tertiary/15 bg-bg-primary p-2">
+        <FremdinhaltHinweis anbieter="giphy" />
       </div>
     );
   }

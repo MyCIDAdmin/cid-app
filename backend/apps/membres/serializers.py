@@ -25,12 +25,8 @@ def _mask(value):
     return f"•••••{value[-3:]}" if len(value) > 3 else "•••"
 
 
-def _can_view_pii(user, membre) -> bool:
-    if not user or not getattr(user, "is_authenticated", False):
-        return False
-    if has_admin_page_access(user, "page_membres"):
-        return True
-    return membre.user_id == user.id
+def _eigene_fiche(user, membre) -> bool:
+    return bool(getattr(user, "is_authenticated", False)) and membre.user_id == user.id
 
 
 _OHNE_ANGEBOT = {"annulee", "expiree", "rabais_refuse"}
@@ -190,11 +186,25 @@ class MembreSerializer(serializers.ModelSerializer):
         DRF — voir valider_et_reencoder_photo pour le détail."""
         return valider_et_reencoder_photo(value)
 
+    def to_internal_value(self, data):
+        """Kommt eine verdeckte Nummer unverändert zurück, bleibt die gespeicherte bestehen."""
+        if self.instance is not None:
+            verdeckt = {
+                feld
+                for feld in ("cin", "passeport")
+                if data.get(feld) and data.get(feld) == _mask(getattr(self.instance, feld))
+            }
+            if verdeckt:
+                data = {k: v for k, v in data.items() if k not in verdeckt}
+        return super().to_internal_value(data)
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get("request")
         user = getattr(request, "user", None)
-        if not _can_view_pii(user, instance):
+        # Voll sichtbar nur für die Person selbst ; die Verwaltung ruft die Nummern einzeln ab
+        # (MembreViewSet.ausweis), damit jede Einsicht im Protokoll steht.
+        if not _eigene_fiche(user, instance):
             data["cin"] = _mask(instance.cin)
             data["passeport"] = _mask(instance.passeport) if instance.passeport else None
         return data

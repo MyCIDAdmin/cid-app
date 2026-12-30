@@ -115,7 +115,8 @@ def _gehoert_zu(quelle, ziel) -> bool:
 def _daten(quelle) -> tuple[int, int, str]:
     """(Erwachsene, Kinder, Name) einer Anmeldung bzw. Teilnahme."""
     if isinstance(quelle, Inscription):
-        name = f"{quelle.membre.prenom} {quelle.membre.nom}".strip()
+        m = quelle.membre
+        name = f"{m.prenom} {m.nom}".strip() if m else "Ehemaliges Mitglied"
         erw = quelle.places + quelle.nombre_accompagnants_adultes
         return erw, quelle.nombre_accompagnants_enfants, name
     return 1, 0, services._name_von_user(quelle.user)

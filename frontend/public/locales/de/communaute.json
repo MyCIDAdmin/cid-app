@@ -611,7 +611,7 @@
     "erwaehnen": "Mitglied erwähnen",
     "gif_suchen": "GIF suchen…",
     "gif_fehler": "GIFs sind gerade nicht erreichbar.",
-    "gif_hinweis": "GIFs kommen von GIPHY. Ihre Daten werden nicht weitergegeben.",
+    "gif_hinweis": "GIFs kommen von GIPHY. Dabei erhält GIPHY die IP-Adresse, aber keine Daten aus der App.",
     "gif_tag_tor": "Tor",
     "gif_tag_jubel": "Jubel",
     "gif_tag_danke": "Danke",

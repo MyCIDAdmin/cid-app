@@ -27,6 +27,7 @@ from apps.accounts import services as account_services
 from apps.accounts.models import Role, User
 from apps.accounts.netz import client_ip
 from apps.accounts.tasks import send_email_verification_code
+from apps.accounts.zustimmung import FASSUNG
 from apps.membres.models import Bundesland, Membre, Pays, Sexe, StatutMembre
 from apps.membres.rapprochement import lier_automatiquement
 
@@ -165,6 +166,8 @@ class FanRegistrierenView(APIView):
                 role=Role.MEMBRE,
                 geburtsdatum=d["date_naissance"],
                 volljaehrig_bestaetigt_am=timezone.now(),
+                zustimmung_am=timezone.now(),
+                zustimmung_fassung=FASSUNG,
             )
             user.set_password(d["password"])
             user.save()
@@ -176,6 +179,7 @@ class FanRegistrierenView(APIView):
                 land_de=d.get("land_de", ""),
                 standort=d.get("standort"),
                 datenschutz_am=timezone.now(),
+                datenschutz_fassung=FASSUNG,
             )
             from apps.rbac.models import RoleDefinition, UserRoleAssignment
 

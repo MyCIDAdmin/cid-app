@@ -439,5 +439,10 @@
       "Jugendarbeit": "Jugendarbeit"
     }
   },
-  "tab_faehigkeiten": "Fähigkeiten"
+  "tab_faehigkeiten": "Fähigkeiten",
+  "ausweis": {
+    "anzeigen": "Volle Nummer anzeigen",
+    "hinweis": "Die Einsicht wird mit deinem Namen protokolliert.",
+    "fehler": "Die Nummer konnte nicht geladen werden."
+  }
 }
