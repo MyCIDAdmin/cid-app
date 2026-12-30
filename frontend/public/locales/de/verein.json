@@ -161,6 +161,39 @@
     "auch_oeffentlich": "Auch ohne Anmeldung sichtbar",
     "ausschreiben": "Speichern und ausschreiben",
     "abbrechen": "Abbrechen",
-    "speichern": "Speichern"
+    "speichern": "Speichern",
+    "freigabe": "Um Veröffentlichung bitten",
+    "freigabe_gesendet": "Die Berechtigten haben eine Nachricht bekommen.",
+    "nur_lesen": "Du kannst hier alles ansehen, aber nichts ändern."
+  },
+  "texte": {
+    "titel": "Texte „Über uns“",
+    "untertitel": "Diese Texte stehen auf der öffentlichen Seite „Über uns“ und unter „Unser Verein“. Gespeicherte Änderungen sind sofort sichtbar.",
+    "reiter_texte": "Texte bearbeiten",
+    "reiter_ansicht": "Gespeicherte Seite ansehen",
+    "gruppe": {
+      "einleitung": "Einleitung",
+      "geschichte": "Geschichte",
+      "club": "Club Africain",
+      "werte": "Werte",
+      "kontakt": "Kontakt"
+    },
+    "art": {
+      "titre": "Überschrift",
+      "intro": "Einleitung",
+      "text": "Text",
+      "valeur": "Zahl",
+      "label": "Bezeichnung"
+    },
+    "sprache": {
+      "de": "Deutsch",
+      "fr": "Französisch"
+    },
+    "speichern": "Speichern",
+    "gespeichert": "Gespeichert und sofort sichtbar.",
+    "offen_one": "{{count}} Text geändert, noch nicht gespeichert.",
+    "offen_other": "{{count}} Texte geändert, noch nicht gespeichert.",
+    "beide_sprachen": "Bitte jeden Text auf Deutsch und Französisch ausfüllen.",
+    "zuruecksetzen": "Ursprünglichen Text wiederherstellen"
   }
 }

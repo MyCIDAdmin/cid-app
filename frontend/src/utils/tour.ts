@@ -193,6 +193,7 @@ export const SEITEN: ReadonlyArray<readonly [string, string, boolean]> = [
   ["/admin/einstellungen", "einstellungen", true],
   ["/admin/boutique", "a_boutique", true],
   ["/admin/organigramm", "a_organigramm", true],
+  ["/admin/ueber-uns", "a_ueber_uns", true],
   ["/admin/regionen", "a_regionen", true],
   ["/admin/projets", "a_projekte", true],
   ["/admin/albums", "a_albums", true],

@@ -9,6 +9,7 @@ import type {
   OrgaPersonAdmin,
   OrgaStand,
   Sichtbarkeit,
+  UeberUnsTexte,
 } from "../types/verein";
 
 export interface OrganigrammFilter {
@@ -137,4 +138,46 @@ export async function veroeffentliche(notiz: string): Promise<void> {
 
 export async function stelleWiederHer(id: string): Promise<void> {
   await apiClient.post(`/verein/staende/${id}/wiederherstellen/`);
+}
+
+export async function bitteUmFreigabe(): Promise<{ empfaenger: number }> {
+  const { data } = await apiClient.post<{ empfaenger: number }>("/verein/knoten/freigabe/");
+  return data;
+}
+
+type TexteAntwort = { texte: UeberUnsTexte };
+
+/** Nur geänderte Texte ; alles andere steht in public.json. */
+export async function holeUeberUnsTexte(): Promise<UeberUnsTexte> {
+  const { data } = await apiClient.get<TexteAntwort>("/verein/ueber-uns/");
+  return data.texte;
+}
+
+/** `null` stellt den mitgelieferten Text wieder her. */
+export async function speichereUeberUnsTexte(
+  texte: Record<string, { de: string; fr: string } | null>,
+): Promise<UeberUnsTexte> {
+  const { data } = await apiClient.put<TexteAntwort>("/verein/ueber-uns/", { texte });
+  return data.texte;
+}
+
+/**
+ * Mitgelieferte Texte in beiden Sprachen, direkt aus den Sprachdateien : i18next lädt nur die
+ * gewählte Sprache sicher und liefert sonst den Schlüsselnamen. Fehlt ein Text, bricht das Laden ab,
+ * damit nie ein Schlüsselname als Text gespeichert wird.
+ */
+export async function holeUeberUnsVorgabe(felder: string[]): Promise<UeberUnsTexte> {
+  const [de, fr] = await Promise.all(
+    ["de", "fr"].map(async (sprache) => {
+      const antwort = await fetch(`/locales/${sprache}/public.json`);
+      if (!antwort.ok) throw new Error(`public.json ${sprache}`);
+      return ((await antwort.json()) as { apropos: Record<string, string> }).apropos;
+    }),
+  );
+  return Object.fromEntries(
+    felder.map((f) => {
+      if (!de[f] || !fr[f]) throw new Error(`Text fehlt : ${f}`);
+      return [f, { de: de[f], fr: fr[f] }];
+    }),
+  );
 }

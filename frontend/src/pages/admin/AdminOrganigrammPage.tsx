@@ -10,12 +10,14 @@ import OrganigrammAnzeige from "../../components/verein/OrganigrammAnzeige";
 import PersonBild from "../../components/verein/PersonBild";
 import {
   useEntwurf,
+  useFreigabe,
   useKnotenLoeschen,
   useKnotenVerschieben,
   useStaende,
   useVeroeffentlichen,
   useWiederherstellen,
 } from "../../hooks/useVerein";
+import { usePageAccess } from "../../hooks/useRbac";
 import type { Knoten, OrgaStand } from "../../types/verein";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { baueBaum, mitTiefe, titelVon } from "../../utils/organigramm";
@@ -33,6 +35,7 @@ function Zeile({
   onBearbeiten,
   onDarunter,
   onLoeschen,
+  darfBearbeiten,
 }: {
   k: Knoten;
   tiefe: number;
@@ -41,6 +44,7 @@ function Zeile({
   onBearbeiten: () => void;
   onDarunter: () => void;
   onLoeschen: () => void;
+  darfBearbeiten: boolean;
 }) {
   const { t, i18n } = useTranslation("verein");
   const verschieben = useKnotenVerschieben();
@@ -68,56 +72,58 @@ function Zeile({
           <p className="text-xs font-medium text-status-successText">{t("admin.zusage_da")}</p>
         )}
       </div>
-      <div className="flex flex-wrap">
-        <button
-          type="button"
-          disabled={erste || verschieben.isPending}
-          onClick={() => verschieben.mutate({ id: k.id, richtung: "hoch" })}
-          aria-label={t("admin.hoch", { titel })}
-          className={SYMBOL}
-        >
-          <IconArrowUp size={18} />
-        </button>
-        <button
-          type="button"
-          disabled={letzte || verschieben.isPending}
-          onClick={() => verschieben.mutate({ id: k.id, richtung: "runter" })}
-          aria-label={t("admin.runter", { titel })}
-          className={SYMBOL}
-        >
-          <IconArrowDown size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={onDarunter}
-          aria-label={t("admin.darunter", { titel })}
-          title={t("admin.darunter", { titel })}
-          className={SYMBOL}
-        >
-          <IconPlus size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={onBearbeiten}
-          aria-label={t("admin.bearbeiten", { titel })}
-          className={SYMBOL}
-        >
-          <IconPencil size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={onLoeschen}
-          aria-label={t("admin.loeschen", { titel })}
-          className={SYMBOL}
-        >
-          <IconTrash size={18} />
-        </button>
-      </div>
+      {darfBearbeiten && (
+        <div className="flex flex-wrap">
+          <button
+            type="button"
+            disabled={erste || verschieben.isPending}
+            onClick={() => verschieben.mutate({ id: k.id, richtung: "hoch" })}
+            aria-label={t("admin.hoch", { titel })}
+            className={SYMBOL}
+          >
+            <IconArrowUp size={18} />
+          </button>
+          <button
+            type="button"
+            disabled={letzte || verschieben.isPending}
+            onClick={() => verschieben.mutate({ id: k.id, richtung: "runter" })}
+            aria-label={t("admin.runter", { titel })}
+            className={SYMBOL}
+          >
+            <IconArrowDown size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onDarunter}
+            aria-label={t("admin.darunter", { titel })}
+            title={t("admin.darunter", { titel })}
+            className={SYMBOL}
+          >
+            <IconPlus size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onBearbeiten}
+            aria-label={t("admin.bearbeiten", { titel })}
+            className={SYMBOL}
+          >
+            <IconPencil size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onLoeschen}
+            aria-label={t("admin.loeschen", { titel })}
+            className={SYMBOL}
+          >
+            <IconTrash size={18} />
+          </button>
+        </div>
+      )}
     </li>
   );
 }
 
-function Staende() {
+function Staende({ darfWiederherstellen }: { darfWiederherstellen: boolean }) {
   const { t, i18n } = useTranslation("verein");
   const { data: staende = [], isLoading } = useStaende(true);
   const wiederherstellen = useWiederherstellen();
@@ -152,14 +158,16 @@ function Staende() {
                   .join(" · ")}
               </p>
             </div>
-            <button
-              type="button"
-              disabled={wiederherstellen.isPending}
-              onClick={() => setFrage(s)}
-              className="rounded-cid border border-ca px-3 py-1.5 text-sm font-medium text-ca hover:bg-cal"
-            >
-              {t("admin.wiederherstellen")}
-            </button>
+            {darfWiederherstellen && (
+              <button
+                type="button"
+                disabled={wiederherstellen.isPending}
+                onClick={() => setFrage(s)}
+                className="rounded-cid border border-ca px-3 py-1.5 text-sm font-medium text-ca hover:bg-cal"
+              >
+                {t("admin.wiederherstellen")}
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -188,6 +196,9 @@ export default function AdminOrganigrammPage() {
   const { data, isLoading, isError } = useEntwurf();
   const loeschen = useKnotenLoeschen();
   const veroeffentlichen = useVeroeffentlichen();
+  const freigabe = useFreigabe();
+  const { modifiable: darfBearbeiten } = usePageAccess("page_organigramm");
+  const { modifiable: darfVeroeffentlichen } = usePageAccess("page_organigramm_veroeffentlichen");
   const [reiter, setReiter] = useState<Reiter>("bearbeiten");
   const [oeffentlich, setOeffentlich] = useState(true);
   const [editor, setEditor] = useState<{ knoten: Knoten | null; parent: string | null } | null>(
@@ -200,7 +211,7 @@ export default function AdminOrganigrammPage() {
   const baum = useMemo(() => baueBaum(knoten), [knoten]);
   const zeilen = useMemo(() => mitTiefe(baum), [baum]);
   const nachId = useMemo(() => new Map(zeilen.map((z) => [z.knoten.id, z.knoten])), [zeilen]);
-  const fehler = loeschen.error ?? veroeffentlichen.error;
+  const fehler = loeschen.error ?? veroeffentlichen.error ?? freigabe.error;
 
   return (
     <div>
@@ -220,7 +231,7 @@ export default function AdminOrganigrammPage() {
                   })
                 : t("admin.leer")}
           </p>
-          {data.geaendert && knoten.length > 0 && (
+          {data.geaendert && knoten.length > 0 && darfVeroeffentlichen && (
             <>
               <input
                 value={notiz}
@@ -240,7 +251,27 @@ export default function AdminOrganigrammPage() {
               </button>
             </>
           )}
+          {data.geaendert &&
+            darfBearbeiten &&
+            !darfVeroeffentlichen &&
+            (freigabe.isSuccess ? (
+              <p role="status" className="text-sm text-status-successText">
+                {t("admin.freigabe_gesendet")}
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={freigabe.isPending}
+                onClick={() => freigabe.mutate()}
+                className="rounded-cid border border-ca px-4 py-2 text-sm font-medium text-ca hover:bg-cal disabled:opacity-50"
+              >
+                {t("admin.freigabe")}
+              </button>
+            ))}
         </div>
+      )}
+      {!darfBearbeiten && (
+        <p className="mb-3 text-sm text-text-secondary">{t("admin.nur_lesen")}</p>
       )}
       {fehler && (
         <p role="alert" className="mb-3 text-sm text-status-dangerText">
@@ -260,14 +291,16 @@ export default function AdminOrganigrammPage() {
 
       {reiter === "bearbeiten" && (
         <>
-          <button
-            type="button"
-            onClick={() => setEditor({ knoten: null, parent: null })}
-            className="mb-3 inline-flex items-center gap-1.5 rounded-cid border border-ca px-3 py-2 text-sm font-medium text-ca hover:bg-cal"
-          >
-            <IconPlus size={16} />
-            {t("admin.neu")}
-          </button>
+          {darfBearbeiten && (
+            <button
+              type="button"
+              onClick={() => setEditor({ knoten: null, parent: null })}
+              className="mb-3 inline-flex items-center gap-1.5 rounded-cid border border-ca px-3 py-2 text-sm font-medium text-ca hover:bg-cal"
+            >
+              <IconPlus size={16} />
+              {t("admin.neu")}
+            </button>
+          )}
           {zeilen.length === 0 ? (
             <p className="text-sm text-text-secondary">
               {isLoading ? t("laedt") : isError ? t("fehler") : t("admin.anfang")}
@@ -286,6 +319,7 @@ export default function AdminOrganigrammPage() {
                     onBearbeiten={() => setEditor({ knoten: k, parent: k.parent })}
                     onDarunter={() => setEditor({ knoten: null, parent: k.id })}
                     onLoeschen={() => setLoescht(k)}
+                    darfBearbeiten={darfBearbeiten}
                   />
                 );
               })}
@@ -309,7 +343,7 @@ export default function AdminOrganigrammPage() {
         </>
       )}
 
-      {reiter === "staende" && <Staende />}
+      {reiter === "staende" && <Staende darfWiederherstellen={darfVeroeffentlichen} />}
 
       {editor && (
         <KnotenEditor

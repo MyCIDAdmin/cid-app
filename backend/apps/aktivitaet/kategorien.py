@@ -74,6 +74,12 @@ AKTIONEN = {
         "Organigramm: Sichtbarkeit von Name und Bild entschieden",
         "Organigramme : visibilité du nom et de la photo choisie",
     ),
+    "ueber_uns_geaendert": (
+        "einstellungen",
+        "wichtig",
+        "Texte „Über uns“ geändert",
+        "Textes « À propos » modifiés",
+    ),
     "organigramm_veroeffentlicht": (
         "mitglieder",
         "info",

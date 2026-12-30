@@ -300,3 +300,83 @@ def test_uebersetzung_nennt_deepl_die_quellsprache(buero, settings):
     assert titel["text"] == ["Kasse"] and titel["source_lang"] == aufgabe["source_lang"] == "DE"
     assert "Zahlungen bestätigen" in titel["context"]
     assert OrgaKnoten.objects.get().titel_fr == "Trésorerie"
+
+
+# --- Rechte (Rollenverwaltung) ----------------------------------------------------------------
+
+
+def _rolle(role, name):
+    return _client(_user(role, f"{name}@example.de")[0])
+
+
+def test_startwerte_der_rollen():
+    """Personal bearbeitet, Vorstand veröffentlicht, Finanzdirektor liest, Mitglied nichts."""
+    rh, fin = _rolle(Role.RH, "rh"), _rolle(Role.DIR_FINANCIER, "fin")
+    vorstand = _rolle(Role.BUREAU_ADMIN, "vorstand")
+    k = _knoten(rh)
+    assert rh.get(f"{BASIS}/staende/").status_code == 200
+    assert rh.post(f"{BASIS}/staende/", {}).status_code == 403
+
+    assert fin.get(f"{BASIS}/knoten/").status_code == 200
+    assert len(_sicht(fin, entwurf=1)) == 1
+    assert fin.patch(f"{BASIS}/knoten/{k['id']}/", {"titel_de": "X"}).status_code == 403
+    assert fin.post(f"{BASIS}/personen/", {"name": "X"}).status_code == 403
+    assert fin.post(f"{BASIS}/staende/", {}).status_code == 403
+
+    stand = _veroeffentliche(vorstand)
+    zurueck = f"{BASIS}/staende/{stand['id']}/wiederherstellen/"
+    assert rh.post(zurueck).status_code == 403
+    assert vorstand.post(zurueck).status_code == 200
+
+
+def test_bitte_um_freigabe_geht_an_berechtigte():
+    vorstand, _m = _user(Role.BUREAU_ADMIN, "vorstand@example.de")
+    rh = _rolle(Role.RH, "rh")
+    pfad = f"{BASIS}/knoten/freigabe/"
+    assert rh.post(pfad).status_code == 400  # nichts geändert
+    _knoten(rh)
+    assert rh.post(pfad).data["empfaenger"] == 1
+    assert Notification.objects.get(destinataire=vorstand).lien == "/admin/organigramm"
+    assert rh.post(pfad).status_code == 400  # nicht zweimal hintereinander
+
+
+def test_ausgeblendet_fuer_nicht_mitglieder_aber_eigener_eintrag_bleibt():
+    from apps.rbac.models import ModuleVisibiliteMembre
+    from apps.rbac.services import gate_nicht_mitglied, visibilite_effective
+
+    fan = User.objects.create_user(email="fan@example.de", password="Password123!", is_active=True)
+    assert visibilite_effective(fan)["verein"] is True
+    ModuleVisibiliteMembre.objects.create(module="verein", visible_non_membre=False)
+    assert gate_nicht_mitglied(fan, "/api/v1/verein/organigramm/") is False
+    assert gate_nicht_mitglied(fan, "/api/v1/verein/mein-eintrag/") is True
+    assert gate_nicht_mitglied(fan, "/api/v1/verein/ueber-uns/") is True
+
+
+def test_texte_ueber_uns():
+    pfad = f"{BASIS}/ueber-uns/"
+    neu = {"texte": {"intro": {"de": "Hallo", "fr": "Bonjour"}}}
+    assert _rolle(Role.RH, "rh").put(pfad, neu, format="json").status_code == 403
+    assert _client().put(pfad, neu, format="json").status_code == 401
+    vorstand = _rolle(Role.BUREAU_ADMIN, "vorstand")
+    assert vorstand.put(pfad, neu, format="json").status_code == 200
+    assert _client().get(pfad).data["texte"] == neu["texte"]  # öffentlich
+    for falsch in ({"boese": {"de": "a", "fr": "b"}}, {"intro": {"de": "a", "fr": " "}}, {}):
+        assert vorstand.put(pfad, {"texte": falsch}, format="json").status_code == 400
+    vorstand.put(pfad, {"texte": {"intro": None}}, format="json")
+    assert _client().get(pfad).data["texte"] == {}
+
+
+def test_migration_laesst_eigene_einstellungen_stehen():
+    from importlib import import_module
+
+    from django.apps import apps as registry
+
+    from apps.rbac.models import NiveauAcces, RoleModulePermission
+
+    rechte = RoleModulePermission.objects.filter(module="page_organigramm")
+    rechte.filter(role__slug="rh").update(niveau_acces=NiveauAcces.LECTURE)  # selbst gesetzt
+    rechte.filter(role__slug="dir_financier").update(niveau_acces=NiveauAcces.LECTURE_ECRITURE)
+    import_module("apps.rbac.migrations.0017_seed_rechte_unser_verein").seed(registry, None)
+    werte = dict(rechte.values_list("role__slug", "niveau_acces"))
+    assert werte["rh"] == NiveauAcces.LECTURE
+    assert werte["dir_financier"] == NiveauAcces.LECTURE

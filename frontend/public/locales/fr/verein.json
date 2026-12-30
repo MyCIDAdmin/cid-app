@@ -161,6 +161,39 @@
     "auch_oeffentlich": "Visible aussi sans connexion",
     "ausschreiben": "Enregistrer et publier",
     "abbrechen": "Annuler",
-    "speichern": "Enregistrer"
+    "speichern": "Enregistrer",
+    "freigabe": "Demander la publication",
+    "freigabe_gesendet": "Les personnes autorisées ont reçu un message.",
+    "nur_lesen": "Vous pouvez tout consulter ici, sans rien modifier."
+  },
+  "texte": {
+    "titel": "Textes « À propos »",
+    "untertitel": "Ces textes figurent sur la page publique « À propos » et sous « Notre association ». Les modifications enregistrées sont visibles immédiatement.",
+    "reiter_texte": "Modifier les textes",
+    "reiter_ansicht": "Voir la page enregistrée",
+    "gruppe": {
+      "einleitung": "Introduction",
+      "geschichte": "Histoire",
+      "club": "Club Africain",
+      "werte": "Valeurs",
+      "kontakt": "Contact"
+    },
+    "art": {
+      "titre": "Titre",
+      "intro": "Introduction",
+      "text": "Texte",
+      "valeur": "Chiffre",
+      "label": "Libellé"
+    },
+    "sprache": {
+      "de": "allemand",
+      "fr": "français"
+    },
+    "speichern": "Enregistrer",
+    "gespeichert": "Enregistré et visible immédiatement.",
+    "offen_one": "{{count}} texte modifié, pas encore enregistré.",
+    "offen_other": "{{count}} textes modifiés, pas encore enregistrés.",
+    "beide_sprachen": "Veuillez remplir chaque texte en allemand et en français.",
+    "zuruecksetzen": "Rétablir le texte initial"
   }
 }

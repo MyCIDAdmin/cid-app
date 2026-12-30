@@ -76,6 +76,7 @@ import {
   IconMessages,
   IconMailCog,
   IconMapPin,
+  IconFileText,
   IconSitemap,
   IconMessageCircle2,
   IconNews,
@@ -188,6 +189,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
     "/admin/quiz",
     "/admin/albums",
     "/admin/organigramm",
+    "/admin/ueber-uns",
     "/admin/regionen",
     "/admin/fan-club-logos",
     "/admin/configuration-site",
@@ -271,7 +273,13 @@ export const NAV_ITEMS: NavItem[] = [
     module: "kalender",
   },
   // Unser Verein (30.12.2026) : Organigramm und „Über uns“, für jedes Konto.
-  { to: "/verein", labelKey: "nav.verein", icon: IconSitemap, group: "general" },
+  {
+    to: "/verein",
+    labelKey: "nav.verein",
+    icon: IconSitemap,
+    group: "general",
+    module: "verein",
+  },
   // Regionen (Release 26) : offen für jedes Konto (auch Fans), Details prüft das Backend.
   {
     to: "/regionen",
@@ -561,7 +569,14 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: "nav.organigramm",
     icon: IconSitemap,
     group: "administration",
-    pageSlug: "page_organigramm", // Startwert : Bureau Admin
+    pageSlug: "page_organigramm", // Startwert : RH bearbeitet, Finanzdirektor liest
+  },
+  {
+    to: "/admin/ueber-uns",
+    labelKey: "nav.ueber_uns",
+    icon: IconFileText,
+    group: "administration",
+    pageSlug: "page_ueber_uns", // Startwert : Bureau Admin
   },
   {
     to: "/admin/regionen",

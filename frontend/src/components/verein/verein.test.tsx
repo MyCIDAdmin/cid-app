@@ -2,8 +2,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import publicDe from "../../../public/locales/de/public.json";
+import publicFr from "../../../public/locales/fr/public.json";
 import * as api from "../../api/verein";
 import AdminOrganigrammPage from "../../pages/admin/AdminOrganigrammPage";
+import AdminUeberUnsPage from "../../pages/admin/AdminUeberUnsPage";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import type { Knoten, OrgaKnoten } from "../../types/verein";
 import { baueBaum, initialen, mitTiefe, trefferIds } from "../../utils/organigramm";
@@ -143,6 +146,12 @@ describe("MeinEintrag", () => {
   });
 });
 
+const ALLES = {
+  page_organigramm: "lecture_ecriture",
+  page_organigramm_veroeffentlichen: "lecture_ecriture",
+  page_ueber_uns: "lecture_ecriture",
+};
+
 describe("AdminOrganigrammPage", () => {
   const knoten = (id: string, extra: Partial<Knoten> = {}): Knoten => ({
     ...k(id),
@@ -165,7 +174,7 @@ describe("AdminOrganigrammPage", () => {
     });
     mock.speichereKnoten.mockResolvedValue(knoten("neu"));
     mock.veroeffentliche.mockResolvedValue();
-    renderWithProviders(<AdminOrganigrammPage />);
+    renderWithProviders(<AdminOrganigrammPage />, { mesAcces: ALLES });
     fireEvent.click((await screen.findAllByRole("button", { name: "admin.darunter" }))[1]);
     fireEvent.change(screen.getByLabelText("admin.titel_de"), { target: { value: "Team" } });
     fireEvent.change(screen.getByLabelText("admin.aufgaben_de"), {
@@ -187,9 +196,87 @@ describe("AdminOrganigrammPage", () => {
       geaendert: false,
       stand: null,
     });
-    renderWithProviders(<AdminOrganigrammPage />);
+    renderWithProviders(<AdminOrganigrammPage />, { mesAcces: ALLES });
     fireEvent.click((await screen.findAllByRole("button", { name: "admin.bearbeiten" }))[0]);
     const ziele = within(screen.getByLabelText("admin.unter")).getAllByRole("option");
     expect(ziele.map((o) => o.textContent)).toEqual(["admin.ganz_oben", "Finanzen"]);
+  });
+
+  it("zeigt nur mit Bearbeitungsrecht statt „Veröffentlichen“ die Bitte um Freigabe", async () => {
+    mock.holeEntwurf.mockResolvedValue({ knoten: [knoten("HR")], geaendert: true, stand: null });
+    mock.bitteUmFreigabe.mockResolvedValue({ empfaenger: 1 });
+    renderWithProviders(<AdminOrganigrammPage />, {
+      mesAcces: { ...ALLES, page_organigramm_veroeffentlichen: "aucun" },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "admin.freigabe" }));
+    expect(await screen.findByText("admin.freigabe_gesendet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "admin.veroeffentlichen" })).toBeNull();
+    expect(screen.getByRole("button", { name: "admin.bearbeiten" })).toBeInTheDocument();
+  });
+
+  it("zeigt mit „Lesen“ keine Knöpfe zum Ändern", async () => {
+    mock.holeEntwurf.mockResolvedValue({ knoten: [knoten("HR")], geaendert: true, stand: null });
+    renderWithProviders(<AdminOrganigrammPage />, { mesAcces: { page_organigramm: "lecture" } });
+    expect(await screen.findByText("admin.nur_lesen")).toBeInTheDocument();
+    await screen.findByText("HR");
+    for (const name of ["admin.neu", "admin.bearbeiten", "admin.loeschen", "admin.freigabe"]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+  });
+});
+
+describe("AdminUeberUnsPage", () => {
+  beforeEach(() => {
+    mock.holeUeberUnsVorgabe.mockImplementation(async (felder) =>
+      Object.fromEntries(felder.map((f) => [f, { de: `${f} de`, fr: `${f} fr` }])),
+    );
+  });
+
+  it("öffnet das Formular nicht, wenn eine Sprache fehlt", async () => {
+    mock.holeUeberUnsTexte.mockResolvedValue({});
+    mock.holeUeberUnsVorgabe.mockRejectedValue(new Error("fr"));
+    renderWithProviders(<AdminUeberUnsPage />, { mesAcces: ALLES });
+    expect(await screen.findByText("fehler")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "texte.speichern" })).toBeNull();
+  });
+
+  it("die Sprachdateien enthalten jeden Text der Seite", async () => {
+    const echt = await vi.importActual<typeof api>("../../api/verein");
+    const dateien = { de: publicDe, fr: publicFr };
+    vi.stubGlobal("fetch", async (url: string) => ({
+      ok: true,
+      json: async () => dateien[url.includes("/de/") ? "de" : "fr"],
+    }));
+    const texte = await echt.holeUeberUnsVorgabe(Object.keys(publicDe.apropos));
+    vi.unstubAllGlobals();
+    expect(texte.intro).toEqual({ de: publicDe.apropos.intro, fr: publicFr.apropos.intro });
+  });
+
+  it("speichert nur geänderte Texte und verlangt beide Sprachen", async () => {
+    mock.holeUeberUnsTexte.mockResolvedValue({});
+    mock.speichereUeberUnsTexte.mockResolvedValue({});
+    renderWithProviders(<AdminUeberUnsPage />, { mesAcces: ALLES });
+    const [de] = await screen.findAllByLabelText(/texte\.art\.intro.*sprache\.de/);
+    const speichern = screen.getByRole("button", { name: "texte.speichern" });
+    expect(speichern).toBeDisabled();
+    fireEvent.change(de, { target: { value: " " } });
+    expect(screen.getByText("texte.beide_sprachen")).toBeInTheDocument();
+    expect(speichern).toBeDisabled();
+    fireEvent.change(de, { target: { value: "Neu" } });
+    fireEvent.click(speichern);
+    await waitFor(() => expect(mock.speichereUeberUnsTexte).toHaveBeenCalled());
+    expect(Object.keys(mock.speichereUeberUnsTexte.mock.calls[0][0])).toEqual(["intro"]);
+    expect(mock.speichereUeberUnsTexte.mock.calls[0][0].intro).toEqual({
+      de: "Neu",
+      fr: "intro fr",
+    });
+  });
+
+  it("sperrt die Felder mit „Lesen“", async () => {
+    mock.holeUeberUnsTexte.mockResolvedValue({});
+    renderWithProviders(<AdminUeberUnsPage />, { mesAcces: { page_ueber_uns: "lecture" } });
+    const [de] = await screen.findAllByLabelText(/texte\.art\.intro.*sprache\.de/);
+    expect(de).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "texte.speichern" })).toBeNull();
   });
 });

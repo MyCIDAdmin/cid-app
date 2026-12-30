@@ -76,6 +76,13 @@ MENU_ITEMS = [
     ("covoiturage", "Reisen & Fahrgemeinschaften", "general", "evenements", ("page_events",)),
     ("kalender", "Kalender", "general", "evenements", ("page_kalender", "page_kalender_vorschlag")),
     ("regionen", "Sektoren", "general", "evenements", ("page_regionen",)),
+    (
+        "verein",
+        "Unser Verein (Organigramm, Über uns)",
+        "general",
+        "membres",
+        ("page_organigramm", "page_organigramm_veroeffentlichen", "page_ueber_uns"),
+    ),
     ("support", "Support", "general", "membres", ("page_support",)),
     ("projets", "Aktionen & Projekte", "general", "projets", ("page_projets",)),
     ("boutique", "Shop", "general", "boutique", ("page_boutique",)),
@@ -118,6 +125,7 @@ VISIBILITE_NON_MEMBRE_DEFAUT = {
     "evenements",
     "covoiturage",
     "regionen",
+    "verein",
     "support",
     "projets",
     "boutique",
@@ -138,6 +146,8 @@ API_PREFIXES_MENU = [
     ("/api/v1/evenements/", "evenements"),
     ("/api/v1/kalender/", "kalender"),
     ("/api/v1/regionen/", "regionen"),
+    # Nur die Anzeige : der eigene Eintrag (Zustimmung ändern, widerrufen) bleibt immer erreichbar.
+    ("/api/v1/verein/organigramm/", "verein"),
     ("/api/v1/support/", "support"),
     ("/api/v1/projets/", "projets"),
     ("/api/v1/boutique/", "boutique"),
@@ -242,8 +252,11 @@ PAGES_ADMIN = [
     "page_hilfe_genehmigen",  # Meldungen verbindlich annehmen/ablehnen (Standard ab Büro)
     # Korrektur bestätigter Zahlungen genehmigen, nie die eigene (Standard ab Büro)
     "page_zahlungskorrekturen",
-    # Organigramm (30.12.2026) : Entwurf pflegen und veröffentlichen.
+    # Unser Verein (30.12.2026) : Entwurf des Organigramms bearbeiten (Lesen = ansehen), ihn
+    # veröffentlichen oder einen früheren Stand zurückholen, Texte der Seite „Über uns“ ändern.
     "page_organigramm",
+    "page_organigramm_veroeffentlichen",
+    "page_ueber_uns",
 ]
 
 PAGE_ADMIN_LABELS = {
@@ -283,7 +296,9 @@ PAGE_ADMIN_LABELS = {
     "page_hilfe_veroeffentlichen": "Hilfegesuche veröffentlichen",
     "page_hilfe_genehmigen": "Hilfe-Meldungen genehmigen",
     "page_zahlungskorrekturen": "Zahlungskorrekturen genehmigen",
-    "page_organigramm": "Organigramm (pflegen und veröffentlichen)",
+    "page_organigramm": "Organigramm bearbeiten",
+    "page_organigramm_veroeffentlichen": "Organigramm veröffentlichen",
+    "page_ueber_uns": "Texte „Über uns“ bearbeiten",
 }
 
 # Welche Verwaltungsseiten zu welchem Modul gehören. Wer auf einer dieser Seiten Lesen bzw.

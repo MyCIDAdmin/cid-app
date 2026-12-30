@@ -10,6 +10,7 @@ import { useSearchParams } from "react-router-dom";
 
 import EinstellungenTab from "../../components/profil/EinstellungenTab";
 import FaehigkeitenTab from "../../components/profil/FaehigkeitenTab";
+import MeinEintrag from "../../components/verein/MeinEintrag";
 import MembreFormPage from "./MembreFormPage";
 
 const ONGLETS = ["profil", "faehigkeiten", "einstellungen"] as const;
@@ -45,6 +46,8 @@ export default function MonProfilPage() {
           </button>
         ))}
       </div>
+      {/* Sichtbarkeit im Organigramm : auch erreichbar, wenn „Unser Verein“ ausgeblendet ist. */}
+      {onglet === "profil" && <MeinEintrag />}
       {onglet === "profil" && <MembreFormPage />}
       {onglet === "faehigkeiten" && <FaehigkeitenTab />}
       {onglet === "einstellungen" && <EinstellungenTab />}

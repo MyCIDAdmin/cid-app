@@ -55,3 +55,21 @@ export const useAusschreiben = () =>
   );
 export const useVeroeffentlichen = () => useAktion(api.veroeffentliche);
 export const useWiederherstellen = () => useAktion(api.stelleWiederHer);
+export const useFreigabe = () => useAktion((_: void) => api.bitteUmFreigabe());
+export const useUeberUnsSpeichern = () => useAktion(api.speichereUeberUnsTexte);
+
+export function useUeberUnsTexte() {
+  return useQuery({
+    queryKey: [...ALLE, "ueber-uns"],
+    queryFn: api.holeUeberUnsTexte,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useUeberUnsVorgabe(felder: string[]) {
+  return useQuery({
+    queryKey: ["verein-vorgabe"],
+    queryFn: () => api.holeUeberUnsVorgabe(felder),
+    staleTime: Infinity,
+  });
+}

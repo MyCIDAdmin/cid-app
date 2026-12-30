@@ -45,6 +45,7 @@ import OeffentlicherKalenderPage from "./pages/kalender/OeffentlicherKalenderPag
 import RegionDetailPage from "./pages/regionen/RegionDetailPage";
 import VereinPage from "./pages/verein/VereinPage";
 import AdminOrganigrammPage from "./pages/admin/AdminOrganigrammPage";
+import AdminUeberUnsPage from "./pages/admin/AdminUeberUnsPage";
 import RegionenPage from "./pages/regionen/RegionenPage";
 import WettbewerbPage from "./pages/regionen/WettbewerbPage";
 import BerichtPage from "./pages/regionen/BerichtPage";
@@ -685,11 +686,26 @@ export default function App() {
               }
             />
             {/* Unser Verein (30.12.2026) : für jedes Konto, auch Fans. */}
-            <Route path="/verein" element={<VereinPage />} />
+            <Route
+              path="/verein"
+              element={
+                <RequireMenuModule cle="verein">
+                  <VereinPage />
+                </RequireMenuModule>
+              }
+            />
+            <Route
+              path="/admin/ueber-uns"
+              element={
+                <RequireRole pageSlug="page_ueber_uns">
+                  <AdminUeberUnsPage />
+                </RequireRole>
+              }
+            />
             <Route
               path="/admin/organigramm"
               element={
-                <RequireRole pageSlug="page_organigramm" schreiben>
+                <RequireRole pageSlug="page_organigramm">
                   <AdminOrganigrammPage />
                 </RequireRole>
               }

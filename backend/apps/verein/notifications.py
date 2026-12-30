@@ -7,16 +7,16 @@ from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
 from apps.rbac.models import NiveauAcces, RoleModulePermission
 
-from .services import SEITE
+from .services import SEITE, SEITE_VEROEFFENTLICHEN
 
 
-def verwalter() -> list:
-    """Aktive Konten mit Schreibrecht auf dem Organigramm ; App-Administratoren immer."""
+def verwalter(seite: str = SEITE) -> list:
+    """Aktive Konten mit Schreibrecht auf `seite` ; App-Administratoren immer."""
     from apps.accounts.models import Role, User
 
     rollen = set(
         RoleModulePermission.objects.filter(
-            module=SEITE, niveau_acces=NiveauAcces.LECTURE_ECRITURE, role__actif=True
+            module=seite, niveau_acces=NiveauAcces.LECTURE_ECRITURE, role__actif=True
         ).values_list("role__slug", flat=True)
     ) | {Role.SUPER_ADMIN}
     return list(
@@ -64,6 +64,22 @@ def frage_zustimmung_an(person) -> None:
         lien="/verein",
         cta=("Jetzt entscheiden", "Choisir maintenant"),
     )
+
+
+def bitte_um_freigabe(user) -> int:
+    """Wer nur bearbeiten darf, bittet die Berechtigten um das Veröffentlichen (nur Glocke)."""
+    from apps.aktivitaet.services import name_von
+
+    empfaenger = [u for u in verwalter(SEITE_VEROEFFENTLICHEN) if u.pk != user.pk]
+    for u in empfaenger:
+        notifier(
+            u,
+            TypeNotification.ORGANIGRAMM,
+            titre="Organigramm prüfen und veröffentlichen · Organigramme à publier",
+            message=f"{name_von(user)} hat Änderungen vorbereitet · a préparé des modifications",
+            lien="/admin/organigramm",
+        )
+    return len(empfaenger)
 
 
 def erinnere_amtszeiten(knoten: list) -> None:

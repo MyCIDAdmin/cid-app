@@ -28,6 +28,8 @@ from apps.projets.models import (
 from .models import OrgaKnoten, OrgaPerson, OrgaStand
 
 SEITE = "page_organigramm"
+SEITE_VEROEFFENTLICHEN = "page_organigramm_veroeffentlichen"
+SEITE_UEBER_UNS = "page_ueber_uns"
 FOTO_PX = 480
 INITIATIV = "Initiativbewerbung: "
 

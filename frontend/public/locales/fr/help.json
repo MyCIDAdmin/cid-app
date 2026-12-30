@@ -4951,7 +4951,8 @@
       "Avec « Ajouter une case » ou le signe plus, créez un pôle, une fonction ou un poste à pourvoir.",
       "Vérifiez dans « Aperçu » ce que voient le public et les personnes connectées.",
       "Cliquez sur « Publier ». Les nouvelles personnes reçoivent un message et décident pour leur nom et leur photo.",
-      "60 jours avant la fin d'un mandat, l'application envoie un rappel au bureau."
+      "60 jours avant la fin d'un mandat, l'application envoie un rappel au bureau.",
+      "Si vous ne pouvez pas publier, cliquez sur « Demander la publication » : les personnes autorisées reçoivent un message."
     ],
     "workflows": [
       {
@@ -4974,6 +4975,16 @@
           "La personne figure dans l'organigramme et est invitée à donner son accord."
         ]
       }
+    ]
+  },
+  "ueber_uns": {
+    "titre": "Textes « À propos »",
+    "intro": "Modifier les textes de la page publique « À propos ».",
+    "schritte": [
+      "Modifiez le texte en allemand et en français.",
+      "Cliquez sur « Enregistrer ». La modification est visible publiquement tout de suite.",
+      "Vérifiez le résultat sous « Voir la page enregistrée ».",
+      "« Rétablir le texte initial » remet le texte d'origine."
     ]
   }
 }
