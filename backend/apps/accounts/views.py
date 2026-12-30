@@ -38,14 +38,14 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.membres.models import Membre, StatutMembre
 from apps.membres.rapprochement import lier_automatiquement
 
-from . import mensch, services
+from . import mensch, services, sitzung
 from .models import RegistrationDecision, Role
 from .netz import client_ip
 from .permissions import HasInscriptionsAdminAccess, HasInscriptionsAdminWriteAccess, IsSuperAdmin
@@ -173,7 +173,7 @@ class LoginView(APIView):
             ip_address=ip,
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
-        return Response({**tokens, "user": UserSerializer(user).data})
+        return sitzung.uebergeben(request, Response({**tokens, "user": UserSerializer(user).data}))
 
 
 def _unpack_ticket(ticket: str) -> dict:
@@ -248,7 +248,7 @@ class Verify2FAView(APIView):
         services.log_audit_event(
             "login_2fa_success", user=user, ip_address=ip, metadata={"method": data["method"]}
         )
-        return Response({**tokens, "user": UserSerializer(user).data})
+        return sitzung.uebergeben(request, Response({**tokens, "user": UserSerializer(user).data}))
 
 
 class MenschAufgabeView(APIView):
@@ -731,18 +731,25 @@ class RefuseRegistrationView(APIView):
 
 
 class LogoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    """Widerruft das Refresh-Token. Das Token selbst ist der Nachweis : so klappt die Abmeldung
+    auch, wenn das Zugriffstoken schon abgelaufen ist."""
+
+    authentication_classes: list = []
+    permission_classes = [AllowAny]
 
     def post(self, request):
-        refresh_token = request.data.get("refresh")
-        if not refresh_token:
+        roh = sitzung.token(request)
+        if not roh:
             raise ValidationError("Le token 'refresh' est requis.")
         try:
-            RefreshToken(refresh_token).blacklist()
+            refresh = RefreshToken(roh)
+            refresh.blacklist()
         except TokenError:
             pass
-        services.log_audit_event("logout", user=request.user, ip_address=_client_ip(request))
-        return Response(status=status.HTTP_205_RESET_CONTENT)
+        else:
+            user = User.objects.filter(pk=refresh.get("user_id")).first()
+            services.log_audit_event("logout", user=user, ip_address=_client_ip(request))
+        return sitzung.beenden(Response(status=status.HTTP_205_RESET_CONTENT))
 
 
 def _geraete_label(user_agent: str) -> dict:
@@ -880,3 +887,11 @@ class DeviceAwareTokenRefreshView(TokenRefreshView):
     (siehe services.rotate_device_session)."""
 
     serializer_class = DeviceAwareTokenRefreshSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data={"refresh": sitzung.token(request) or ""})
+        try:
+            serializer.is_valid(raise_exception=True)
+        except TokenError as fehler:
+            raise InvalidToken(fehler.args[0]) from fehler
+        return sitzung.uebergeben(request, Response(dict(serializer.validated_data)))

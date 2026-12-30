@@ -75,7 +75,7 @@ export default function LoginPage() {
           await sendOtp(res.login_ticket);
         }
         setStep("twofa");
-      } else if (res.access && res.refresh && res.user) {
+      } else if (res.access && res.user) {
         loginSuccess(res.access, res.refresh, res.user);
         navigate(destination, { replace: true });
       }
@@ -92,7 +92,7 @@ export default function LoginPage() {
     try {
       setRememberMe(rememberMe);
       const res = await loginMitPasskey();
-      if (res.access && res.refresh && res.user) {
+      if (res.access && res.user) {
         loginSuccess(res.access, res.refresh, res.user);
         navigate(destination, { replace: true });
       }
@@ -111,7 +111,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await verify2FA(loginTicket, method, code);
-      if (res.access && res.refresh && res.user) {
+      if (res.access && res.user) {
         loginSuccess(res.access, res.refresh, res.user);
         navigate(destination, { replace: true });
       }

@@ -21,10 +21,14 @@ describe("login", () => {
 
     await login("membre@example.com", "Password123!");
 
-    expect(apiClient.post).toHaveBeenCalledWith("/auth/login/", {
-      email: "membre@example.com",
-      password: "Password123!",
-      device_id: "device-abc-123",
-    });
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/auth/login/",
+      {
+        email: "membre@example.com",
+        password: "Password123!",
+        device_id: "device-abc-123",
+      },
+      expect.objectContaining({ withCredentials: true }),
+    );
   });
 });

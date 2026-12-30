@@ -292,7 +292,7 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 # X-Device-Id: Geräteliste (GET /auth/sessions/) markiert damit das aktuelle Gerät.
-CORS_ALLOW_HEADERS = (*default_headers, "x-device-id")
+CORS_ALLOW_HEADERS = (*default_headers, "x-device-id", "x-sitzung")
 
 # =============================================================================
 # Stockage fichiers — MinIO (S3-compatible) via django-storages

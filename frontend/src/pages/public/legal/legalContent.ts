@@ -358,7 +358,7 @@ export const DATENSCHUTZ: ContenuBilingue = {
       {
         titre: "9. Cookies und Tracking",
         absaetze: [
-          "Wir setzen keine Analyse-, Tracking- oder Marketing-Cookies. Die App speichert nur, was für ihren Betrieb nötig ist, im Speicher Ihres Browsers: die Anmeldung (bei „Angemeldet bleiben“ bis zur Abmeldung, sonst bis zum Schließen des Browsers), Sprache, Hell- oder Dunkelmodus, den Warenkorb und kleine Merker, etwa welche Hinweise Sie schon gelesen haben. Dafür ist keine Einwilligung erforderlich. Sie können diesen Speicher jederzeit in Ihrem Browser leeren. Sollten wir künftig optionale Cookies einführen, holen wir vorab Ihre Einwilligung ein.",
+          "Wir setzen keine Analyse-, Tracking- oder Marketing-Cookies. Die App speichert nur, was für ihren Betrieb nötig ist, im Speicher Ihres Browsers: die Anmeldung (bei „Angemeldet bleiben“ bis zur Abmeldung, sonst bis zum Schließen des Browsers; dafür setzt die App auch ein technisch notwendiges Cookie), Sprache, Hell- oder Dunkelmodus, den Warenkorb und kleine Merker, etwa welche Hinweise Sie schon gelesen haben. Dafür ist keine Einwilligung erforderlich. Sie können diesen Speicher jederzeit in Ihrem Browser leeren. Sollten wir künftig optionale Cookies einführen, holen wir vorab Ihre Einwilligung ein.",
         ],
       },
       {
@@ -529,7 +529,7 @@ export const DATENSCHUTZ: ContenuBilingue = {
       {
         titre: "9. Cookies et traceurs",
         absaetze: [
-          "Nous n'utilisons aucun cookie d'analyse, de suivi ou de marketing. L'application n'enregistre dans la mémoire de votre navigateur que ce qui est nécessaire à son fonctionnement : la connexion (jusqu'à la déconnexion si vous choisissez « Rester connecté », sinon jusqu'à la fermeture du navigateur), la langue, le mode clair ou sombre, le panier et de petits repères, par exemple les conseils déjà lus. Aucun consentement n'est requis pour cela. Vous pouvez vider cette mémoire à tout moment dans votre navigateur. Si nous introduisons un jour des cookies facultatifs, nous demanderons votre accord au préalable.",
+          "Nous n'utilisons aucun cookie d'analyse, de suivi ou de marketing. L'application n'enregistre dans la mémoire de votre navigateur que ce qui est nécessaire à son fonctionnement : la connexion (jusqu'à la déconnexion si vous choisissez « Rester connecté », sinon jusqu'à la fermeture du navigateur ; l'application utilise aussi pour cela un cookie techniquement nécessaire), la langue, le mode clair ou sombre, le panier et de petits repères, par exemple les conseils déjà lus. Aucun consentement n'est requis pour cela. Vous pouvez vider cette mémoire à tout moment dans votre navigateur. Si nous introduisons un jour des cookies facultatifs, nous demanderons votre accord au préalable.",
         ],
       },
       {

@@ -128,7 +128,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from encrypted_model_fields.fields import EncryptedTextField
 
-from .storage import AlbumsStorage, PublicationsStorage
+from .storage import AlbumsStorage, FilStorage, PublicationsStorage
 
 # Un mot-clé hashtag : lettres/chiffres/underscore Unicode après un "#", ex. "#CA1920" ou
 # "#Vie_en_Allemagne" — volontairement permissif (pas de longueur minimale) plutôt que de
@@ -202,7 +202,7 @@ class Publication(models.Model):
     contenu = models.TextField()
     image = models.ImageField(
         upload_to=publication_image_upload_path,
-        storage=PublicationsStorage(),
+        storage=FilStorage(),
         null=True,
         blank=True,
     )
@@ -215,7 +215,7 @@ class Publication(models.Model):
     # rester simple, aucun cas d'usage ne le justifie.
     document = models.FileField(
         upload_to=publication_document_upload_path,
-        storage=PublicationsStorage(),
+        storage=FilStorage(),
         null=True,
         blank=True,
     )
