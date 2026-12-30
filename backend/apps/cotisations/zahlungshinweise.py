@@ -34,6 +34,7 @@ from .models import (
     Zahlungshinweis,
     Zahlungsverbindung,
 )
+from .teilzahlungen import bezahlt
 from .zahlungsverbindung import iban_gruppiert
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,8 @@ class Posten:
     frist: date | None
     referenz: str
     link: str
+    # Schon eingegangene Teilzahlungen ; `betrag` ist nur noch der offene Rest.
+    bereits: Decimal = Decimal(0)
 
     def faellig(self, regel: ErinnerungsRegel | None) -> date | None:
         if self.frist:
@@ -75,30 +78,34 @@ def _posten_cotisation(c: Cotisation) -> Posten:
     if c.type_article == "evenement":
         for anmeldung in c.inscription_evenement.all():
             frist = _tag(anmeldung.zahlungsfrist_bis) or anmeldung.evenement.date_limite_paiement
+    bereits = bezahlt(HinweisQuelle.COTISATION, c.id)
     return Posten(
         HinweisQuelle.COTISATION,
         c.id,
         c.membre,
         c.libelle,
-        c.montant,
+        max(c.montant - bereits, Decimal(0)),
         _tag(c.created_at),
         frist,
         referenz_fuer(c),
         f"/cotisation?paiement={c.id}",
+        bereits,
     )
 
 
 def _posten_commande(b) -> Posten:
+    bereits = bezahlt(HinweisQuelle.COMMANDE, b.id)
     return Posten(
         HinweisQuelle.COMMANDE,
         b.id,
         b.membre,
         f"Shop {b.numero_commande}",
-        b.montant_du,
+        max(b.montant_du - bereits, Decimal(0)),
         _tag(b.created_at),
         _tag(b.zahlung_bis),
         b.numero_commande,
         f"/boutique?onglet=commandes&commande={b.id}",
+        bereits,
     )
 
 
@@ -125,11 +132,9 @@ def _offene_cotisations():
 
 
 def _offene_commandes():
-    from apps.boutique.models import Commande, StatutCommande
+    from apps.boutique.zahlungen import offene_bestellungen
 
-    return Commande.objects.filter(
-        statut=StatutCommande.EN_ATTENTE, date_paiement_confirme__isnull=True
-    ).select_related("membre__user")
+    return offene_bestellungen().select_related("membre__user")
 
 
 def _offene_teilnahmen():
@@ -176,6 +181,8 @@ def _texte(posten: Posten, faellig: date | None, nachricht: str) -> dict[str, Te
 
     def details(lb):
         zeilen = [(lb[0], posten.bezeichnung), (lb[1], _euro(posten.betrag))]
+        if posten.bereits:
+            zeilen.append((lb[5], _euro(posten.bereits)))
         if faellig:
             zeilen.append((lb[2], faellig.strftime(lb[7])))
         zeilen.append((lb[3], posten.referenz))
@@ -213,7 +220,7 @@ def _texte(posten: Posten, faellig: date | None, nachricht: str) -> dict[str, Te
                     "Fällig am",
                     "Verwendungszweck",
                     "Empfänger",
-                    "",
+                    "Schon bezahlt",
                     "",
                     "%d.%m.%Y",
                 )
@@ -224,7 +231,16 @@ def _texte(posten: Posten, faellig: date | None, nachricht: str) -> dict[str, Te
             titre="Paiement en retard" if ueberfaellig else "Paiement ouvert",
             paragraphes=fr,
             details=details(
-                ("Objet", "Montant", "À régler le", "Référence", "Bénéficiaire", "", "", "%d/%m/%Y")
+                (
+                    "Objet",
+                    "Montant",
+                    "À régler le",
+                    "Référence",
+                    "Bénéficiaire",
+                    "Déjà payé",
+                    "",
+                    "%d/%m/%Y",
+                )
             ),
             cta="Voir maintenant",
         ),
@@ -232,7 +248,16 @@ def _texte(posten: Posten, faellig: date | None, nachricht: str) -> dict[str, Te
             titre="دفعة متأخرة" if ueberfaellig else "دفعة غير مسددة",
             paragraphes=ar,
             details=details(
-                ("الموضوع", "المبلغ", "تاريخ الاستحقاق", "المرجع", "المستفيد", "", "", "%d/%m/%Y")
+                (
+                    "الموضوع",
+                    "المبلغ",
+                    "تاريخ الاستحقاق",
+                    "المرجع",
+                    "المستفيد",
+                    "المدفوع",
+                    "",
+                    "%d/%m/%Y",
+                )
             ),
             cta="عرض الآن",
         ),

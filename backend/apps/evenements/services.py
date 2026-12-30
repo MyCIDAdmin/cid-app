@@ -39,6 +39,7 @@ from django.utils import timezone
 
 from apps.cotisations.auftragsmails import bestaetige_auftrag
 from apps.cotisations.models import Cotisation, StatutCotisation, TypeArticle
+from apps.cotisations.teilzahlungen import bezahlt as teil_bezahlt
 from apps.zentral.models import ZentraleEinstellungen
 
 from .models import Evenement, Inscription, StatutEvenement, StatutInscription
@@ -196,6 +197,9 @@ def unbezahlte_stornieren(jetzt=None) -> int:
                 aktuell.statut = StatutInscription.CONFIRMEE
                 aktuell.zahlungsfrist_bis = None
                 aktuell.save(update_fields=["statut", "zahlungsfrist_bis", "updated_at"])
+                continue
+            if cotisation is not None and teil_bezahlt("cotisation", cotisation.pk):
+                # Ein Teil ist schon da : das Büro klärt den Rest, nichts verfällt von selbst.
                 continue
             aktuell.statut = StatutInscription.ANNULEE
             aktuell.zahlungsfrist_bis = None

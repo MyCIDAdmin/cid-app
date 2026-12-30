@@ -179,6 +179,8 @@ from .serializers import (
     VendreEspecesCommandeSerializer,
     VerifierBonAchatSerializer,
 )
+from .tasks import envoyer_email_commande_statut
+from .zahlungen import bestaetige_bestellung, zahlung_offen
 
 
 def _debut_jour_aware(date_value):
@@ -812,6 +814,10 @@ class CommandeViewSet(ModelViewSet):
             # CommandePermission) : jamais le client lui-même, contrairement à `annuler`
             # ci-dessus — toujours notifier (ajouté le 2026-09-16).
             notifier_commande_annulee(commande)
+        else:
+            transaction.on_commit(
+                lambda: envoyer_email_commande_statut.delay(str(commande.id), nouveau_statut)
+            )
 
         return Response(self.get_serializer(commande).data)
 
@@ -910,7 +916,7 @@ class CommandeViewSet(ModelViewSet):
         [...] 'Shop Verwaltung' das Transaktionsdatum bei der Bestägigung hinzufügen") optionnel
         — absent, `date_paiement_confirme` reste daté à `timezone.now()` comme avant."""
         commande = self.get_object()
-        if commande.statut not in STATUTS_CONFIRMABLES_PAIEMENT:
+        if not zahlung_offen(commande):
             raise ValidationError(
                 {
                     "statut": (
@@ -924,23 +930,12 @@ class CommandeViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         date_paiement = serializer.validated_data["date_paiement"]
 
-        membre = getattr(request.user, "membre", None)
-        commande.mode_paiement = serializer.validated_data["mode_paiement"]
-        commande.date_paiement_confirme = (
-            _debut_jour_aware(date_paiement) if date_paiement else timezone.now()
+        bestaetige_bestellung(
+            commande,
+            datum=date_paiement,
+            mode=serializer.validated_data["mode_paiement"],
+            von=request.user,
         )
-        commande.paiement_confirme_par = membre
-        commande.statut = StatutCommande.CONFIRMEE
-        commande.save(
-            update_fields=[
-                "mode_paiement",
-                "date_paiement_confirme",
-                "paiement_confirme_par",
-                "statut",
-            ]
-        )
-        beleg_nach_zahlung(commande)
-        _generer_bons_achat(commande)
         return Response(self.get_serializer(commande).data)
 
     @action(detail=True, methods=["post"])

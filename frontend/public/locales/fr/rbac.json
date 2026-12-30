@@ -60,7 +60,8 @@
     "page_zahlung_versand": "Confirmer les paiements et expédier les commandes",
     "page_erfassung_fuer_andere": "Saisir pour autrui (cotisations, inscriptions, adhésions)",
     "page_hilfe_veroeffentlichen": "Publier des appels à l'aide",
-    "page_hilfe_genehmigen": "Approuver les candidatures d'aide"
+    "page_hilfe_genehmigen": "Approuver les candidatures d'aide",
+    "page_zahlungskorrekturen": "Approuver les corrections de paiement"
   },
   "attribution": {
     "col_roles_attribues": "Rôles attribués",

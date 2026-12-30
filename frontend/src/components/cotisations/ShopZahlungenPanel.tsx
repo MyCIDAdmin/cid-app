@@ -18,6 +18,7 @@ import type { ModePaiementCommande } from "../../types/boutique";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { heuteIso, lokaleSprache } from "../../utils/datum";
 import InfoTip from "../ui/InfoTip";
+import ZahlungsTeile, { TeilStand } from "./ZahlungsTeile";
 import { usePageAccess } from "../../hooks/useRbac";
 
 const MODES_CONFIRMATION: ModePaiementCommande[] = ["virement", "especes", "en_ligne"];
@@ -71,7 +72,10 @@ export default function ShopZahlungenPanel() {
             </thead>
             <tbody>
               {lignes.map((c) => {
-                const aConfirmer = c.statut === "en_attente" && !c.date_paiement_confirme;
+                const aConfirmer =
+                  c.zahlung_offen ?? (c.statut === "en_attente" && !c.date_paiement_confirme);
+                const korrigierbar =
+                  !!c.date_paiement_confirme && !["annulee", "remboursee"].includes(c.statut);
                 return (
                   <tr key={c.id} className="border-b border-text-tertiary/10 last:border-0">
                     <td data-kopf className="px-3 py-2 font-mono text-xs">
@@ -85,6 +89,9 @@ export default function ShopZahlungenPanel() {
                       className="px-3 py-2 font-semibold text-ca"
                     >
                       {formatMontant(c.montant_total)}
+                      {aConfirmer && (
+                        <TeilStand betrag={c.montant_du} teilBezahlt={c.teil_bezahlt} />
+                      )}
                     </td>
                     <td data-label={t("shop_zahlungen.statut")} className="px-3 py-2">
                       {t(`boutique:statut_commande.${c.statut}`)}
@@ -159,6 +166,24 @@ export default function ShopZahlungenPanel() {
                             quelle="commande"
                             id={c.id}
                             bezeichnung={`${c.nom_destinataire}: ${c.numero_commande}`}
+                          />
+                        </div>
+                      )}
+                      {(aConfirmer || korrigierbar) && peutConfirmer && (
+                        <div className="mt-2 flex flex-wrap justify-end gap-2">
+                          <ZahlungsTeile
+                            quelle="commande"
+                            objekt={c.id}
+                            bezeichnung={`${c.nom_destinataire}: ${c.numero_commande}`}
+                            betrag={c.montant_du}
+                            teilBezahlt={c.teil_bezahlt}
+                            korrekturOffen={c.korrektur_offen}
+                            zustand={aConfirmer ? "offen" : "bezahlt"}
+                            modes={MODES_CONFIRMATION.map((m) => ({
+                              wert: m,
+                              label: t(`boutique:paiement.mode.${m}`),
+                            }))}
+                            modeStart={modes[c.id] ?? "virement"}
                           />
                         </div>
                       )}

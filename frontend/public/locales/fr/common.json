@@ -43,6 +43,7 @@
     "aktivitaet": "Activité",
     "offene_auffaelligkeiten_one": "{{count}} anomalie ouverte",
     "offene_auffaelligkeiten_other": "{{count}} anomalies ouvertes",
+    "zahlungskorrekturen": "Corrections de paiement",
     "zahlungsverbindungen": "Coordonnées de paiement",
     "datenschutz": "Protection des données"
   },

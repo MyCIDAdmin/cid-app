@@ -65,7 +65,7 @@ describe("MitgliedsKarte", () => {
       expect(rueck).toHaveAttribute("aria-hidden", "true");
     });
 
-    it("zeigt höchstens fünf Vorteile und zählt den Rest", () => {
+    it("zeigt alle Vorteile, ohne einen zu kürzen", () => {
       const viele = Array.from({ length: 8 }, (_, i) => ({
         ordre: i + 1,
         texte_fr: `Vorteil ${i + 1}`,
@@ -75,9 +75,10 @@ describe("MitgliedsKarte", () => {
       renderWithProviders(
         <MitgliedsKarte stil="rubin" angebot="CID PLUS" name="Amel Bekir" vorteile={viele} />,
       );
-      expect(screen.getByText("Vorteil 5")).toBeInTheDocument();
-      expect(screen.queryByText("Vorteil 6")).toBeNull();
-      expect(screen.getByText("karte.mehr_vorteile")).toBeInTheDocument();
+      for (const v of viele) {
+        const text = screen.getByText(v.texte_fr);
+        expect(text).not.toHaveClass("truncate");
+      }
     });
   });
 

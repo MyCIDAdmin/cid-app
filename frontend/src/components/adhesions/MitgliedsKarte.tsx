@@ -10,6 +10,9 @@
  * zeigt die Vorteile des Angebots (mit Symbol) und die Mitgliedsnummer. Ohne `vorteile` bleibt die
  * Karte wie bisher eine einzelne Fläche.
  *
+ * Die Rückseite zeigt immer alle Vorteile ungekürzt (Ghazi, 30.12.2026) : aufgedreht wächst die
+ * Karte mit dem Inhalt, zugeklappt hat sie wieder das normale Kartenformat.
+ *
  * Alle Maße der Vorderseite stehen in em, und 1 em folgt der Kartenbreite (`cid-karte-inhalt` in
  * index.css). So sieht die Karte in jeder Breite gleich aus, auch als kleine Vorschau im Angebot.
  */
@@ -35,9 +38,6 @@ export interface MitgliedsKarteProps {
   /** QR-Bild der Karte (data:-URL) für die Rückseite ; ohne Angabe kein QR. */
   qr?: string;
 }
-
-/** So viele Vorteile passen lesbar auf die Rückseite ; der Rest steht in „+ n weitere“. */
-const MAX_RUECKSEITE = 5;
 
 function Chip({ farbe }: { farbe: string }) {
   return (
@@ -80,16 +80,17 @@ export default function MitgliedsKarte({
     <section
       aria-label={t("karte.aria", { angebot })}
       data-kartenstil={key}
-      className="cid-karte relative w-full max-w-md text-left"
+      className="cid-karte relative grid w-full max-w-md text-left"
       style={{
         aspectRatio: "1.586 / 1",
         // Die Rückseite (Vorteile und QR) braucht Platz ; die reine Vorschau nicht.
-        minHeight: drehbar ? "13rem" : undefined,
+        // Aufgedreht ohne feste Mindesthöhe : nur so darf die Karte über ihr Format hinauswachsen.
+        minHeight: drehbar && !gedreht ? "13rem" : undefined,
         perspective: "1200px",
       }}
     >
       <div
-        className="cid-flip absolute inset-0"
+        className="cid-flip relative grid min-w-0"
         data-gedreht={gedreht}
         style={{
           transformStyle: "preserve-3d",
@@ -187,13 +188,13 @@ export default function MitgliedsKarte({
 
         {drehbar && (
           <div
-            className="cid-karte-seite absolute inset-0 overflow-hidden rounded-[18px] p-5 shadow-lg"
+            className={`cid-karte-seite min-w-0 overflow-hidden rounded-[18px] p-5 shadow-lg ${gedreht ? "relative min-h-[13rem]" : "absolute inset-0"}`}
             style={{ ...flaeche, transform: "rotateY(180deg)" }}
             aria-hidden={!gedreht}
             data-rueckseite
           >
-            <div className="relative flex h-full flex-col justify-between">
-              <div className="flex items-baseline justify-between gap-3">
+            <div className="flex h-full flex-col justify-between gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="text-sm font-extrabold uppercase tracking-wide">{angebot}</span>
                 <span
                   className="text-[10px] font-semibold uppercase tracking-[0.2em]"
@@ -202,28 +203,24 @@ export default function MitgliedsKarte({
                   {t("karte.rueckseite_titel")}
                 </span>
               </div>
-              <div className="flex min-h-0 items-center justify-between gap-3">
-                <ul className="min-w-0 flex-1 space-y-1 text-xs sm:text-sm">
-                  {liste.slice(0, MAX_RUECKSEITE).map((v) => (
-                    <li key={`${v.ordre}-${v.texte_fr}`} className="flex items-center gap-2">
-                      <VorteilSymbol name={v.icone} className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{vorteilText(v)}</span>
-                    </li>
-                  ))}
-                  {liste.length > MAX_RUECKSEITE && (
-                    <li className="text-[11px]" style={{ color: s.gedaempft }}>
-                      {t("karte.mehr_vorteile", { anzahl: liste.length - MAX_RUECKSEITE })}
-                    </li>
-                  )}
-                </ul>
+              {/* Der QR schwimmt rechts : lange Listen laufen darunter in voller Breite weiter. */}
+              <div className="flow-root">
                 {qr && (
                   <img
                     src={qr}
                     alt={t("karte.qr_alt")}
                     data-qr
-                    className="h-24 w-24 shrink-0 rounded-lg bg-white p-1 shadow-sm sm:h-28 sm:w-28"
+                    className="float-right mb-2 ml-3 h-24 w-24 rounded-lg bg-white p-1 shadow-sm sm:h-28 sm:w-28"
                   />
                 )}
+                <ul className="space-y-1.5 text-xs leading-snug sm:text-sm sm:leading-snug">
+                  {liste.map((v) => (
+                    <li key={`${v.ordre}-${v.texte_fr}`} className="flex items-start gap-2">
+                      <VorteilSymbol name={v.icone} className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{vorteilText(v)}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
               {mitgliedsnummer && (
                 <div

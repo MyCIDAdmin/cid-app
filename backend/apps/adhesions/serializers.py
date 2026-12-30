@@ -13,6 +13,7 @@ import magic
 from rest_framework import serializers
 
 from apps.communaute.validators import valider_et_reencoder_photo
+from apps.cotisations.teilzahlungen import rest as teilzahlungs_rest
 from apps.membres.models import Membre
 from apps.uebersetzung.serializers import UebersetzungenField
 from apps.uebersetzung.services import mit_uebersetzungen
@@ -297,7 +298,9 @@ class SouscriptionSerializer(serializers.ModelSerializer):
     def get_offener_betrag(self, souscription):
         """Betrag der offenen Rechnung (mit weiteren Personen), sonst None."""
         c = souscription.cotisation
-        return str(c.montant) if c is not None and cotisation_offen(c) else None
+        if c is None or not cotisation_offen(c):
+            return None
+        return str(teilzahlungs_rest("cotisation", c))
 
     def get_familien_info(self, souscription):
         """Familienpaket : bei der Hauptperson der Rabatt, bei einem eingeladenen Mitglied wer

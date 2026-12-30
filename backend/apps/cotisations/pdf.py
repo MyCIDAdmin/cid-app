@@ -18,7 +18,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from weasyprint import HTML
 
-from .models import Cotisation, ModePaiement
+from .models import Cotisation, ModePaiement, Teilzahlung
 
 # Belege sind immer deutsch (Wunsch Ghazi vom 29.12.2026), unabhängig von der Kontosprache.
 BELEG_SPRACHE = "de"
@@ -169,6 +169,12 @@ def generate_receipt_pdf(cotisation: Cotisation) -> bytes:
         "montant_formate": _formate_montant(cotisation.montant, langue),
         "tva_formatee": _formate_montant(Decimal("0.00"), langue),
         "date_paiement_formatee": _formate_date(cotisation.date_paiement, langue),
+        "teilzahlungen": [
+            (f"{t.datum:%d.%m.%Y}", _formate_montant(t.betrag, langue))
+            for t in Teilzahlung.objects.filter(
+                quelle="cotisation", objekt_id=cotisation.pk, storniert_am__isnull=True
+            )
+        ],
     }
 
     html = render_to_string("cotisations/receipt_pdf.html", contexte)

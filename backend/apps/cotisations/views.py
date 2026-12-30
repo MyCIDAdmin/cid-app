@@ -70,6 +70,7 @@ from apps.rbac.models import NiveauAcces
 from apps.rbac.permissions import module_access_permission
 from apps.rbac.services import has_admin_page_access
 
+from . import teilzahlungen
 from .auftragsmails import bestaetige_auftrag
 from .exports import construire_classeur_cotisations, construire_classeur_teilnehmer
 from .filters import CotisationFilter
@@ -301,12 +302,11 @@ class CotisationViewSet(ModelViewSet):
         notification que marquer_payee est déclenchée (email + in-app + synchronisation du statut
         associatif annuel du membre, voir notifications.notifier_paiement_confirme) — cohérent
         avec le fait qu'une cotisation devient "payee" par ce chemin ou par marquer_payee de
-        façon équivalente pour la suite du système. À l'inverse, annuler rétroactivement un
-        paiement (payee -> un autre statut) NE désactive PAS automatiquement le membre : cette
-        automatisation reste le rôle du pipeline de relance existant (checkpoint J+1, voir
-        apps.cotisations.tasks._desactiver_membres_impayes_pour) plutôt qu'un effet de bord
-        immédiat d'une correction ponctuelle, potentiellement surprenant pour l'Admin qui ne
-        fait que corriger une erreur de saisie.
+        façon équivalente pour la suite du système.
+
+        Depuis le 2026-12-30, une cotisation déjà "payee" ne se modifie plus ici : voir
+        korrekturen.py (motif + approbation par une autre personne), qui annule aussi les effets
+        du paiement.
         """
         cotisation = self.get_object()
 
@@ -331,6 +331,16 @@ class CotisationViewSet(ModelViewSet):
         ancien_statut = cotisation.statut
         if nouveau_statut == ancien_statut:
             raise ValidationError({"statut": "La cotisation a déjà ce statut."})
+        if ancien_statut == StatutCotisation.PAYEE:
+            # Seit dem 30.12.2026 nur noch mit Begründung und Genehmigung (korrekturen.py).
+            raise ValidationError(
+                {
+                    "statut": (
+                        "Eine bestätigte Zahlung lässt sich nur über „Zahlung korrigieren“ ändern. "
+                        "Eine andere Person muss die Korrektur genehmigen."
+                    )
+                }
+            )
 
         # `date_paiement` (ajouté le 2026-09-29, même raisonnement que marquer_payee ci-dessus)
         # n'a de sens que pour une transition vers "payee" — silencieusement ignoré sinon plutôt
@@ -413,6 +423,7 @@ class CotisationViewSet(ModelViewSet):
                 }
             )
 
+        betrag = teilzahlungen.rest("cotisation", cotisation)
         success_url = f"{settings.FRONTEND_URL}/cotisation/retour?cotisation={cotisation.id}"
         cancel_url = (
             f"{settings.FRONTEND_URL}/cotisation/retour?cotisation={cotisation.id}&annule=1"
@@ -423,11 +434,11 @@ class CotisationViewSet(ModelViewSet):
             # apps.cotisations.views.creer_session_stripe / creer_commande_paypal).
             if cotisation.mode_paiement == ModePaiement.CARTE:
                 redirect_url = creer_session_stripe(
-                    cotisation.id, cotisation.libelle, cotisation.montant, success_url, cancel_url
+                    cotisation.id, cotisation.libelle, betrag, success_url, cancel_url
                 )
             else:
                 redirect_url = creer_commande_paypal(
-                    cotisation.id, cotisation.libelle, cotisation.montant, success_url, cancel_url
+                    cotisation.id, cotisation.libelle, betrag, success_url, cancel_url
                 )
         except GatewayError as exc:
             # Message volontairement générique côté client (jamais de détail interne PSP) — voir

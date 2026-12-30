@@ -253,6 +253,10 @@
       "titel": "La sécurité en un coup d'œil",
       "text": "Tu vois ici si tout est en ordre et ce qu'il y a à faire ensuite."
     },
+    "zahlungskorrekturen": {
+      "titel": "Corrections de paiement",
+      "text": "Approuvez ici les modifications de paiements confirmés. Vous voyez au préalable ce qui sera retiré."
+    },
     "zahlungsverbindungen": {
       "titel": "Coordonnées de paiement",
       "text": "Compte bancaire et PayPal de l'association. Seul l'administrateur de l'application peut les modifier."

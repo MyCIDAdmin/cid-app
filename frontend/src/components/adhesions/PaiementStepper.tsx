@@ -106,6 +106,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import AktionStatus from "../aktionen/AktionStatus";
 import FormatierterText from "../regionen/FormatierterText";
+import { offenerRest } from "../../utils/zahlungsteile";
+import { TeilStand } from "../cotisations/ZahlungsTeile";
 import PaymentInstructions from "../ui/PaymentInstructions";
 import { telechargerRecuCotisation } from "../../api/cotisations";
 import {
@@ -368,7 +370,7 @@ export default function PaiementStepper() {
   const aktionBetragGueltig =
     Number.isFinite(aktionBetragNombre) && aktionBetragNombre >= aktionMindestbetrag;
   const montantAffiche = paiementId
-    ? Number(cotisationLiee.data?.montant ?? 0)
+    ? offenerRest(cotisationLiee.data?.montant ?? 0, cotisationLiee.data?.teil_bezahlt)
     : articleChoisi === "don"
       ? Number.isFinite(donMontantNombre)
         ? donMontantNombre
@@ -695,7 +697,12 @@ export default function PaiementStepper() {
                         <tr key={c.id} className="border-b border-text-tertiary/10 last:border-0">
                           <td className="py-1">{formatDate(c.date_paiement ?? c.created_at)}</td>
                           <td className="py-1">{c.libelle}</td>
-                          <td className="py-1">{formatMontant(Number(c.montant))}</td>
+                          <td className="py-1">
+                            {formatMontant(Number(c.montant))}
+                            {c.statut === "en_attente" && (
+                              <TeilStand betrag={c.montant} teilBezahlt={c.teil_bezahlt} />
+                            )}
+                          </td>
                           <td className="py-1">
                             <span
                               className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${STATUT_STYLES[c.statut]}`}

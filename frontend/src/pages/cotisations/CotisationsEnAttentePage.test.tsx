@@ -366,7 +366,9 @@ describe("CotisationsEnAttentePage", () => {
 
     expect(screen.queryByText("en_attente_paiement.confirmer")).not.toBeInTheDocument();
     // Mais le contrôle générique de changement de statut, lui, reste disponible.
-    expect(screen.getByText("en_attente_paiement.changer_statut")).toBeInTheDocument();
+    // Korrektur nur mit Genehmigung, keine freie Statuswahl mehr.
+    expect(screen.queryByText("en_attente_paiement.changer_statut")).toBeNull();
+    expect(screen.getByText("korrektur.knopf")).toBeInTheDocument();
   });
 
   it("permet de changer le statut vers n'importe quelle valeur avec un motif", () => {
@@ -377,7 +379,7 @@ describe("CotisationsEnAttentePage", () => {
       isError: false,
     } as unknown as ReturnType<typeof useCotisationsHooks.useChangerStatutCotisation>);
     vi.mocked(useCotisationsHooks.useCotisationsGestion).mockReturnValue({
-      data: { next: null, previous: null, results: [cotisationEnAttente({ statut: "payee" })] },
+      data: { next: null, previous: null, results: [cotisationEnAttente()] },
       isLoading: false,
       isError: false,
     } as unknown as ReturnType<typeof useCotisationsHooks.useCotisationsGestion>);

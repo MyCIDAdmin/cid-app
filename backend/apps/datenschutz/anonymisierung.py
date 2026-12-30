@@ -312,6 +312,23 @@ def _membre_daten(lauf, membre) -> str:
         lauf.loesche(label, **m)
     # Freitexte : leer.
     lauf.leere("cotisations.Zahlungshinweis", {"nachricht": ""}, **m)
+    lauf.leere(
+        "cotisations.Zahlungskorrektur",
+        {"status": "zurueckgezogen"},
+        membre=membre,
+        status="offen",
+    )
+    lauf.leere(
+        "cotisations.Zahlungskorrektur",
+        {"begruendung": "", "entscheidung_grund": "", "folgen": []},
+        **m,
+    )
+    for modell in ("cotisations.Cotisation", "boutique.Commande"):
+        lauf.leere(
+            "cotisations.Teilzahlung",
+            {"notiz": ""},
+            objekt_id__in=_m(modell).objects.filter(membre=membre).values("pk"),
+        )
     lauf.leere("cotisations.HistoriqueStatutCotisation", {"motif": ""}, cotisation__membre=membre)
     lauf.leere(
         "cotisations.Zahlungseingang",

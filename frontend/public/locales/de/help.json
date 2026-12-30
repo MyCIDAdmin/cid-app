@@ -951,6 +951,47 @@
       }
     ]
   },
+  "zahlungskorrekturen": {
+    "titre": "Zahlungskorrekturen",
+    "intro": "Änderungen an bestätigten Zahlungen prüfen und genehmigen.",
+    "schritte": [
+      "Den Antrag und die Begründung lesen.",
+      "Ansehen, was zurückgenommen wird und was bestehen bleibt.",
+      "Genehmigen oder mit Grund ablehnen. Eigene Anträge genehmigt eine andere Person."
+    ],
+    "workflows": [
+      {
+        "id": "KORR-01",
+        "rollen": ["dir_financier", "bureau_admin", "super_admin"],
+        "titre": "Bestätigte Zahlung korrigieren",
+        "wann": "Eine Zahlung wurde bestätigt, das Geld ist aber nicht oder nur zum Teil eingegangen.",
+        "vorher": "Zwei Personen mit Rechten: eine beantragt, eine andere genehmigt.",
+        "schritte": [
+          "Unter „Zahlungen“ den Reiter „Bezahlt“ öffnen und bei der Zahlung auf „Zahlung korrigieren“ klicken.",
+          "Die Art der Korrektur wählen, den wirklich eingegangenen Betrag und die Begründung eintragen.",
+          "„Zur Genehmigung senden“ klicken.",
+          "Die zweite Person öffnet „Zahlungskorrekturen“, prüft die Liste und klickt auf „Genehmigen“."
+        ],
+        "erwartet": [
+          "Das Fenster „Zahlung korrigieren“ öffnet sich.",
+          "Unter „Wird zurückgenommen“ steht, was von der Zahlung abhängt.",
+          "Bei der Zahlung steht „Korrektur wartet“. Es hat sich noch nichts geändert.",
+          "Die Zahlung ist wieder ausstehend, und das Mitglied bekommt eine E-Mail."
+        ],
+        "danach": "Geht das Geld später ein, bestätigst du die Zahlung wie gewohnt. Mitgliedschaft, Anmeldung oder Bestellung gelten dann wieder.",
+        "fehler": [
+          {
+            "problem": "„Deine eigene Korrektur muss eine andere Person genehmigen.“",
+            "loesung": "Bitte eine andere Person aus Finanzen oder Vorstand um die Genehmigung."
+          },
+          {
+            "problem": "„Die Zahlung hat sich seit dem Antrag geändert.“",
+            "loesung": "Lehne den Antrag ab und stelle ihn neu."
+          }
+        ]
+      }
+    ]
+  },
   "zahlungsverbindungen": {
     "titre": "Zahlungsverbindungen",
     "intro": "Bankkonto und PayPal des Vereins ansehen und ändern.",

@@ -1,6 +1,7 @@
 from django.urls import path, re_path
 from rest_framework.routers import DefaultRouter
 
+from .korrektur_views import KorrekturViewSet, TeilzahlungView
 from .views import ArticleCatalogueViewSet, ConfigurationRelanceViewSet, CotisationViewSet
 from .webhooks import PayPalWebhookView, StripeWebhookView
 from .zahlungseingang_views import (
@@ -31,11 +32,13 @@ router.register(
 router.register("import-listen", ImportListenWertViewSet, basename="import-listenwert")
 router.register("zahlungseingaenge", ZahlungseingangViewSet, basename="zahlungseingang")
 router.register("erinnerungsregeln", ErinnerungsRegelViewSet, basename="erinnerungsregel")
+router.register("korrekturen", KorrekturViewSet, basename="korrektur")
 router.register("articles-catalogue", ArticleCatalogueViewSet, basename="article-catalogue")
 router.register("", CotisationViewSet, basename="cotisation")
 
 urlpatterns = [
     path("zahlungshinweise/", ZahlungshinweisView.as_view(), name="zahlungshinweise"),
+    path("teilzahlungen/", TeilzahlungView.as_view(), name="teilzahlungen"),
     path("zahlungsdaten/", ZahlungsdatenView.as_view(), name="zahlungsdaten"),
     path("zahlungsverbindung/", ZahlungsverbindungView.as_view(), name="zahlungsverbindung"),
     re_path(

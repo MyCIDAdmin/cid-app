@@ -639,6 +639,14 @@ class MitgliedschaftsAntrag(models.Model):
     )
     einwilligung_version = models.CharField(max_length=20, blank=True)
 
+    # Wer aus dem Antrag geworden ist (für die Rücknahme nach einer Zahlungskorrektur).
+    kind = models.ForeignKey(
+        FamilienKind, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    erwachsener = models.ForeignKey(
+        FamilienErwachsener, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
     ablehnungsgrund = models.CharField(max_length=500, blank=True)
     entschieden_von = models.ForeignKey(
         "membres.Membre", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"

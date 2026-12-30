@@ -32,6 +32,7 @@ BEHANDELT = {
     "cotisations.Cotisation.membre",
     "cotisations.Zahlungseingang.membre",
     "cotisations.Zahlungshinweis.membre",
+    "cotisations.Zahlungskorrektur.membre",
     "eintritt.EinlassHelfer.user",
     "evenements.Covoiturage.conducteur",
     "evenements.Inscription.membre",
@@ -66,6 +67,9 @@ BEHANDELT = {
 BLEIBT = set(
     """
 adhesions.CampagneAdhesion.created_by
+cotisations.Teilzahlung.erfasst_von
+cotisations.Zahlungskorrektur.beantragt_von
+cotisations.Zahlungskorrektur.entschieden_von
 adhesions.JustificatifRabais.valide_par
 adhesions.MitgliedschaftsAntrag.entschieden_von
 adhesions.Souscription.membre

@@ -390,7 +390,7 @@ def _person_uebernehmen(s: Souscription, antrag: MitgliedschaftsAntrag) -> None:
         "preis_anteil": antrag.betrag,
     }
     if antrag.art == AntragArt.KIND:
-        FamilienKind.objects.create(
+        antrag.kind = FamilienKind.objects.create(
             **person,
             geburtsjahr=antrag.geburtsjahr,
             kartennummer=_naechste_kartennummer(s),
@@ -401,7 +401,7 @@ def _person_uebernehmen(s: Souscription, antrag: MitgliedschaftsAntrag) -> None:
         s.plaetze_kinder += 1
     else:
         # Die Einladung verschickt signals.einladungen_nach_zahlung beim Speichern.
-        FamilienErwachsener.objects.create(**person, email=antrag.email)
+        antrag.erwachsener = FamilienErwachsener.objects.create(**person, email=antrag.email)
         s.plaetze_erwachsene += 1
     s.familien_gesamtpreis += antrag.betrag
     s.prix_paye += antrag.betrag

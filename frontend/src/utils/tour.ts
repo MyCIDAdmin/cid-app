@@ -182,6 +182,7 @@ export function nachNieMehr(): Partial<TourPraeferenz> {
 export const SEITEN: ReadonlyArray<readonly [string, string, boolean]> = [
   ["/cotisations/en-attente", "zahlungen", true],
   ["/cotisations/relances", "erinnerungen", true],
+  ["/admin/zahlungskorrekturen", "zahlungskorrekturen", true],
   ["/admin/zahlungsverbindungen", "zahlungsverbindungen", true],
   ["/admin/campagnes-adhesion", "kampagnen", true],
   ["/admin/configuration-site", "startseite_video", true],

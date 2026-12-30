@@ -499,10 +499,19 @@ export default function MonAdhesionPage() {
           )}
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <div>
-              <div className="text-xs uppercase text-white/70">{t("hero.prix_paye")}</div>
+              <div className="text-xs uppercase text-white/70">
+                {t(souscriptionActuelle.offener_betrag ? "hero.preis" : "hero.prix_paye")}
+              </div>
               <div className="text-lg font-bold">
                 {formatMontant(souscriptionActuelle.prix_paye)}
               </div>
+              {souscriptionActuelle.offener_betrag && (
+                <div className="text-xs text-white/90">
+                  {t("hero.noch_offen", {
+                    betrag: formatMontant(souscriptionActuelle.offener_betrag),
+                  })}
+                </div>
+              )}
             </div>
             <div className="text-xs uppercase text-white/70">
               {t("hero.souscrit_le", { date: formatDate(souscriptionActuelle.date_souscription) })}

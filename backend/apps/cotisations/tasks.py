@@ -342,6 +342,13 @@ def sende_auftragsbestaetigung_task(cotisation_id: str) -> str:
 
 
 @shared_task
+def sende_mail_de_fr(email: str, de: list, fr: list, lien: str, details: list) -> bool:
+    return mail_de_fr(
+        email, (de[0], de[1]), (fr[0], fr[1]), lien=lien, details=(details[0], details[1])
+    )
+
+
+@shared_task
 def sende_zahlungsbeleg_task(cotisation_id: str) -> str:
     from .auftragsmails import sende_zahlungsbeleg
 

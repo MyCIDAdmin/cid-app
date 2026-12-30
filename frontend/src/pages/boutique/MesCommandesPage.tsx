@@ -31,6 +31,7 @@ import {
 import { useDeepLinkCible } from "../../hooks/useDeepLinkCible";
 import { STATUTS_ANNULABLES, type Commande, type StatutCommande } from "../../types/boutique";
 import { lokaleSprache } from "../../utils/datum";
+import { TeilStand } from "../../components/cotisations/ZahlungsTeile";
 
 const STATUT_STYLES: Record<StatutCommande, string> = {
   en_attente: "bg-status-warningBg text-status-warningText",
@@ -87,7 +88,12 @@ function CommandeCarte({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-text-tertiary/10 pt-2">
-        <span className="text-base font-bold text-ca">{formatMontant(commande.montant_total)}</span>
+        <span className="text-right text-base font-bold text-ca">
+          {formatMontant(commande.montant_total)}
+          {commande.zahlung_offen && (
+            <TeilStand betrag={commande.montant_du} teilBezahlt={commande.teil_bezahlt} />
+          )}
+        </span>
         <div className="flex gap-2">
           {commande.numero_suivi && (
             <Link
