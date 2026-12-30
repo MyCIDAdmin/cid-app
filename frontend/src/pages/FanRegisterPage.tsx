@@ -28,7 +28,7 @@ const schema = z
     nom: z.string().min(1),
     date_naissance: z.string().min(1).refine(istVolljaehrig, "unter_18"),
     email: z.string().min(1).email(),
-    password: z.string().min(8),
+    password: z.string().min(10),
     confirmPassword: z.string().min(1),
     langue_preferee: z.enum(["fr", "de", "ar"]),
     pays: z.string().min(2),
@@ -237,14 +237,19 @@ export default function FanRegisterPage() {
                 id="prenom"
                 fehler={errors.prenom && t("register.error_champ_requis")}
               >
-                <input id="prenom" {...register("prenom")} className={feld} />
+                <input
+                  id="prenom"
+                  autoComplete="given-name"
+                  {...register("prenom")}
+                  className={feld}
+                />
               </Champ>
               <Champ
                 label={t("register.nom")}
                 id="nom"
                 fehler={errors.nom && t("register.error_champ_requis")}
               >
-                <input id="nom" {...register("nom")} className={feld} />
+                <input id="nom" autoComplete="family-name" {...register("nom")} className={feld} />
               </Champ>
             </div>
             <Champ
@@ -272,7 +277,13 @@ export default function FanRegisterPage() {
               id="email"
               fehler={errors.email && t("register.error_champ_requis")}
             >
-              <input id="email" type="email" {...register("email")} className={feld} />
+              <input
+                id="email"
+                autoComplete="email"
+                type="email"
+                {...register("email")}
+                className={feld}
+              />
             </Champ>
             <div className="grid gap-3 sm:grid-cols-2">
               <Champ

@@ -147,7 +147,7 @@ function PasswortAbschnitt() {
     e.preventDefault();
     setErfolg(false);
     setFehler("");
-    if (neu.length < 8) return setFehler(t("einstellungen.passwort.zu_kurz"));
+    if (neu.length < 10) return setFehler(t("einstellungen.passwort.zu_kurz"));
     if (neu !== wiederholung) return setFehler(t("einstellungen.passwort.nicht_gleich"));
     aendern.mutate();
   }

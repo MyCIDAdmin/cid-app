@@ -47,7 +47,7 @@ const registerSchema = z
     land_de: z.string().optional(),
     ville_origine_tn: z.string().optional(),
     gouvernorat_tn: z.string().optional(),
-    password: z.string().min(8),
+    password: z.string().min(10),
     confirmPassword: z.string().min(1),
     langue_preferee: z.enum(["fr", "de", "ar"]),
     consentement_rgpd: z.literal(true),
@@ -303,7 +303,12 @@ export default function RegisterPage() {
                   requis
                   erreur={errors.prenom && t("register.error_champ_requis")}
                 >
-                  <input id="prenom" {...register("prenom")} className={champClasses} />
+                  <input
+                    id="prenom"
+                    autoComplete="given-name"
+                    {...register("prenom")}
+                    className={champClasses}
+                  />
                 </Champ>
                 <Champ
                   label={t("register.nom")}
@@ -311,7 +316,12 @@ export default function RegisterPage() {
                   requis
                   erreur={errors.nom && t("register.error_champ_requis")}
                 >
-                  <input id="nom" {...register("nom")} className={champClasses} />
+                  <input
+                    id="nom"
+                    autoComplete="family-name"
+                    {...register("nom")}
+                    className={champClasses}
+                  />
                 </Champ>
                 <Champ
                   label={t("register.date_naissance")}
@@ -328,6 +338,7 @@ export default function RegisterPage() {
                 >
                   <input
                     id="date_naissance"
+                    autoComplete="bday"
                     type="date"
                     {...register("date_naissance")}
                     className={champClasses}
@@ -350,10 +361,20 @@ export default function RegisterPage() {
                       : t("register.error_champ_requis"))
                   }
                 >
-                  <input id="cin" {...register("cin")} className={champClasses} />
+                  <input
+                    id="cin"
+                    autoComplete="off"
+                    {...register("cin")}
+                    className={champClasses}
+                  />
                 </Champ>
                 <Champ label={t("register.passeport")} htmlFor="passeport">
-                  <input id="passeport" {...register("passeport")} className={champClasses} />
+                  <input
+                    id="passeport"
+                    autoComplete="off"
+                    {...register("passeport")}
+                    className={champClasses}
+                  />
                 </Champ>
               </div>
               <p className="mt-1 text-xs text-text-tertiary">
@@ -374,6 +395,7 @@ export default function RegisterPage() {
                 >
                   <input
                     id="email"
+                    autoComplete="email"
                     type="email"
                     readOnly={Boolean(einladung.data)}
                     {...register("email")}
@@ -386,7 +408,12 @@ export default function RegisterPage() {
                   requis
                   erreur={errors.telephone && t("register.error_champ_requis")}
                 >
-                  <input id="telephone" {...register("telephone")} className={champClasses} />
+                  <input
+                    id="telephone"
+                    autoComplete="tel"
+                    {...register("telephone")}
+                    className={champClasses}
+                  />
                 </Champ>
               </div>
             </section>
@@ -402,11 +429,17 @@ export default function RegisterPage() {
                   requis
                   erreur={errors.adresse_de && t("register.error_champ_requis")}
                 >
-                  <input id="adresse_de" {...register("adresse_de")} className={champClasses} />
+                  <input
+                    id="adresse_de"
+                    autoComplete="street-address"
+                    {...register("adresse_de")}
+                    className={champClasses}
+                  />
                 </Champ>
                 <Champ label={t("register.code_postal_de")} htmlFor="code_postal_de">
                   <input
                     id="code_postal_de"
+                    autoComplete="postal-code"
                     {...register("code_postal_de")}
                     className={champClasses}
                   />
@@ -417,7 +450,12 @@ export default function RegisterPage() {
                   requis
                   erreur={errors.ville_de && t("register.error_champ_requis")}
                 >
-                  <input id="ville_de" {...register("ville_de")} className={champClasses} />
+                  <input
+                    id="ville_de"
+                    autoComplete="address-level2"
+                    {...register("ville_de")}
+                    className={champClasses}
+                  />
                 </Champ>
                 <Champ label={t("register.land_de")} htmlFor="land_de">
                   <select id="land_de" {...register("land_de")} className={champClasses}>
@@ -432,6 +470,7 @@ export default function RegisterPage() {
                 <Champ label={t("register.ville_origine_tn")} htmlFor="ville_origine_tn">
                   <input
                     id="ville_origine_tn"
+                    autoComplete="off"
                     {...register("ville_origine_tn")}
                     className={champClasses}
                   />
@@ -439,6 +478,7 @@ export default function RegisterPage() {
                 <Champ label={t("register.gouvernorat_tn")} htmlFor="gouvernorat_tn">
                   <input
                     id="gouvernorat_tn"
+                    autoComplete="off"
                     {...register("gouvernorat_tn")}
                     className={champClasses}
                   />
@@ -459,6 +499,7 @@ export default function RegisterPage() {
                 >
                   <input
                     id="password"
+                    autoComplete="new-password"
                     type="password"
                     {...register("password")}
                     className={champClasses}
@@ -472,6 +513,7 @@ export default function RegisterPage() {
                 >
                   <input
                     id="confirmPassword"
+                    autoComplete="new-password"
                     type="password"
                     {...register("confirmPassword")}
                     className={champClasses}
