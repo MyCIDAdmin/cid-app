@@ -7,9 +7,14 @@ GET   /verein/organigramm/                     sichtbarer Stand (auch ohne Anmel
 GET   /verein/organigramm/export/?typ=pdf|png  Datei, gleiche Parameter, dazu ?sprache=de|fr
 POST  /verein/organigramm/{id}/bewerben/       Initiativbewerbung (aktives Mitglied)
 GET/PATCH/POST/DELETE /verein/mein-eintrag/    eigene Zustimmung und eigenes Bild
-/verein/knoten/, /verein/personen/, /verein/staende/   Verwaltung (Seite „Organigramm“)
+/verein/knoten/, /verein/personen/             Verwaltung (Seite „Organigramm bearbeiten“)
+POST  /verein/knoten/freigabe/                 bittet die Berechtigten um das Veröffentlichen
+/verein/staende/                               ansehen wie der Entwurf ; veröffentlichen und
+                                               zurückholen nur „Organigramm veröffentlichen“
+GET/PUT /verein/ueber-uns/                     Texte ; ändern nur „Texte Über uns bearbeiten“
 """
 
+from django.core.cache import cache
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -19,22 +24,39 @@ from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
 from apps.accounts.services import log_audit_event
 from apps.membres.models import Membre
+from apps.rbac.models import NiveauAcces
 from apps.rbac.permissions import page_admin_permission
 from apps.rbac.services import has_admin_page_access
 
 from . import services
-from .models import OrgaKnoten, OrgaPerson, OrgaStand
+from .models import OrgaKnoten, OrgaPerson, OrgaStand, UeberUnsText
+from .notifications import bitte_um_freigabe
 from .serializers import KnotenSerializer, PersonSerializer, StandSerializer
 from .tasks import uebersetze_knoten_task
 
 VerwaltungsRecht = page_admin_permission(services.SEITE)
+TexteRecht = page_admin_permission(services.SEITE_UEBER_UNS, public_read=True)
+TEXT_MAX = 3000
+
+
+class StandRecht(BasePermission):
+    """Frühere Stände sieht, wer den Entwurf sieht ; veröffentlichen ist ein eigenes Recht."""
+
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS:
+            return has_admin_page_access(request.user, services.SEITE)
+        return has_admin_page_access(
+            request.user, services.SEITE_VEROEFFENTLICHEN, NiveauAcces.LECTURE_ECRITURE
+        )
 
 
 def _lade_ansicht(request) -> tuple[OrgaStand | None, list[dict], bool]:
@@ -225,6 +247,14 @@ class KnotenViewSet(ModelViewSet):
             )
         instance.delete()
 
+    @action(detail=False, methods=["post"])
+    def freigabe(self, request):
+        if not services.ist_geaendert():
+            raise ValidationError({"detail": "Es gibt keine offenen Änderungen."})
+        if not cache.add(f"organigramm-freigabe:{request.user.pk}", 1, 600):
+            raise ValidationError({"detail": "Du hast gerade schon um Freigabe gebeten."})
+        return Response({"empfaenger": bitte_um_freigabe(request.user)})
+
     @action(detail=True, methods=["post"])
     def verschieben(self, request, pk=None):
         schritt = {"hoch": -1, "runter": 1}.get(request.data.get("richtung"))
@@ -299,7 +329,7 @@ class PersonViewSet(GenericViewSet):
 
 
 class StandViewSet(mixins.ListModelMixin, GenericViewSet):
-    permission_classes = [VerwaltungsRecht]
+    permission_classes = [StandRecht]
     serializer_class = StandSerializer
     pagination_class = None
     queryset = OrgaStand.objects.select_related("veroeffentlicht_von__membre")
@@ -315,3 +345,45 @@ class StandViewSet(mixins.ListModelMixin, GenericViewSet):
     def wiederherstellen(self, request, pk=None):
         services.stelle_wieder_her(self.get_object())
         return Response({"detail": "ok"})
+
+
+class UeberUnsView(APIView):
+    """Nur geänderte Texte ; für alle anderen zeigt die App ihre mitgelieferten Texte."""
+
+    permission_classes = [TexteRecht]
+
+    @staticmethod
+    def _texte() -> dict:
+        return {t.schluessel: {"de": t.de, "fr": t.fr} for t in UeberUnsText.objects.all()}
+
+    def get(self, request):
+        return Response({"texte": self._texte()})
+
+    def put(self, request):
+        """{"texte": {schluessel: {"de", "fr"} | null}} ; null = Text der App."""
+        texte = request.data.get("texte")
+        if not isinstance(texte, dict) or not texte:
+            raise ValidationError({"texte": "Es wurde nichts übergeben."})
+        with transaction.atomic():
+            for schluessel, wert in texte.items():
+                if schluessel not in UeberUnsText.SCHLUESSEL:
+                    raise ValidationError({"texte": f"Unbekannter Text: {str(schluessel)[:60]}"})
+                if wert is None:
+                    UeberUnsText.objects.filter(pk=schluessel).delete()
+                    continue
+                if not isinstance(wert, dict):
+                    raise ValidationError({"texte": "Ungültiges Format."})
+                de, fr = (str(wert.get(s) or "").strip() for s in ("de", "fr"))
+                if not de or not fr:
+                    raise ValidationError(
+                        {"texte": "Bitte jeden Text auf Deutsch und Französisch ausfüllen."}
+                    )
+                if max(len(de), len(fr)) > TEXT_MAX:
+                    raise ValidationError(
+                        {"texte": f"Ein Text ist zu lang (höchstens {TEXT_MAX} Zeichen)."}
+                    )
+                UeberUnsText.objects.update_or_create(
+                    pk=schluessel, defaults={"de": de, "fr": fr, "geaendert_von": request.user}
+                )
+        log_audit_event("ueber_uns_geaendert", user=request.user, texte=sorted(texte))
+        return Response({"texte": self._texte()})

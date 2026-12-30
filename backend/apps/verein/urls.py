@@ -15,5 +15,6 @@ urlpatterns = [
     path("organigramm/export/", views.ExportView.as_view(), name="export"),
     path("organigramm/<uuid:pk>/bewerben/", views.BewerbenView.as_view(), name="bewerben"),
     path("mein-eintrag/", views.MeinEintragView.as_view(), name="mein-eintrag"),
+    path("ueber-uns/", views.UeberUnsView.as_view(), name="ueber-uns"),
     *router.urls,
 ]

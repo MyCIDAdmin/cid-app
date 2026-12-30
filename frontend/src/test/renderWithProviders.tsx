@@ -29,7 +29,9 @@ const SEITEN_AB_STUFE: Record<string, number> = {
   page_hilfe_veroeffentlichen: 2,
   page_hilfe_genehmigen: 3,
   page_zahlungskorrekturen: 3,
-  page_organigramm: 3,
+  page_organigramm: 2,
+  page_organigramm_veroeffentlichen: 3,
+  page_ueber_uns: 3,
 };
 const ROLLE_STUFE: Record<string, number> = {
   membre: 1,

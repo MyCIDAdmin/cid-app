@@ -108,3 +108,6 @@ export interface EntwurfAntwort {
   geaendert: boolean;
   stand: OrgaStand | null;
 }
+
+/** Geänderte Texte der Seite „Über uns“, je Schlüssel von `apropos` in public.json. */
+export type UeberUnsTexte = Record<string, { de: string; fr: string }>;

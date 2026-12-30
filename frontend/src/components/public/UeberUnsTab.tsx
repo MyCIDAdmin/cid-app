@@ -1,8 +1,8 @@
 /**
  * Onglet "Über uns" de la page d'accueil publique (Phase D, mycid.org/about, demande
  * utilisateur du 2026-09-26 : "Inhalt nachbauen" — reconstruire le CONTENU comme sa propre page
- * dans my-cid.com, pas seulement un lien externe). Composant entièrement statique (aucun appel
- * réseau) : historique de CID depuis 2019, historique du Club Africain (trois kacheln
+ * dans my-cid.com, pas seulement un lien externe). Textes fournis par public.json,
+ * modifiables dans « Texte „Über uns“ » (/admin/ueber-uns, depuis le 2026-12-30) : historique de CID depuis 2019, historique du Club Africain (trois kacheln
  * chiffrées : 14 titres de champion, 13 coupes, 1 Ligue des Champions CAF), quatre cartes de
  * valeurs (Leidenschaft/Gemeinschaft/Kultur/Exzellenz) et une section contact — texte rédigé en
  * formulation propre à CID, jamais copié mot pour mot de mycid.org (voir plan §D).
@@ -18,6 +18,7 @@
  */
 import { useTranslation } from "react-i18next";
 
+import { useUeberUnsTexte } from "../../hooks/useVerein";
 import OrganigrammAnzeige from "../verein/OrganigrammAnzeige";
 
 const VALEURS = ["leidenschaft", "gemeinschaft", "kultur", "exzellenz"] as const;
@@ -25,7 +26,10 @@ const KENNZAHLEN = ["meistertitel", "pokalsiege", "caf"] as const;
 
 /** `ohneOrganigramm` : auf „Unser Verein“ hat es seinen eigenen Reiter. */
 export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigramm?: boolean }) {
-  const { t } = useTranslation("public");
+  const { t: vorgabe, i18n } = useTranslation("public");
+  const { data: geaendert } = useUeberUnsTexte();
+  const sprache = i18n.language.startsWith("de") ? "de" : "fr";
+  const t = (cle: string) => geaendert?.[cle.replace("apropos.", "")]?.[sprache] ?? vorgabe(cle);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -51,7 +55,7 @@ export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigra
         <h2 className="mb-2 text-lg font-bold text-text-primary">
           {t("apropos.geschichte_titre")}
         </h2>
-        <p className="text-sm leading-relaxed text-text-secondary">
+        <p className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">
           {t("apropos.geschichte_text")}
         </p>
       </section>
@@ -59,7 +63,9 @@ export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigra
       {/* Historique Club Africain + 3 kacheln chiffrées */}
       <section className="mb-10">
         <h2 className="mb-2 text-lg font-bold text-text-primary">{t("apropos.club_titre")}</h2>
-        <p className="mb-4 text-sm leading-relaxed text-text-secondary">{t("apropos.club_text")}</p>
+        <p className="mb-4 whitespace-pre-line text-sm leading-relaxed text-text-secondary">
+          {t("apropos.club_text")}
+        </p>
         <div className="grid grid-cols-3 gap-3">
           {KENNZAHLEN.map((cle) => (
             <div key={cle} className="rounded-cid-lg bg-bg-primary p-4 text-center shadow-sm">
@@ -81,7 +87,7 @@ export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigra
           {VALEURS.map((cle) => (
             <div key={cle} className="rounded-cid-lg bg-bg-primary p-4 shadow-sm">
               <div className="mb-1 text-sm font-bold text-ca">{t(`apropos.wert_${cle}_titre`)}</div>
-              <p className="text-xs leading-relaxed text-text-tertiary">
+              <p className="whitespace-pre-line text-xs leading-relaxed text-text-tertiary">
                 {t(`apropos.wert_${cle}_text`)}
               </p>
             </div>
@@ -98,7 +104,9 @@ export default function UeberUnsTab({ ohneOrganigramm = false }: { ohneOrganigra
       {/* Contact */}
       <section className="rounded-cid-lg bg-bg-primary p-5 text-center shadow-sm">
         <h2 className="mb-2 text-base font-bold text-text-primary">{t("apropos.kontakt_titre")}</h2>
-        <p className="text-sm text-text-secondary">{t("apropos.kontakt_text")}</p>
+        <p className="whitespace-pre-line text-sm text-text-secondary">
+          {t("apropos.kontakt_text")}
+        </p>
       </section>
     </div>
   );

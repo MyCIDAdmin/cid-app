@@ -272,6 +272,10 @@
     "a_organigramm": {
       "titel": "Organigramme",
       "text": "Vous gérez ici la structure de l'association. Les modifications ne sont visibles qu'après « Publier »."
+    },
+    "a_ueber_uns": {
+      "titel": "Textes « À propos »",
+      "text": "Vous modifiez ici les textes de la page publique « À propos », en allemand et en français."
     }
   },
   "hinweise_zusatz": {

@@ -272,6 +272,10 @@
     "a_organigramm": {
       "titel": "Organigramm",
       "text": "Hier pflegst du den Aufbau des Vereins. Sichtbar werden Änderungen erst mit „Veröffentlichen“."
+    },
+    "a_ueber_uns": {
+      "titel": "Texte „Über uns“",
+      "text": "Hier änderst du die Texte der öffentlichen Seite „Über uns“ auf Deutsch und Französisch."
     }
   },
   "hinweise_zusatz": {

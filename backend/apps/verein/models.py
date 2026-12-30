@@ -140,3 +140,47 @@ class OrgaStand(models.Model):
 
     def __str__(self):
         return f"Organigramm Stand {self.nummer}"
+
+
+class UeberUnsText(models.Model):
+    """Geänderter Text der Seite „Über uns“. Ohne Eintrag gilt der mitgelieferte Text der App."""
+
+    SCHLUESSEL = (
+        "titre",
+        "intro",
+        "geschichte_titre",
+        "geschichte_text",
+        "club_titre",
+        "club_text",
+        "kennzahl_meistertitel_valeur",
+        "kennzahl_meistertitel_label",
+        "kennzahl_pokalsiege_valeur",
+        "kennzahl_pokalsiege_label",
+        "kennzahl_caf_valeur",
+        "kennzahl_caf_label",
+        "werte_titre",
+        "wert_leidenschaft_titre",
+        "wert_leidenschaft_text",
+        "wert_gemeinschaft_titre",
+        "wert_gemeinschaft_text",
+        "wert_kultur_titre",
+        "wert_kultur_text",
+        "wert_exzellenz_titre",
+        "wert_exzellenz_text",
+        "kontakt_titre",
+        "kontakt_text",
+    )
+
+    schluessel = models.CharField(max_length=60, primary_key=True)
+    de = models.TextField()
+    fr = models.TextField()
+    geaendert_am = models.DateTimeField(auto_now=True)
+    geaendert_von = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
+    class Meta:
+        db_table = "verein_ueberunstext"
+
+    def __str__(self):
+        return self.schluessel

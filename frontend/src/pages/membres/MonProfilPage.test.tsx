@@ -9,6 +9,8 @@ vi.mock("../../components/profil/EinstellungenTab", () => ({
   default: () => <div>EINSTELLUNGEN-INHALT</div>,
 }));
 
+vi.mock("../../components/verein/MeinEintrag", () => ({ default: () => null }));
+
 describe("MonProfilPage", () => {
   it("zeigt standardmäßig den Profil-Tab", () => {
     renderWithProviders(<MonProfilPage />, { route: "/mon-profil", path: "/mon-profil" });

@@ -62,7 +62,10 @@
     "page_hilfe_veroeffentlichen": "Hilfegesuche veröffentlichen",
     "page_hilfe_genehmigen": "Hilfe-Meldungen genehmigen",
     "page_zahlungskorrekturen": "Zahlungskorrekturen genehmigen",
-    "page_organigramm": "Organigramm pflegen und veröffentlichen"
+    "page_organigramm": "Organigramm bearbeiten",
+    "verein": "Unser Verein (Organigramm, Über uns)",
+    "page_organigramm_veroeffentlichen": "Organigramm veröffentlichen",
+    "page_ueber_uns": "Texte „Über uns“ bearbeiten"
   },
   "attribution": {
     "col_roles_attribues": "Zugewiesene Rollen",
@@ -166,7 +169,8 @@
     "covoiturage": "Reisen, Fahrgemeinschaften",
     "kalender": "Vereins- und Büro-Kalender",
     "regionen": "Sektoren, Fans je Sektor, Wettbewerb",
-    "support": "Anfragen (Tickets) und häufige Fragen"
+    "support": "Anfragen (Tickets) und häufige Fragen",
+    "verein": "Organigramm mit freien Stellen, Seite „Über uns“"
   },
   "modules_hilfe": {
     "membres": {

@@ -4951,7 +4951,8 @@
       "Mit „Kästchen hinzufügen“ oder dem Pluszeichen einen Bereich, ein Amt oder eine freie Stelle anlegen.",
       "Unter „Vorschau“ prüfen, was die Öffentlichkeit und was Angemeldete sehen.",
       "„Veröffentlichen“ klicken. Neue Personen bekommen dann eine Nachricht und entscheiden über Name und Bild.",
-      "60 Tage vor dem Ende einer Amtszeit erinnert die App das Büro."
+      "60 Tage vor dem Ende einer Amtszeit erinnert die App das Büro.",
+      "Darfst du nicht veröffentlichen, klicke auf „Um Veröffentlichung bitten“: Die Berechtigten bekommen eine Nachricht."
     ],
     "workflows": [
       {
@@ -4974,6 +4975,16 @@
           "Die Person steht im Organigramm und wird um ihre Zustimmung gebeten."
         ]
       }
+    ]
+  },
+  "ueber_uns": {
+    "titre": "Texte „Über uns“",
+    "intro": "Texte der öffentlichen Seite „Über uns“ ändern.",
+    "schritte": [
+      "Den Text auf Deutsch und Französisch ändern.",
+      "„Speichern“ klicken. Die Änderung ist sofort öffentlich sichtbar.",
+      "Unter „Gespeicherte Seite ansehen“ das Ergebnis prüfen.",
+      "Mit „Ursprünglichen Text wiederherstellen“ holst du den Text der App zurück."
     ]
   }
 }

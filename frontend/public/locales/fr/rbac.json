@@ -62,7 +62,10 @@
     "page_hilfe_veroeffentlichen": "Publier des appels à l'aide",
     "page_hilfe_genehmigen": "Approuver les candidatures d'aide",
     "page_zahlungskorrekturen": "Approuver les corrections de paiement",
-    "page_organigramm": "Gérer et publier l'organigramme"
+    "page_organigramm": "Modifier l'organigramme",
+    "verein": "Notre association (organigramme, À propos)",
+    "page_organigramm_veroeffentlichen": "Publier l'organigramme",
+    "page_ueber_uns": "Modifier les textes « À propos »"
   },
   "attribution": {
     "col_roles_attribues": "Rôles attribués",
@@ -166,7 +169,8 @@
     "covoiturage": "Voyages, covoiturage",
     "kalender": "Calendrier de l'association et du bureau",
     "regionen": "Secteurs, fans par secteur, compétition",
-    "support": "Demandes (tickets) et questions fréquentes"
+    "support": "Demandes (tickets) et questions fréquentes",
+    "verein": "Organigramme avec postes à pourvoir, page « À propos »"
   },
   "modules_hilfe": {
     "membres": {

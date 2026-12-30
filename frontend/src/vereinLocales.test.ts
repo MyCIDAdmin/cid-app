@@ -9,6 +9,7 @@ const QUELLEN = import.meta.glob(
     "./components/verein/*.tsx",
     "./pages/verein/*.tsx",
     "./pages/admin/AdminOrganigrammPage.tsx",
+    "./pages/admin/AdminUeberUnsPage.tsx",
     "!./**/*.test.tsx",
   ],
   { query: "?raw", import: "default", eager: true },

@@ -69,6 +69,7 @@ BLEIBT = set(
     """
 verein.OrgaPerson.bestaetigt_von
 verein.OrgaStand.veroeffentlicht_von
+verein.UeberUnsText.geaendert_von
 adhesions.CampagneAdhesion.created_by
 cotisations.Teilzahlung.erfasst_von
 cotisations.Zahlungsbestaetigung.von
