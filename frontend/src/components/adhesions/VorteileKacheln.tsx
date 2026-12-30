@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 
 import type { AvantageOffre } from "../../types/adhesion";
 import VorteilSymbol from "./VorteilSymbol";
-import { zielRoute } from "./vorteile";
+import { zielRoute, vorteilText } from "./vorteile";
 
 const KACHEL = "flex h-full flex-col gap-2 rounded-cid bg-bg-secondary p-3 text-left";
 
@@ -32,7 +32,7 @@ export default function VorteileKacheln({
               <VorteilSymbol name={v.icone} />
             </span>
             <span className="text-sm font-semibold leading-snug text-text-primary">
-              {v.texte_fr}
+              {vorteilText(v)}
             </span>
             {route && (
               <span className="mt-auto text-[11px] font-medium text-ca">
@@ -48,7 +48,7 @@ export default function VorteileKacheln({
                 to={route}
                 className={`${KACHEL} transition hover:-translate-y-0.5 hover:bg-cal focus-visible:outline focus-visible:outline-2 focus-visible:outline-ca`}
                 aria-label={t("vorteile.oeffnen_aria", {
-                  vorteil: v.texte_fr,
+                  vorteil: vorteilText(v),
                   ziel: t(`vorteile.ziel.${v.ziel}`),
                 })}
               >

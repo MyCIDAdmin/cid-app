@@ -24,6 +24,8 @@ export interface AvantageOffre {
   texte_fr: string;
   texte_de?: string;
   texte_ar?: string;
+  /** Übersetzungen von texte_fr, nur in der Ausgabe (siehe vorteilText). */
+  uebersetzungen?: Uebersetzungen;
   /** Symbol-Schlüssel (siehe components/adhesions/vorteile.ts) ; leer = Häkchen. */
   icone?: string;
   /** Ziel-Schlüssel einer App-Seite (siehe vorteile.tsx) ; leer = Kachel ohne Link. */

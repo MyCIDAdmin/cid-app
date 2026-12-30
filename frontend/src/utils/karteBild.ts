@@ -5,7 +5,7 @@
  */
 import { STILE, verlaufLinie, verlaufStopps } from "../components/adhesions/kartendesign";
 import { kartenStilOderStandard } from "../components/adhesions/kartenstile";
-import { symbolPfad } from "../components/adhesions/vorteile";
+import { symbolPfad, vorteilText } from "../components/adhesions/vorteile";
 import type { AvantageOffre } from "../types/adhesion";
 
 export interface KartenBildDaten {
@@ -239,7 +239,7 @@ function zeichneRueckseite(
     ctx.lineJoin = "round";
     ctx.stroke(new Path2D(symbolPfad(v.icone)));
     ctx.restore();
-    text(ctx, v.texte_fr, links + 62, y, {
+    text(ctx, vorteilText(v), links + 62, y, {
       groesse: 32,
       farbe: s.text,
       maxBreite: listeBreite - 62,

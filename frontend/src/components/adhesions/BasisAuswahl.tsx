@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { OffreAdhesion } from "../../types/adhesion";
 import { alleVorteile } from "./angebotsLogik";
+import { vorteilText } from "./vorteile";
 
 export default function BasisAuswahl({
   id,
@@ -49,7 +50,7 @@ export default function BasisAuswahl({
           </p>
           <ul className="mt-1 space-y-0.5 text-[11px]">
             {geerbt.map((v) => (
-              <li key={v.ordre}>✓ {v.texte_fr}</li>
+              <li key={v.ordre}>✓ {vorteilText(v)}</li>
             ))}
           </ul>
         </div>

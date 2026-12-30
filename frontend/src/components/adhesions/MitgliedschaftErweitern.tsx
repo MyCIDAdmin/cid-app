@@ -33,6 +33,7 @@ import {
   type PersonEingabe,
 } from "./personenEingabe";
 import VorteilSymbol from "./VorteilSymbol";
+import { vorteilText } from "./vorteile";
 
 const FELD =
   "w-full rounded-cid border border-text-tertiary/30 bg-bg-primary px-2 py-1.5 text-sm text-text-primary";
@@ -231,7 +232,7 @@ function Upgrades({
                 {vorteile.map((v) => (
                   <li key={v.ordre} className="flex items-start gap-1.5">
                     <VorteilSymbol name={v.icone} className="mt-0.5 h-4 w-4 shrink-0 text-ca" />
-                    {v.texte_fr}
+                    {vorteilText(v)}
                   </li>
                 ))}
               </ul>

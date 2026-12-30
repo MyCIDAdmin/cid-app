@@ -8,6 +8,7 @@
 import { uebersetzt } from "../../utils/uebersetzung";
 import { KIND_MAX_ALTER, berechnePaket } from "./familienpreis";
 import type { AvantageOffre, OffreAdhesion, RabaisOffre, TypeRabais } from "../../types/adhesion";
+import { vorteilText } from "./vorteile";
 
 export type ZielGruppe = "ich" | "familie" | "kind";
 
@@ -215,7 +216,7 @@ export function vergleichsZeilen(angebote: OffreAdhesion[]): VergleichsZeile[] {
       const k = vorteilSchluessel(v);
       let z = zeilen.get(k);
       if (!z) {
-        z = { schluessel: k, icone: v.icone ?? "", text: v.texte_fr, enthalten: {} };
+        z = { schluessel: k, icone: v.icone ?? "", text: vorteilText(v), enthalten: {} };
         zeilen.set(k, z);
       }
       z.enthalten[o.id] = true;

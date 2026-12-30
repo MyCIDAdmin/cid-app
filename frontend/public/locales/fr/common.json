@@ -161,7 +161,8 @@
       "titre": "Titre",
       "nom": "Nom",
       "description": "Description",
-      "description_html": "Description"
+      "description_html": "Description",
+      "vorteil": "Avantage {{nummer}}"
     },
     "sprachen": {
       "de": "Deutsch",

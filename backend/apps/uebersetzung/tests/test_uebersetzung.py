@@ -146,3 +146,63 @@ def test_nachholen_ohne_schluessel_bricht_ab():
 
     with pytest.raises(CommandError):
         call_command("uebersetzung_nachholen")
+
+
+# --- Vorteile (Liste im Angebot) --------------------------------------------------------------
+
+
+def _angebot(**kw):
+    from apps.adhesions.tests.factories import OffreAdhesionFactory
+
+    return OffreAdhesionFactory(avantages=[{"ordre": 1, "texte_fr": "Karte"}], **kw)
+
+
+@override_settings(DEEPL_API_KEY="test:fx")
+def test_vorteile_werden_uebersetzt_auch_geerbt_und_in_bestehenden_mitgliedschaften():
+    from apps.adhesions.serializers import OffreAdhesionSerializer, SouscriptionSerializer
+    from apps.adhesions.tests.factories import OffreAdhesionFactory, SouscriptionFactory
+
+    basic = _angebot()
+    plus = OffreAdhesionFactory(campagne=basic.campagne, basiert_auf=basic)
+    alt = SouscriptionFactory(offre=basic, campagne=basic.campagne)
+    alt.snapshot_avantages = basic.avantages
+    alt.save()
+    with patch("apps.uebersetzung.services.deepl.uebersetzen", side_effect=_fake) as mock:
+        uebersetze_objekt(basic)
+        aufrufe = mock.call_count
+        uebersetze_objekt(basic)
+        assert mock.call_count == aufrufe
+    erwartet = {"texte_fr": {"de": "[de] Karte", "fr": "Karte", "ar": "[ar] Karte"}}
+    assert OffreAdhesionSerializer(basic).data["avantages"][0]["uebersetzungen"] == erwartet
+    assert OffreAdhesionSerializer(plus).data["vorteile_geerbt"][0]["uebersetzungen"] == erwartet
+    snapshot = SouscriptionSerializer(alt).data["snapshot_avantages"]
+    assert snapshot[0]["uebersetzungen"] == erwartet
+    basic.refresh_from_db()
+    assert "uebersetzungen" not in basic.avantages[0]
+
+
+@override_settings(DEEPL_API_KEY="test:fx")
+def test_vorteil_von_hand_uebersetzen_und_korrektur_behalten():
+    angebot = _angebot()
+    client = APIClient()
+    client.force_authenticate(_admin())
+    url = reverse("uebersetzung:objekt", args=["adhesions.offreadhesion", angebot.pk])
+    feld = client.get(url).data["felder"][-1]
+    assert feld["original"] == "Karte" and feld["sprachen"]["fr"]["text"] == ""
+    antwort = client.put(
+        url, {"feld": feld["feld"], "sprache": "fr", "text": "Carte"}, format="json"
+    )
+    assert antwort.status_code == 200
+    assert antwort.data["felder"][-1]["sprachen"]["fr"] == {"text": "Carte", "automatisch": False}
+    with patch("apps.uebersetzung.services.deepl.uebersetzen", side_effect=_fake):
+        uebersetze_objekt(angebot)
+    assert client.get(url).data["felder"][-1]["sprachen"]["fr"]["text"] == "Carte"
+    leer = client.put(url, {"feld": feld["feld"], "sprache": "fr", "text": ""}, format="json")
+    assert leer.data["felder"][-1]["sprachen"]["fr"]["text"] == ""
+
+
+def test_uebersetzung_wird_nicht_im_angebot_gespeichert():
+    from apps.adhesions.vorteile import pruefe_vorteile
+
+    wert = [{"ordre": 1, "texte_fr": "Karte", "uebersetzungen": {"texte_fr": {"fr": "Carte"}}}]
+    assert "uebersetzungen" not in pruefe_vorteile(wert)[0]

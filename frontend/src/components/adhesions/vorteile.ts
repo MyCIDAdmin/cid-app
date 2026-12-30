@@ -6,6 +6,10 @@
  * dazugehört. Alte Vorteile ohne Schlüssel bekommen ein Häkchen und keinen Link.
  */
 import type { AvantageOffre } from "../../types/adhesion";
+import { uebersetzt } from "../../utils/uebersetzung";
+
+/** Text eines Vorteils in der gewählten Sprache, sonst das Original. */
+export const vorteilText = (v: AvantageOffre): string => uebersetzt(v, "texte_fr");
 
 export const VORTEIL_SYMBOLE = [
   "check",
@@ -96,7 +100,7 @@ export function vorteileMitDarstellung(
 /** Leere Zeilen entfernen, Texte kürzen, Reihenfolge neu durchnummerieren (vor dem Speichern). */
 export function vorteileFuerSpeichern(werte: AvantageOffre[]): AvantageOffre[] {
   return werte
-    .map((v) => ({ ...v, texte_fr: v.texte_fr.trim() }))
+    .map(({ uebersetzungen: _nurAnzeige, ...v }) => ({ ...v, texte_fr: v.texte_fr.trim() }))
     .filter((v) => v.texte_fr !== "")
     .map((v, i) => ({ ...v, ordre: i + 1, icone: v.icone ?? "", ziel: v.ziel ?? "" }));
 }

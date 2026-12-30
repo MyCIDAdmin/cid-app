@@ -38,3 +38,26 @@ class Uebersetzung(models.Model):
 
     def __str__(self):
         return f"{self.content_type_id}:{self.objekt_id}.{self.feld}[{self.sprache}]"
+
+
+class TextUebersetzung(models.Model):
+    """Übersetzung eines Textes aus einer Liste (z. B. die Vorteile eines Angebots). Sie hängt am
+    Text selbst, nicht am Objekt : so gilt sie auch für geerbte Vorteile und für die unveränderliche
+    Kopie in bereits abgeschlossenen Mitgliedschaften."""
+
+    quell_hash = models.CharField(max_length=64)
+    sprache = models.CharField(max_length=2)
+    text = models.TextField()
+    automatisch = models.BooleanField(default=True)
+    aktualisiert = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "uebersetzung_text"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["quell_hash", "sprache"], name="uebersetzung_text_eindeutig"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.quell_hash[:12]}[{self.sprache}]"

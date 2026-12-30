@@ -20,6 +20,7 @@ import type { AvantageOffre } from "../../types/adhesion";
 import { STILE } from "./kartendesign";
 import { kartenStilOderStandard } from "./kartenstile";
 import VorteilSymbol from "./VorteilSymbol";
+import { vorteilText } from "./vorteile";
 
 export interface MitgliedsKarteProps {
   stil: string | null | undefined;
@@ -206,7 +207,7 @@ export default function MitgliedsKarte({
                   {liste.slice(0, MAX_RUECKSEITE).map((v) => (
                     <li key={`${v.ordre}-${v.texte_fr}`} className="flex items-center gap-2">
                       <VorteilSymbol name={v.icone} className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{v.texte_fr}</span>
+                      <span className="truncate">{vorteilText(v)}</span>
                     </li>
                   ))}
                   {liste.length > MAX_RUECKSEITE && (

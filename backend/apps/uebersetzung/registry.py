@@ -14,6 +14,9 @@ UEBERSETZBAR = {
     "kalender.termin": ["titel", "beschreibung", "ort"],
 }
 
+# Listen-Felder : übersetzt wird in jedem Eintrag der Text unter diesem Schlüssel.
+LISTEN_TEXTE = {"adhesions.offreadhesion": ("avantages", "texte_fr")}
+
 # Felder mit HTML-Inhalt (DeepL erhält die Tags, übersetzt nur den Text).
 HTML_FELDER = {"description_html"}
 

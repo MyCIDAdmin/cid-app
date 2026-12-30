@@ -126,7 +126,14 @@ export default function UebersetzungenButton({ modell, objektId, className }: Pr
                 className="mt-4 rounded-cid border border-text-tertiary/20 p-3"
               >
                 <legend className="px-1 text-sm font-semibold text-text-primary">
-                  {t(`uebersetzung.felder.${f.feld}`, { defaultValue: f.feld })}
+                  {f.feld.startsWith("eintrag_")
+                    ? t("uebersetzung.felder.vorteil", {
+                        nummer:
+                          daten.felder
+                            .filter((x) => x.feld.startsWith("eintrag_"))
+                            .findIndex((x) => x.feld === f.feld) + 1,
+                      })
+                    : t(`uebersetzung.felder.${f.feld}`, { defaultValue: f.feld })}
                 </legend>
                 <div className="mb-2 text-xs text-text-tertiary">
                   <span className="font-medium">{t("uebersetzung.original")}: </span>

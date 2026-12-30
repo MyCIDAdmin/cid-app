@@ -104,7 +104,7 @@ import NaechsterSchritt from "../../components/adhesions/NaechsterSchritt";
 import { schrittArt, type SchrittZiel } from "../../components/adhesions/naechsterSchritt";
 import PaiementStepper from "../../components/adhesions/PaiementStepper";
 import VorteileKacheln from "../../components/adhesions/VorteileKacheln";
-import { vorteileMitDarstellung } from "../../components/adhesions/vorteile";
+import { vorteileMitDarstellung, vorteilText } from "../../components/adhesions/vorteile";
 import ZahlungsInfoDialog from "../../components/adhesions/ZahlungsInfoDialog";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import {
@@ -524,7 +524,7 @@ export default function MonAdhesionPage() {
                   .sort((a, b) => a.ordre - b.ordre)
                   .map((av) => (
                     <span key={av.ordre} className="rounded-full bg-white/15 px-2 py-0.5 text-xs">
-                      ✓ {av.texte_fr}
+                      ✓ {vorteilText(av)}
                     </span>
                   ))}
               </div>
