@@ -811,3 +811,102 @@ class Zahlungsverbindung(models.Model):
     @classmethod
     def get_solo(cls) -> "Zahlungsverbindung":
         return cls.objects.get_or_create(pk=1)[0]
+
+
+class Teilzahlung(models.Model):
+    """Ein eingegangener Teil einer noch offenen Zahlung (Ghazi, 30.12.2026). Die Zahlung bleibt
+    offen, bis die Teile den Betrag erreichen ; erst dann laufen die Folgen der Bestätigung.
+    `quelle`/`objekt_id` wie bei Zahlungshinweis : Cotisation oder Shop-Bestellung."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    quelle = models.CharField(max_length=20, choices=HinweisQuelle.choices)
+    objekt_id = models.UUIDField()
+    betrag = models.DecimalField(
+        max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    datum = models.DateField()
+    mode_paiement = models.CharField(max_length=20, blank=True)
+    notiz = models.CharField(max_length=200, blank=True)
+    erfasst_von = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Zurückgenommen über eine genehmigte Zahlungskorrektur ; nie gelöscht.
+    storniert_am = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "cotisations_teilzahlungen"
+        ordering = ["datum", "created_at"]
+        indexes = [models.Index(fields=["quelle", "objekt_id"])]
+
+    def __str__(self):
+        return f"{self.betrag} € — {self.quelle} {self.objekt_id}"
+
+
+class KorrekturAktion(models.TextChoices):
+    ZURUECKSETZEN = "zuruecksetzen", _("Zahlung ist nicht (vollständig) eingegangen")
+    ERSTATTET = "erstattet", _("Betrag wurde erstattet")
+    STORNIERT = "storniert", _("Zahlung stornieren")
+    ANGABEN = "angaben", _("Betrag, Datum oder Zahlungsart berichtigen")
+    TEILZAHLUNG = "teilzahlung", _("Teilzahlung zurücknehmen")
+
+
+class KorrekturStatus(models.TextChoices):
+    OFFEN = "offen", _("Wartet auf Genehmigung")
+    GENEHMIGT = "genehmigt", _("Genehmigt und ausgeführt")
+    ABGELEHNT = "abgelehnt", _("Abgelehnt")
+    ZURUECKGEZOGEN = "zurueckgezogen", _("Zurückgezogen")
+
+
+class Zahlungskorrektur(models.Model):
+    """Korrektur einer schon bestätigten Zahlung nach dem Vier-Augen-Prinzip : eine Person
+    beantragt mit Begründung, eine andere genehmigt. Ausgeführt wird erst bei der Genehmigung
+    (siehe korrekturen.py)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    quelle = models.CharField(max_length=20, choices=HinweisQuelle.choices)
+    objekt_id = models.UUIDField()
+    membre = models.ForeignKey(
+        "membres.Membre", on_delete=models.CASCADE, related_name="zahlungskorrekturen"
+    )
+    bezeichnung = models.CharField(max_length=220)
+    aktion = models.CharField(max_length=20, choices=KorrekturAktion.choices)
+    begruendung = models.CharField(max_length=1000)
+    # Beim Zurücksetzen : was wirklich eingegangen ist (0 = nichts).
+    erhalten = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    neu_betrag = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    neu_datum = models.DateField(null=True, blank=True)
+    neu_mode = models.CharField(max_length=20, blank=True)
+    teilzahlung = models.ForeignKey(
+        Teilzahlung, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
+    # Stand der Zahlung beim Antrag ; hat er sich geändert, wird nicht mehr ausgeführt.
+    vorher = models.JSONField(default=dict)
+    folgen = models.JSONField(default=list, blank=True)
+
+    status = models.CharField(
+        max_length=20, choices=KorrekturStatus.choices, default=KorrekturStatus.OFFEN
+    )
+    beantragt_von = models.ForeignKey(
+        "accounts.User", null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    entschieden_von = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    entschieden_am = models.DateTimeField(null=True, blank=True)
+    entscheidung_grund = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        db_table = "cotisations_korrekturen"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["quelle", "objekt_id"],
+                condition=models.Q(status="offen"),
+                name="eine_offene_korrektur_je_zahlung",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_aktion_display()} — {self.bezeichnung}"

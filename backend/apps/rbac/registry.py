@@ -240,6 +240,8 @@ PAGES_ADMIN = [
     # Hilfe gesucht (Nov. 2026): Gesuche ohne Projektbezug, siehe apps.projets.hilfe.
     "page_hilfe_veroeffentlichen",  # Gesuche anlegen (Standard ab RH, einzeln freigebbar)
     "page_hilfe_genehmigen",  # Meldungen verbindlich annehmen/ablehnen (Standard ab Büro)
+    # Korrektur bestätigter Zahlungen genehmigen, nie die eigene (Standard ab Büro)
+    "page_zahlungskorrekturen",
 ]
 
 PAGE_ADMIN_LABELS = {
@@ -278,6 +280,7 @@ PAGE_ADMIN_LABELS = {
     "page_erfassung_fuer_andere": "Für andere erfassen (Beiträge, Anmeldungen, Mitgliedschaften)",
     "page_hilfe_veroeffentlichen": "Hilfegesuche veröffentlichen",
     "page_hilfe_genehmigen": "Hilfe-Meldungen genehmigen",
+    "page_zahlungskorrekturen": "Zahlungskorrekturen genehmigen",
 }
 
 # Welche Verwaltungsseiten zu welchem Modul gehören. Wer auf einer dieser Seiten Lesen bzw.
@@ -296,6 +299,7 @@ MODUL_SEITEN = {
         "page_cotisations_relances",
         "page_articles_cotisation",
         "page_zahlungen_import",
+        "page_zahlungskorrekturen",
         "page_finances",
         "page_beitraege_uebersicht",
         "page_erfassung_fuer_andere",

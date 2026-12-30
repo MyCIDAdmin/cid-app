@@ -8,6 +8,7 @@ SMTP (voir docstring de tasks.py pour le détail de l'incident). La notification
 (`notifier`, DB seule) reste créée immédiatement, ici, de façon synchrone."""
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import users_role_at_least
@@ -131,5 +132,14 @@ def notifier_bon_achat_actif(bon: BonAchat) -> None:
 
 
 def beleg_nach_zahlung(commande: Commande) -> None:
-    """Nach jeder Zahlungsbestätigung einer Bestellung : Rechnung per E-Mail (Ghazi, 2026-12-29)."""
+    """Nach jeder Zahlungsbestätigung einer Bestellung : Rechnung per E-Mail (Ghazi, 2026-12-29).
+    Gab es Teilzahlungen, wird der Rest als letzter Teil eingetragen."""
+    from apps.cotisations.teilzahlungen import rest_ausgleichen
+
+    rest_ausgleichen(
+        "commande",
+        commande,
+        datum=timezone.localtime(commande.date_paiement_confirme).date(),
+        mode=commande.mode_paiement,
+    )
     transaction.on_commit(lambda: sende_zahlungsbeleg_commande.delay(str(commande.id)), robust=True)

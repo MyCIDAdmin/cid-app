@@ -24,6 +24,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.cotisations.auftragsmails import anrede
+from apps.cotisations.teilzahlungen import bezahlt as teil_bezahlt
 from apps.notifications.email_cid import envoyer_email_cid, mail_de_fr
 from apps.notifications.services import email_module_actif
 
@@ -90,10 +91,74 @@ def sende_zahlungsbeleg_commande(commande_id) -> None:
         sende_rechnung(commande, email)
 
 
+_STATUS_TEXTE = {
+    StatutCommande.EN_PREPARATION: (
+        (
+            "wird vorbereitet",
+            "wir packen gerade deine Bestellung. Du hörst von uns, sobald sie " "unterwegs ist.",
+        ),
+        ("en préparation", "nous préparons votre commande. Vous serez informé dès son envoi."),
+    ),
+    StatutCommande.LIVREE: (
+        (
+            "wurde zugestellt",
+            "deine Bestellung wurde zugestellt. Viel Freude damit! Stimmt etwas "
+            "nicht, melde dich beim Verein: {mail}.",
+        ),
+        (
+            "livrée",
+            "votre commande a été livrée. Nous espérons qu'elle vous plaira ! En cas de "
+            "problème, contactez l'association : {mail}.",
+        ),
+    ),
+    StatutCommande.REMBOURSEE: (
+        (
+            "wurde erstattet",
+            "wir haben dir den Betrag deiner Bestellung erstattet. Fragen? Melde "
+            "dich beim Verein: {mail}.",
+        ),
+        (
+            "remboursée",
+            "nous vous avons remboursé votre commande. Des questions ? Contactez "
+            "l'association : {mail}.",
+        ),
+    ),
+}
+
+
+@shared_task
+def envoyer_email_commande_statut(commande_id, statut) -> None:
+    """Statusmails ohne eigenen Weg (Ghazi, 30.12.2026) : in Vorbereitung, zugestellt, erstattet."""
+    commande = (
+        Commande.objects.select_related("membre__user")
+        .prefetch_related("lignes__variante__produit")
+        .filter(id=commande_id, statut=statut)
+        .first()
+    )
+    email = _destinataire_email(commande) if commande else None
+    if statut not in _STATUS_TEXTE or not email or not email_module_actif("boutique"):
+        return
+    (titel_de, text_de), (titel_fr, text_fr) = _STATUS_TEXTE[statut]
+    nr, kontakt = commande.numero_commande, settings.VEREIN_EMAIL
+    mail_de_fr(
+        email,
+        (
+            f"Bestellung {nr} {titel_de}",
+            [anrede("de", commande.membre), text_de.format(mail=kontakt)],
+        ),
+        (
+            f"Commande {nr} {titel_fr}",
+            [anrede("fr", commande.membre), text_fr.format(mail=kontakt)],
+        ),
+        details=_details(commande),
+        lien=f"/boutique?onglet=commandes&commande={commande.id}",
+    )
+
+
 def _storno_text(commande: Commande) -> tuple[list[str], list[str]]:
     """Was die Person jetzt wissen muss : nichts mehr überweisen oder Rückzahlung klären."""
     de, fr = ["deine Bestellung wurde storniert."], ["votre commande a été annulée."]
-    if commande.date_paiement_confirme:
+    if commande.date_paiement_confirme or teil_bezahlt("commande", commande.pk):
         de.append(
             "Du hast sie schon bezahlt. Wegen der Rückzahlung melde dich bitte beim Verein: "
             f"{settings.VEREIN_EMAIL}. Nenne dabei die Bestellnummer."
@@ -222,6 +287,7 @@ def verfallene_zahlungen_stornieren(jetzt=None) -> int:
             commande = Commande.objects.select_for_update().get(pk=commande_id)
             if (
                 commande.statut != StatutCommande.EN_ATTENTE
+                or teil_bezahlt("commande", commande.pk)
                 or commande.zahlung_bis is None
                 or commande.zahlung_bis >= jetzt
             ):

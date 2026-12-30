@@ -1146,25 +1146,6 @@ def test_changer_statut_non_authentifie_refuse(api_client):
     assert resp.status_code == 401
 
 
-def test_admin_peut_revenir_dun_statut_paye_a_un_autre_statut(api_client):
-    """Cœur de la demande utilisateur : contrairement à marquer_payee (restreint
-    EN_ATTENTE/ECHOUEE -> PAYEE), changer_statut autorise à revenir en arrière depuis PAYEE."""
-    user, _membre = _user_avec_membre(Role.SUPER_ADMIN, "admin-cs@example.de")
-    cotisation = CotisationFactory(statut=StatutCotisation.PAYEE)
-
-    _auth(api_client, user)
-    resp = api_client.post(
-        _changer_statut_url(cotisation),
-        {"statut": "remboursee", "motif": "Paiement finalement rejeté par la banque"},
-    )
-
-    assert resp.status_code == 200, resp.data
-    assert resp.data["statut"] == StatutCotisation.REMBOURSEE
-
-    cotisation.refresh_from_db()
-    assert cotisation.statut == StatutCotisation.REMBOURSEE
-
-
 def test_directeur_financier_peut_changer_statut(api_client):
     user, _membre = _user_avec_membre(Role.DIR_FINANCIER, "dg-cs@example.de")
     cotisation = CotisationFactory(statut=StatutCotisation.EN_ATTENTE, reference_transaction=None)
@@ -1236,7 +1217,7 @@ def test_changer_statut_journalise_le_motif_et_lauteur(api_client):
     from apps.cotisations.models import HistoriqueStatutCotisation
 
     user, membre_admin = _user_avec_membre(Role.SUPER_ADMIN, "admin-cs5@example.de")
-    cotisation = CotisationFactory(statut=StatutCotisation.PAYEE)
+    cotisation = CotisationFactory(statut=StatutCotisation.EN_ATTENTE)
 
     _auth(api_client, user)
     resp = api_client.post(
@@ -1245,7 +1226,7 @@ def test_changer_statut_journalise_le_motif_et_lauteur(api_client):
     assert resp.status_code == 200, resp.data
 
     entree = HistoriqueStatutCotisation.objects.get(cotisation=cotisation)
-    assert entree.ancien_statut == StatutCotisation.PAYEE
+    assert entree.ancien_statut == StatutCotisation.EN_ATTENTE
     assert entree.nouveau_statut == StatutCotisation.ANNULEE
     assert entree.motif == "Erreur de saisie"
     assert entree.modifie_par_id == membre_admin.id
@@ -1273,7 +1254,7 @@ def test_changer_statut_ignore_date_paiement_hors_transition_payee(api_client):
     """`date_paiement` n'a de sens que pour statut=payee (voir docstring views.py) —
     silencieusement ignoré pour toute autre transition, aucune erreur levée."""
     user, _membre = _user_avec_membre(Role.SUPER_ADMIN, "admin-cs-date2@example.de")
-    cotisation = CotisationFactory(statut=StatutCotisation.PAYEE)
+    cotisation = CotisationFactory(statut=StatutCotisation.EN_ATTENTE)
 
     _auth(api_client, user)
     resp = api_client.post(
@@ -1485,7 +1466,7 @@ def test_role_lecture_ecriture_peut_marquer_payee_et_changer_statut(api_client):
     )
     assert resp_marquer.status_code == 200, resp_marquer.data
 
-    autre_cotisation = CotisationFactory(membre=membre, statut=StatutCotisation.PAYEE)
+    autre_cotisation = CotisationFactory(membre=membre, statut=StatutCotisation.EN_ATTENTE)
     resp_changer = api_client.post(_changer_statut_url(autre_cotisation), {"statut": "annulee"})
     assert resp_changer.status_code == 200, resp_changer.data
 

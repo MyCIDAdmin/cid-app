@@ -336,6 +336,10 @@ export interface Commande {
    * qu'aucun paiement n'a été confirmé. */
   mode_paiement: ModePaiementCommande | "";
   date_paiement_confirme: string | null;
+  /** Zahlung noch zu bestätigen, auch bei verschickten, wieder geöffneten Bestellungen. */
+  zahlung_offen?: boolean;
+  teil_bezahlt?: string;
+  korrektur_offen?: boolean;
   /** Release 6: Zahlungsfrist einer Reservierung; danach wird die unbezahlte Bestellung storniert. */
   zahlung_bis?: string | null;
   paiement_confirme_par: string | null;

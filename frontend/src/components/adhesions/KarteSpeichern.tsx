@@ -24,7 +24,6 @@ export default function KarteSpeichern({ daten }: { daten: Omit<KartenBildDaten,
           mitgliedSeit: t("karte.mitglied_seit"),
           gueltigBis: t("karte.gueltig_bis"),
           rueckseite: t("karte.rueckseite_titel"),
-          mehr: (anzahl) => t("karte.mehr_vorteile", { anzahl }),
         },
       });
       await bildSpeichern(blob, bildDateiname(daten.name));

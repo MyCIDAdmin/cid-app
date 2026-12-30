@@ -48,6 +48,10 @@ export interface Cotisation {
   annee: number | null;
   saisie_par: string | null;
   date_paiement: string | null;
+  /** Summe der bisherigen Teilzahlungen („0.00“ ohne). */
+  teil_bezahlt?: string;
+  /** Eine Korrektur dieser Zahlung wartet auf die Genehmigung. */
+  korrektur_offen?: boolean;
   created_at: string;
   updated_at: string;
 }

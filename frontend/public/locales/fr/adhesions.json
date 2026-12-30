@@ -12,7 +12,9 @@
     "retirer": "Retirer ma demande",
     "erreur_retrait": "La demande n'a pas pu être retirée.",
     "confirmer_retrait_titre": "Retirer votre demande d'adhésion ?",
-    "confirmer_retrait_message": "Votre souscription sera annulée. Vous pourrez souscrire à nouveau tant que la campagne reste ouverte."
+    "confirmer_retrait_message": "Votre souscription sera annulée. Vous pourrez souscrire à nouveau tant que la campagne reste ouverte.",
+    "preis": "Prix",
+    "noch_offen": "Reste à payer : {{betrag}}"
   },
   "statut": {
     "brouillon": "Brouillon",
@@ -295,7 +297,6 @@
     "umdrehen": "Retourner la carte et afficher les avantages",
     "umdrehen_zurueck": "Retourner la carte",
     "rueckseite_titel": "Tes avantages",
-    "mehr_vorteile": "+ {{anzahl}} autres avantages",
     "status_aktiv": "Actif",
     "status_bald": "Expire bientôt",
     "qr_alt": "Code QR de ta carte de membre",

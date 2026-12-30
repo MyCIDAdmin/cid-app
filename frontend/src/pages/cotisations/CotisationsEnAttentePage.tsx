@@ -57,6 +57,7 @@ import { exporterCotisationsExcel, telechargerRecuCotisation } from "../../api/c
 import BelegButton from "../../components/cotisations/BelegButton";
 import HinweisButton from "../../components/cotisations/HinweisButton";
 import ZahlungshinweisDialog from "../../components/cotisations/ZahlungshinweisDialog";
+import ZahlungsTeile, { TeilStand } from "../../components/cotisations/ZahlungsTeile";
 import { useZahlungshinweise } from "../../hooks/useZahlungshinweise";
 import { useMembre } from "../../hooks/useMembres";
 import { usePageAccess } from "../../hooks/useRbac";
@@ -206,6 +207,26 @@ function CotisationGestionRow({
 
   const historique = useHistoriqueStatutsCotisation(cotisation.id, historiqueOuvert);
 
+  const bezeichnung = `${membre.data ? `${membre.data.prenom} ${membre.data.nom}: ` : ""}${cotisation.libelle}`;
+  const teile = (zustand: "offen" | "bezahlt") =>
+    modifiable && (
+      <ZahlungsTeile
+        quelle="cotisation"
+        objekt={cotisation.id}
+        bezeichnung={bezeichnung}
+        betrag={cotisation.montant}
+        teilBezahlt={cotisation.teil_bezahlt}
+        korrekturOffen={cotisation.korrektur_offen}
+        zustand={zustand}
+        modes={MODES_PAIEMENT.map((m) => ({
+          wert: m,
+          label: t(`en_attente_paiement.mode.${m}`),
+        }))}
+        modeStart={modePaiement}
+        betragAenderbar={!["adhesion", "evenement"].includes(cotisation.type_article)}
+      />
+    );
+
   function confirmerPaiement() {
     marquerPayeeMutation.mutate({
       id: cotisation.id,
@@ -266,6 +287,9 @@ function CotisationGestionRow({
           data-label={t("en_attente_paiement.col_montant")}
         >
           {formatMontant(cotisation.montant)}
+          {STATUTS_CONFIRMABLES.includes(cotisation.statut) && (
+            <TeilStand betrag={cotisation.montant} teilBezahlt={cotisation.teil_bezahlt} />
+          )}
         </td>
         <td className="px-4 py-2" data-label={t("en_attente_paiement.col_statut")}>
           {t(`statut.${cotisation.statut}`)}
@@ -314,12 +338,9 @@ function CotisationGestionRow({
               </button>
               <InfoTip k="zahlung_bestaetigen" />
               {modifiable && (
-                <HinweisButton
-                  quelle="cotisation"
-                  id={cotisation.id}
-                  bezeichnung={`${membre.data ? `${membre.data.prenom} ${membre.data.nom}: ` : ""}${cotisation.libelle}`}
-                />
+                <HinweisButton quelle="cotisation" id={cotisation.id} bezeichnung={bezeichnung} />
               )}
+              {teile("offen")}
             </div>
           )}
           {marquerPayeeMutation.isError && (
@@ -332,68 +353,74 @@ function CotisationGestionRow({
           )}
 
           {cotisation.statut === "payee" && (
-            <div className="mb-2">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
               <BelegButton
                 holen={() => telechargerRecuCotisation(cotisation.id)}
                 dateiname={`beleg-${cotisation.reference_transaction ?? cotisation.id}.pdf`}
               />
+              {teile("bezahlt")}
             </div>
           )}
 
           <div className="flex flex-wrap items-center gap-1">
-            <select
-              aria-label={t("en_attente_paiement.changer_statut_label")}
-              value={nouveauStatut}
-              onChange={(e) => setNouveauStatut(e.target.value as StatutCotisation)}
-              disabled={!modifiable}
-              title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
-              className="rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
-            >
-              {STATUTS.map((statut) => (
-                <option key={statut} value={statut}>
-                  {t(`statut.${statut}`)}
-                </option>
-              ))}
-            </select>
-            <input
-              value={motif}
-              onChange={(e) => setMotif(e.target.value)}
-              placeholder={t("en_attente_paiement.motif_placeholder") ?? ""}
-              disabled={!modifiable}
-              title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
-              className="min-w-[8rem] rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
-            />
-            {/* Uniquement pertinent pour une transition vers "payee" (voir docstring
+            {/* Bestätigte Zahlungen ändern sich nur über „Zahlung korrigieren“. */}
+            {cotisation.statut !== "payee" && (
+              <>
+                <select
+                  aria-label={t("en_attente_paiement.changer_statut_label")}
+                  value={nouveauStatut}
+                  onChange={(e) => setNouveauStatut(e.target.value as StatutCotisation)}
+                  disabled={!modifiable}
+                  title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                  className="rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
+                >
+                  {STATUTS.map((statut) => (
+                    <option key={statut} value={statut}>
+                      {t(`statut.${statut}`)}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={motif}
+                  onChange={(e) => setMotif(e.target.value)}
+                  placeholder={t("en_attente_paiement.motif_placeholder") ?? ""}
+                  disabled={!modifiable}
+                  title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                  className="min-w-[8rem] rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
+                />
+                {/* Uniquement pertinent pour une transition vers "payee" (voir docstring
                 ChangerStatutCotisationPayload/CotisationViewSet.changer_statut, qui ignore ce
                 champ pour toute autre transition) — masqué sinon pour ne pas suggérer un effet
                 qui n'existe pas. */}
-            {nouveauStatut === "payee" && (
-              <input
-                type="date"
-                aria-label={t("en_attente_paiement.date_paiement_label")}
-                value={dateChangementStatut}
-                onChange={(e) => setDateChangementStatut(e.target.value)}
-                max={heuteIso()}
-                disabled={!modifiable}
-                title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
-                className="rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
-              />
+                {nouveauStatut === "payee" && (
+                  <input
+                    type="date"
+                    aria-label={t("en_attente_paiement.date_paiement_label")}
+                    value={dateChangementStatut}
+                    onChange={(e) => setDateChangementStatut(e.target.value)}
+                    max={heuteIso()}
+                    disabled={!modifiable}
+                    title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                    className="rounded-cid border border-text-tertiary/30 px-2 py-1 text-xs disabled:opacity-30"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={appliquerChangementStatut}
+                  disabled={
+                    changerStatutMutation.isPending ||
+                    nouveauStatut === cotisation.statut ||
+                    !modifiable
+                  }
+                  title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
+                  className="rounded-cid border border-ca px-2 py-1 text-xs font-medium text-ca hover:bg-cal disabled:opacity-40"
+                >
+                  {changerStatutMutation.isPending
+                    ? t("en_attente_paiement.en_cours")
+                    : t("en_attente_paiement.changer_statut")}
+                </button>
+              </>
             )}
-            <button
-              type="button"
-              onClick={appliquerChangementStatut}
-              disabled={
-                changerStatutMutation.isPending ||
-                nouveauStatut === cotisation.statut ||
-                !modifiable
-              }
-              title={!modifiable ? (t("common:acces.lecture_seule_tooltip") ?? "") : ""}
-              className="rounded-cid border border-ca px-2 py-1 text-xs font-medium text-ca hover:bg-cal disabled:opacity-40"
-            >
-              {changerStatutMutation.isPending
-                ? t("en_attente_paiement.en_cours")
-                : t("en_attente_paiement.changer_statut")}
-            </button>
             <button
               type="button"
               onClick={() => setHistoriqueOuvert((v) => !v)}

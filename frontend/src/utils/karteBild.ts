@@ -25,8 +25,6 @@ export interface KartenBildDaten {
     mitgliedSeit: string;
     gueltigBis: string;
     rueckseite: string;
-    /** Fertiger Text „+ 3 weitere Vorteile“ je Anzahl. */
-    mehr: (anzahl: number) => string;
   };
 }
 
@@ -34,7 +32,6 @@ export interface KartenBildDaten {
 const BREITE = 1080;
 const HOEHE = Math.round(BREITE / 1.586);
 const RAND = 48;
-const MAX_VORTEILE = 5;
 const SCHRIFT = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 /** Dateiname aus dem Namen : nur Buchstaben, Ziffern und Bindestriche. */
@@ -96,12 +93,12 @@ function text(
   else ctx.fillText(inhalt, x, y);
 }
 
-function kartenflaeche(ctx: CanvasRenderingContext2D, oy: number, stilKey: string) {
+function kartenflaeche(ctx: CanvasRenderingContext2D, oy: number, stilKey: string, hoehe = HOEHE) {
   const s = STILE[kartenStilOderStandard(stilKey)];
-  const l = verlaufLinie(BREITE, HOEHE);
+  const l = verlaufLinie(BREITE, hoehe);
   const verlauf = ctx.createLinearGradient(l.x0, oy + l.y0, l.x1, oy + l.y1);
   for (const stopp of verlaufStopps(s.fond)) verlauf.addColorStop(stopp.position, stopp.farbe);
-  rundesRechteck(ctx, 0, oy, BREITE, HOEHE, 44);
+  rundesRechteck(ctx, 0, oy, BREITE, hoehe, 44);
   ctx.fillStyle = verlauf;
   ctx.fill();
   ctx.lineWidth = 3;
@@ -203,13 +200,70 @@ function zeichneVorderseite(
   }
 }
 
+/** Bricht einen Text an Wortgrenzen um ; ein zu langes Wort wird geteilt. */
+export function umbrechen(
+  inhalt: string,
+  maxBreite: number,
+  messen: (t: string) => number,
+): string[] {
+  const zeilen: string[] = [];
+  let zeile = "";
+  for (let wort of inhalt.split(/\s+/).filter(Boolean)) {
+    if (messen(zeile ? `${zeile} ${wort}` : wort) <= maxBreite) {
+      zeile = zeile ? `${zeile} ${wort}` : wort;
+      continue;
+    }
+    if (zeile) zeilen.push(zeile);
+    while (wort.length > 1 && messen(wort) > maxBreite) {
+      let n = wort.length - 1;
+      while (n > 1 && messen(wort.slice(0, n)) > maxBreite) n -= 1;
+      zeilen.push(wort.slice(0, n));
+      wort = wort.slice(n);
+    }
+    zeile = wort;
+  }
+  if (zeile) zeilen.push(zeile);
+  return zeilen;
+}
+
+const LISTE_OBEN = RAND + 80;
+const LISTE_UNTEN = RAND + 60;
+const QR_GROESSE = 260;
+
+/** Alle Vorteile ungekürzt : erst kleinere Schrift, reicht das nicht, wird die Rückseite höher. */
+function planeListe(ctx: CanvasRenderingContext2D, d: KartenBildDaten, mitQr: boolean) {
+  const breite = BREITE - 2 * (RAND + 12) - (mitQr ? QR_GROESSE + 40 : 0);
+  const platz = HOEHE - LISTE_OBEN - LISTE_UNTEN;
+  for (let groesse = 32; ; groesse -= 2) {
+    ctx.font = `400 ${groesse}px ${SCHRIFT}`;
+    const einzug = groesse * 1.9;
+    const eintraege = d.vorteile.map((v) => ({
+      icone: v.icone,
+      zeilen: umbrechen(vorteilText(v), breite - einzug, (t) => ctx.measureText(t).width),
+    }));
+    const zeile = groesse * 1.25;
+    const luecke = groesse * 0.45;
+    const hoehe = eintraege.reduce((h, e) => h + e.zeilen.length * zeile + luecke, 0);
+    if (hoehe <= platz || groesse <= 30)
+      return {
+        groesse,
+        einzug,
+        zeile,
+        luecke,
+        eintraege,
+        karte: Math.max(HOEHE, Math.ceil(HOEHE + hoehe - platz)),
+      };
+  }
+}
+
 function zeichneRueckseite(
   ctx: CanvasRenderingContext2D,
   oy: number,
   d: KartenBildDaten,
   qr: HTMLImageElement | null,
+  plan: ReturnType<typeof planeListe>,
 ) {
-  const s = kartenflaeche(ctx, oy, String(d.stil ?? ""));
+  const s = kartenflaeche(ctx, oy, String(d.stil ?? ""), plan.karte);
   const links = RAND + 12;
   const rechts = BREITE - RAND - 12;
 
@@ -226,45 +280,36 @@ function zeichneRueckseite(
     ausrichtung: "right",
   });
 
-  const qrGroesse = 260;
-  const listeBreite = qr ? rechts - links - qrGroesse - 40 : rechts - links;
-  let y = oy + RAND + 120;
-  for (const v of d.vorteile.slice(0, MAX_VORTEILE)) {
+  let y = oy + LISTE_OBEN + plan.groesse;
+  for (const e of plan.eintraege) {
     ctx.save();
-    ctx.translate(links, y - 26);
-    ctx.scale(1.7, 1.7);
+    ctx.translate(links, y - plan.groesse * 0.95);
+    ctx.scale(plan.groesse / 19, plan.groesse / 19);
     ctx.strokeStyle = s.text;
     ctx.lineWidth = 1.8;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.stroke(new Path2D(symbolPfad(v.icone)));
+    ctx.stroke(new Path2D(symbolPfad(e.icone)));
     ctx.restore();
-    text(ctx, vorteilText(v), links + 62, y, {
-      groesse: 32,
-      farbe: s.text,
-      maxBreite: listeBreite - 62,
-    });
-    y += 54;
-  }
-  if (d.vorteile.length > MAX_VORTEILE) {
-    text(ctx, d.texte.mehr(d.vorteile.length - MAX_VORTEILE), links, y, {
-      groesse: 26,
-      farbe: s.gedaempft,
-    });
+    for (const zeile of e.zeilen) {
+      text(ctx, zeile, links + plan.einzug, y, { groesse: plan.groesse, farbe: s.text });
+      y += plan.zeile;
+    }
+    y += plan.luecke;
   }
 
   if (qr) {
-    const qx = rechts - qrGroesse;
-    const qy = oy + HOEHE - RAND - 12 - qrGroesse;
-    rundesRechteck(ctx, qx - 14, qy - 14, qrGroesse + 28, qrGroesse + 28, 22);
+    const qx = rechts - QR_GROESSE;
+    const qy = oy + plan.karte - RAND - 12 - QR_GROESSE;
+    rundesRechteck(ctx, qx - 14, qy - 14, QR_GROESSE + 28, QR_GROESSE + 28, 22);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.imageSmoothingEnabled = false; // QR-Module scharf halten
-    ctx.drawImage(qr, qx, qy, qrGroesse, qrGroesse);
+    ctx.drawImage(qr, qx, qy, QR_GROESSE, QR_GROESSE);
     ctx.imageSmoothingEnabled = true;
   }
   if (d.mitgliedsnummer) {
-    text(ctx, d.mitgliedsnummer, links, oy + HOEHE - RAND - 12, {
+    text(ctx, d.mitgliedsnummer, links, oy + plan.karte - RAND - 12, {
       groesse: 28,
       farbe: s.gedaempft,
       mono: true,
@@ -282,17 +327,18 @@ export async function erzeugeKartenBild(d: KartenBildDaten): Promise<Blob> {
 
   const abstand = 56;
   const canvas = document.createElement("canvas");
-  canvas.width = BREITE + 2 * abstand;
-  canvas.height = 2 * HOEHE + 3 * abstand;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nicht verfügbar");
+  const plan = planeListe(ctx, d, !!qr);
+  canvas.width = BREITE + 2 * abstand;
+  canvas.height = HOEHE + plan.karte + 3 * abstand;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
   ctx.translate(abstand, abstand);
   zeichneVorderseite(ctx, 0, d, logo);
-  zeichneRueckseite(ctx, HOEHE + abstand, d, qr);
+  zeichneRueckseite(ctx, HOEHE + abstand, d, qr, plan);
   ctx.restore();
 
   return new Promise((ok, fehler) =>

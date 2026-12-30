@@ -253,6 +253,10 @@
       "titel": "Sicherheit im Blick",
       "text": "Hier siehst du, ob alles in Ordnung ist, und was als Nächstes zu tun ist."
     },
+    "zahlungskorrekturen": {
+      "titel": "Zahlungskorrekturen",
+      "text": "Hier genehmigst du Änderungen an bestätigten Zahlungen. Du siehst vorher, was dadurch zurückgenommen wird."
+    },
     "zahlungsverbindungen": {
       "titel": "Zahlungsverbindungen",
       "text": "Hier stehen Bankkonto und PayPal des Vereins. Ändern kann sie nur der App-Administrator."

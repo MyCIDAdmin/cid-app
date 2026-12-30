@@ -951,6 +951,47 @@
       }
     ]
   },
+  "zahlungskorrekturen": {
+    "titre": "Corrections de paiement",
+    "intro": "Vérifier et approuver les modifications de paiements confirmés.",
+    "schritte": [
+      "Lire la demande et le motif.",
+      "Voir ce qui sera retiré et ce qui reste en place.",
+      "Approuver, ou refuser avec un motif. Vos propres demandes sont approuvées par une autre personne."
+    ],
+    "workflows": [
+      {
+        "id": "KORR-01",
+        "rollen": ["dir_financier", "bureau_admin", "super_admin"],
+        "titre": "Corriger un paiement confirmé",
+        "wann": "Un paiement a été confirmé, mais l'argent n'a pas été reçu, ou seulement en partie.",
+        "vorher": "Deux personnes habilitées : une demande, une autre approuve.",
+        "schritte": [
+          "Dans « Paiements », ouvrir l'onglet « Payé » et cliquer sur « Corriger le paiement ».",
+          "Choisir le type de correction, saisir le montant réellement reçu et le motif.",
+          "Cliquer sur « Envoyer pour approbation ».",
+          "La seconde personne ouvre « Corrections de paiement », vérifie la liste et clique sur « Approuver »."
+        ],
+        "erwartet": [
+          "La fenêtre « Corriger le paiement » s'ouvre.",
+          "Sous « Sera retiré » figure ce qui dépend du paiement.",
+          "Le paiement affiche « Correction en attente ». Rien n'a encore changé.",
+          "Le paiement est de nouveau en attente et le membre reçoit un e-mail."
+        ],
+        "danach": "Si l'argent arrive plus tard, confirmez le paiement comme d'habitude. L'adhésion, l'inscription ou la commande redevient valable.",
+        "fehler": [
+          {
+            "problem": "Votre propre correction doit être approuvée par une autre personne.",
+            "loesung": "Demandez à une autre personne des finances ou du bureau."
+          },
+          {
+            "problem": "Le paiement a changé depuis la demande.",
+            "loesung": "Refusez la demande et créez-en une nouvelle."
+          }
+        ]
+      }
+    ]
+  },
   "zahlungsverbindungen": {
     "titre": "Coordonnées de paiement",
     "intro": "Consulter et modifier le compte bancaire et PayPal de l'association.",

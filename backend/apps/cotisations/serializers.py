@@ -21,6 +21,7 @@ from .models import (
     article_catalogue_fixe_actif,
     montant_catalogue,
 )
+from .teilfelder import TeilzahlungsFelder
 
 
 def _valider_date_paiement_non_future(value):
@@ -143,7 +144,9 @@ AKTIONS_FELDER = (
 )
 
 
-class CotisationSerializer(serializers.ModelSerializer):
+class CotisationSerializer(TeilzahlungsFelder, serializers.ModelSerializer):
+    teil_quelle = "cotisation"
+
     class Meta:
         model = Cotisation
         fields = [
@@ -160,6 +163,8 @@ class CotisationSerializer(serializers.ModelSerializer):
             "annee",
             "saisie_par",
             "date_paiement",
+            "teil_bezahlt",
+            "korrektur_offen",
             "created_at",
             "updated_at",
         ]

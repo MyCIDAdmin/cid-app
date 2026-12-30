@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.communaute.validators import valider_et_reencoder_photo
+from apps.cotisations.teilfelder import TeilzahlungsFelder
 from apps.membres.models import Membre
 from apps.uebersetzung.serializers import UebersetzungenField
 
@@ -478,10 +479,14 @@ class RetourLotSerializer(serializers.Serializer):
         return attrs
 
 
-class CommandeSerializer(serializers.ModelSerializer):
+class CommandeSerializer(TeilzahlungsFelder, serializers.ModelSerializer):
+    teil_quelle = "commande"
+
     lignes = LigneCommandeSerializer(many=True, read_only=True)
     retours = RetourSerializer(many=True, read_only=True)
     montant_du = serializers.DecimalField(max_digits=8, decimal_places=2, read_only=True)
+    #: Zahlung noch zu bestätigen (auch bei verschickten, wieder geöffneten Bestellungen).
+    zahlung_offen = serializers.SerializerMethodField()
 
     class Meta:
         model = Commande
@@ -502,6 +507,9 @@ class CommandeSerializer(serializers.ModelSerializer):
             "statut",
             "mode_paiement",
             "date_paiement_confirme",
+            "zahlung_offen",
+            "teil_bezahlt",
+            "korrektur_offen",
             "paiement_confirme_par",
             "reference_paiement",
             "zahlung_bis",
@@ -514,6 +522,15 @@ class CommandeSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
+
+    def get_zahlung_offen(self, commande) -> bool:
+        from .zahlungen import VERSCHICKT, zahlung_offen
+
+        if commande.date_paiement_confirme:
+            return False
+        if commande.statut in VERSCHICKT:
+            return zahlung_offen(commande)
+        return commande.statut == StatutCommande.EN_ATTENTE
 
 
 class ConfirmerPaiementCommandeSerializer(serializers.Serializer):

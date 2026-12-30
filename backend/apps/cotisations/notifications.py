@@ -72,7 +72,14 @@ def notifier_paiement_confirme(cotisation: Cotisation) -> None:
     marquer_payee ou par le webhook PSP), en plus de l'email/reçu déjà envoyé par ces mêmes
     points d'entrée."""
     from .auftragsmails import beleg_nach_zahlung
+    from .teilzahlungen import rest_ausgleichen
 
+    rest_ausgleichen(
+        "cotisation",
+        cotisation,
+        datum=timezone.localtime(cotisation.date_paiement).date(),
+        mode=cotisation.mode_paiement,
+    )
     beleg_nach_zahlung(cotisation)
     user = getattr(cotisation.membre, "user", None)
     notifier(
@@ -111,6 +118,9 @@ def notifier_paiement_confirme(cotisation: Cotisation) -> None:
         from apps.adhesions.antraege import nach_zahlung
 
         nach_zahlung(cotisation)
+        from .ruecknahme import wiederherstellen
+
+        wiederherstellen(cotisation)
         if not souscriptions and cotisation.mitgliedschafts_antraege.exists():
             return  # reine Zusatzzahlung, die eigene Mitgliedschaft war schon aktiv
         # Demande utilisateur du 2026-10-05 (point 4) : adhésion approuvée ET payée -> le compte

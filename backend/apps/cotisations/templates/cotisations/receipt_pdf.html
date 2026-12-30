@@ -180,6 +180,17 @@
         </tbody>
     </table>
 
+    {% if teilzahlungen %}
+    <table class="receipt">
+        <thead><tr><th>Bezahlt in Teilen</th><th class="num">Betrag</th></tr></thead>
+        <tbody>
+            {% for datum, betrag in teilzahlungen %}
+            <tr><td>{{ datum }}</td><td class="num">{{ betrag }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
     <table class="totals">
         <tr>
             <td>{{ t.montant_ht }}</td>

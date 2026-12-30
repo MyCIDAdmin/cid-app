@@ -177,6 +177,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
     "/admin/finances",
     "/cotisations/en-attente",
     "/cotisations/relances",
+    "/admin/zahlungskorrekturen",
     "/admin/zahlungsverbindungen",
     "/admin/articles-cotisation",
     "/stats",
@@ -438,6 +439,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: IconBellRinging,
     group: "administration",
     pageSlug: "page_cotisations_relances", // seuil de départ : Directeur Financier
+  },
+  {
+    to: "/admin/zahlungskorrekturen",
+    labelKey: "nav.zahlungskorrekturen",
+    icon: IconClockDollar,
+    group: "administration",
+    pageSlug: "page_zahlungskorrekturen", // Startwert : Bureau Admin
   },
   // Bank- und PayPal-Daten : ohne Matrix (Zahlungen ließen sich sonst umleiten), Lesen ab
   // Finanzdirektor, Ändern nur App-Administrator.

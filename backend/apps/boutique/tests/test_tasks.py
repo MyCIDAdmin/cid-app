@@ -16,6 +16,7 @@ from apps.boutique.tasks import (
     envoyer_email_commande_annulee,
     envoyer_email_commande_confirmee,
     envoyer_email_commande_expediee,
+    envoyer_email_commande_statut,
 )
 from apps.boutique.tests.factories import BonAchatFactory, CommandeFactory
 from apps.membres.tests.factories import MembreFactory
@@ -198,3 +199,22 @@ def test_envoyer_email_bon_achat_code_sans_compte_utilisateur_ne_leve_pas(mailou
 def test_envoyer_email_bon_achat_code_bon_introuvable_ne_leve_pas(mailoutbox):
     envoyer_email_bon_achat_code("00000000-0000-0000-0000-000000000000")
     assert len(mailoutbox) == 0
+
+
+@pytest.mark.parametrize(
+    ("statut", "de", "fr"),
+    [
+        (StatutCommande.EN_PREPARATION, "wird vorbereitet", "en préparation"),
+        (StatutCommande.LIVREE, "wurde zugestellt", "livrée"),
+        (StatutCommande.REMBOURSEE, "wurde erstattet", "remboursée"),
+    ],
+)
+def test_statusmails(mailoutbox, statut, de, fr):
+    commande = CommandeFactory(membre=_membre_avec_compte(), statut=statut)
+    envoyer_email_commande_statut(str(commande.id), statut)
+    assert de in mailoutbox[0].subject and fr in mailoutbox[0].subject
+    # Inzwischen geändert : keine veraltete Mail mehr.
+    commande.statut = StatutCommande.ANNULEE
+    commande.save()
+    envoyer_email_commande_statut(str(commande.id), statut)
+    assert len(mailoutbox) == 1

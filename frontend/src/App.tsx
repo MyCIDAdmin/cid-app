@@ -18,6 +18,7 @@ import GestionRolesPage from "./pages/admin/GestionRolesPage";
 import PartnerDetailPage from "./pages/admin/PartnerDetailPage";
 import InscriptionsEnAttentePage from "./pages/admin/InscriptionsEnAttentePage";
 import ParametresNotificationPage from "./pages/admin/ParametresNotificationPage";
+import ZahlungskorrekturenPage from "./pages/admin/ZahlungskorrekturenPage";
 import ZahlungsverbindungPage from "./pages/admin/ZahlungsverbindungPage";
 import ZentraleEinstellungenPage from "./pages/admin/ZentraleEinstellungenPage";
 import AdminCampagnesPage from "./pages/adhesions/AdminCampagnesPage";
@@ -309,6 +310,14 @@ export default function App() {
             element={
               <RequireRole minRoleLevel={ROLE_LEVELS.dir_financier}>
                 <AdminDatenschutzPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/zahlungskorrekturen"
+            element={
+              <RequireRole pageSlug="page_zahlungskorrekturen">
+                <ZahlungskorrekturenPage />
               </RequireRole>
             }
           />
