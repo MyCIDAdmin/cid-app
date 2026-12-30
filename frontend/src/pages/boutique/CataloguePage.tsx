@@ -78,7 +78,6 @@ function labelVariante(variante: VarianteProduit): string {
  */
 function labelRegleReduction(
   regle: RegleReduction,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: TFunction<"boutique">,
 ): string {
   return regle.type_reduction === "pourcentage"

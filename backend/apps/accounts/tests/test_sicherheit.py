@@ -177,5 +177,6 @@ def test_schluesselwechsel(monkeypatch):
     monkeypatch.setattr(befehl, MultiFernet([neu, alt]))
     call_command("felder_neu_verschluesseln")
     with connection.cursor() as c:
-        c.execute(f"SELECT cin FROM {m._meta.db_table} WHERE id = %s", [m.pk])
+        pk = m._meta.pk.get_db_prep_value(m.pk, connection)  # SQLite kennt keine UUID
+        c.execute(f"SELECT cin FROM {m._meta.db_table} WHERE id = %s", [pk])
         assert neu.decrypt(c.fetchone()[0].encode()) == b"12345678"
