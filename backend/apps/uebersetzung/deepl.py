@@ -21,14 +21,20 @@ def _basis_url() -> str:
     return "https://api-free.deepl.com" if schluessel.endswith(":fx") else "https://api.deepl.com"
 
 
-def uebersetzen(text: str, ziel: str, *, html: bool = False):
+def uebersetzen(text: str, ziel: str, *, html: bool = False, quelle: str = "", kontext: str = ""):
     """Übersetzt `text` nach `ziel` (de/fr/ar). Liefert (übersetzter Text, erkannte
-    Quellsprache klein) oder None bei Fehler/inaktivem Dienst."""
+    Quellsprache klein) oder None bei Fehler/inaktivem Dienst. Bei einzelnen Wörtern rät DeepL die
+    Sprache oft falsch : dort `quelle` angeben, `kontext` hilft bei mehrdeutigen Wörtern (er wird
+    selbst nicht übersetzt)."""
     if not ist_aktiv() or not text.strip() or ziel not in ZIEL:
         return None
     daten = {"text": [text], "target_lang": ZIEL[ziel]}
     if html:
         daten["tag_handling"] = "html"
+    if quelle in ZIEL:
+        daten["source_lang"] = ZIEL[quelle]
+    if kontext:
+        daten["context"] = kontext
     try:
         antwort = requests.post(
             f"{_basis_url()}/v2/translate",

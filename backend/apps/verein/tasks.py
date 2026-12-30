@@ -28,11 +28,12 @@ def uebersetze_knoten_task(knoten_id: str) -> bool:
         return False
     neu = {}
     if not k.titel_fr:
-        ergebnis = deepl.uebersetzen(k.titel_de, "fr")
+        kontext = "Amt oder Bereich im Organigramm eines Vereins. " + "; ".join(k.aufgaben_de)
+        ergebnis = deepl.uebersetzen(k.titel_de, "fr", quelle="de", kontext=kontext)
         if ergebnis:
             neu["titel_fr"] = ergebnis[0][:100]
     if k.aufgaben_de and not k.aufgaben_fr:
-        ergebnisse = [deepl.uebersetzen(a, "fr") for a in k.aufgaben_de]
+        ergebnisse = [deepl.uebersetzen(a, "fr", quelle="de") for a in k.aufgaben_de]
         if all(ergebnisse):
             neu["aufgaben_fr"] = [e[0][:200] for e in ergebnisse]
     # Nur schreiben, wenn der deutsche Text inzwischen nicht geändert wurde.
