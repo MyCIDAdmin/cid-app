@@ -12,6 +12,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from . import bestaetigungen
 from .models import (
     Cotisation,
     HinweisQuelle,
@@ -98,6 +99,7 @@ def bestaetige_cotisation(c: Cotisation, *, datum=None, mode="", von=None, motif
         motif=motif,
         modifie_par=getattr(von, "membre", None),
     )
+    bestaetigungen.merken(HinweisQuelle.COTISATION, c.pk, von)
     notifier_paiement_confirme(c)
 
 

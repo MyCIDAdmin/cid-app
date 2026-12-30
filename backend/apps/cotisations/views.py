@@ -70,7 +70,7 @@ from apps.rbac.models import NiveauAcces
 from apps.rbac.permissions import module_access_permission
 from apps.rbac.services import has_admin_page_access
 
-from . import teilzahlungen
+from . import bestaetigungen, teilzahlungen
 from .auftragsmails import bestaetige_auftrag
 from .exports import construire_classeur_cotisations, construire_classeur_teilnehmer
 from .filters import CotisationFilter
@@ -172,6 +172,7 @@ class CotisationViewSet(ModelViewSet):
             # en_attente existant. Aucun effet si la transaction saisie reste en_attente/echouee
             # (ex. virement SEPA annoncé mais pas encore reçu, comportement inchangé).
             if cotisation.statut == StatutCotisation.PAYEE:
+                bestaetigungen.merken("cotisation", cotisation.pk, self.request.user)
                 _notifier_paiement_confirme(cotisation)
             else:
                 bestaetige_auftrag(cotisation)
@@ -280,6 +281,7 @@ class CotisationViewSet(ModelViewSet):
             nouveau_statut=StatutCotisation.PAYEE,
             modifie_par=getattr(request.user, "membre", None),
         )
+        bestaetigungen.merken("cotisation", cotisation.pk, request.user)
         _notifier_paiement_confirme(cotisation)
 
         return Response(CotisationSerializer(cotisation).data)
@@ -359,6 +361,7 @@ class CotisationViewSet(ModelViewSet):
             modifie_par=getattr(request.user, "membre", None),
         )
         if nouveau_statut == StatutCotisation.PAYEE:
+            bestaetigungen.merken("cotisation", cotisation.pk, request.user)
             _notifier_paiement_confirme(cotisation)
 
         return Response(CotisationSerializer(cotisation).data)

@@ -168,6 +168,7 @@ def test_registrierung_verlangt_pruefung_und_verbraucht_sie(settings, monkeypatc
         "email": "neu@example.de",
         "password": PW,
         "consentement_rgpd": True,
+        "volljaehrig": True,
         "langue_preferee": "de",
         "prenom": "Neu",
         "nom": "Mensch",

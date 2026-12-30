@@ -571,7 +571,8 @@
       "offen": "Wartet",
       "genehmigt": "Genehmigt",
       "abgelehnt": "Abgelehnt",
-      "zurueckgezogen": "Zurückgezogen"
+      "zurueckgezogen": "Zurückgezogen",
+      "sofort": "Selbst zurückgesetzt"
     },
     "beantragt_von": "Beantragt von {{name}} am {{datum}}",
     "entschieden_von": "Entschieden von {{name}} am {{datum}}",
@@ -587,6 +588,10 @@
     "seite_text": "Prüfe Änderungen an bestätigten Zahlungen. Deine eigenen Anträge genehmigt immer eine andere Person.",
     "offene": "Warten auf Genehmigung",
     "keine_offen": "Zurzeit wartet keine Korrektur.",
-    "entschiedene": "Schon entschieden"
+    "entschiedene": "Schon entschieden",
+    "knopf_sofort": "Bestätigung zurücknehmen",
+    "erklaerung_sofort": "Du hast diese Zahlung selbst in den letzten 24 Stunden bestätigt. Zurücksetzen gilt deshalb sofort, ohne zweite Person. Finanzen und Admins werden informiert.",
+    "sofort_senden": "Jetzt zurücksetzen",
+    "sofort_fertig": "Erledigt. Die Zahlung steht wieder auf „Ausstehend“, das Mitglied bekommt eine E-Mail."
   }
 }

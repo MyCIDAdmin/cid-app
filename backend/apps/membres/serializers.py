@@ -11,6 +11,7 @@ MembreAdmin.cin_masque).
 
 from rest_framework import serializers
 
+from apps.accounts import alter
 from apps.communaute.validators import valider_et_reencoder_photo
 from apps.rbac.models import NiveauAcces
 from apps.rbac.services import has_admin_page_access
@@ -132,6 +133,19 @@ class MembreSerializer(serializers.ModelSerializer):
             ):
                 for champ in self._CHAMPS_ADMINISTRATIFS:
                     self.fields[champ].read_only = True
+
+    def validate_date_naissance(self, value):
+        """Das eigene Datum darf niemand auf unter 18 setzen (Zugang ab 18, accounts.alter). Das
+        Büro darf Minderjährige weiter berichtigen."""
+        request = self.context.get("request")
+        if (
+            self.instance is not None
+            and request is not None
+            and self.instance.user_id == request.user.pk
+            and value != self.instance.date_naissance
+        ):
+            return alter.volljaehrig(value)
+        return alter.plausibel(value)
 
     def validate_user(self, value):
         if value is None:

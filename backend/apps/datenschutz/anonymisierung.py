@@ -501,6 +501,7 @@ def _konto_leeren(user, mail) -> None:
     user.role = Role.MEMBRE
     user.is_active = user.is_staff = user.require_2fa = False
     user.ui_praeferenzen = {}
+    user.geburtsdatum = None
     user.last_known_ip = user.trusted_device_token = user.notes_securite = None
     user.last_successful_login = user.last_login = None
     user.save()

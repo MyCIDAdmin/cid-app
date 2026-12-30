@@ -156,6 +156,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     # sont gérés par django_otp ; ce champ sert à d'éventuels usages futurs) ---
     notes_securite = EncryptedCharField(max_length=500, null=True, blank=True)
 
+    # Zugang ab 18 (alter.py) : nur für Konten ohne Mitgliedsfiche, sonst gilt deren Datum.
+    geburtsdatum = models.DateField(null=True, blank=True)
+    volljaehrig_bestaetigt_am = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

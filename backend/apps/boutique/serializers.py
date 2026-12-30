@@ -510,6 +510,7 @@ class CommandeSerializer(TeilzahlungsFelder, serializers.ModelSerializer):
             "zahlung_offen",
             "teil_bezahlt",
             "korrektur_offen",
+            "sofort_ruecksetzbar",
             "paiement_confirme_par",
             "reference_paiement",
             "zahlung_bis",

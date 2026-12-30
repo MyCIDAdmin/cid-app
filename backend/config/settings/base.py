@@ -198,6 +198,8 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # --- Mensch-Prüfung bei der Registrierung (apps.accounts.mensch) : Notschalter ---
+# Zugang erst ab 18 (apps.accounts.alter) : Notschalter
+ALTERSPRUEFUNG = os.environ.get("ALTERSPRUEFUNG", "True") == "True"
 MENSCH_PRUEFUNG = os.environ.get("MENSCH_PRUEFUNG", "True") == "True"
 
 # --- django-axes : protection brute force (SCD §3.5) ---

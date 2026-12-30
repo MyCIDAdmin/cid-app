@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import magic
 from rest_framework import serializers
 
+from apps.accounts import alter
 from apps.communaute.validators import valider_et_reencoder_photo
 from apps.cotisations.teilzahlungen import rest as teilzahlungs_rest
 from apps.membres.models import Membre
@@ -361,6 +362,19 @@ class SouscriptionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+def _nur_erwachsene(membre) -> None:
+    """Eine eigene Mitgliedschaft gibt es ab 18 ; Kinder meldet ein Elternteil an."""
+    if membre.age < alter.MINDESTALTER:
+        raise serializers.ValidationError(
+            {
+                "offre": (
+                    "Unter 18 Jahren geht die Mitgliedschaft nur über das Konto eines Elternteils "
+                    "(„Meine Mitgliedschaft“ › „Mitgliedschaft erweitern“)."
+                )
+            }
+        )
+
+
 class SouscrireSerializer(serializers.Serializer):
     """Entrée de l'action souscrire — voir SouscriptionViewSet.souscrire pour le calcul serveur."""
 
@@ -398,6 +412,7 @@ class SouscrireSerializer(serializers.Serializer):
             )
 
         membre = self.context["membre"]
+        _nur_erwachsene(membre)
         if not offre.eligible_pour_age(membre.age):
             raise serializers.ValidationError(
                 {"offre": "Vous ne remplissez pas la condition d'âge de cette offre."}
@@ -440,6 +455,7 @@ class SouscrireEspecesSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"offre": "La campagne de cette offre n'est pas ouverte aux souscriptions."}
             )
+        _nur_erwachsene(membre)
         if not offre.eligible_pour_age(membre.age):
             raise serializers.ValidationError(
                 {"offre": "Ce membre ne remplit pas la condition d'âge de cette offre."}

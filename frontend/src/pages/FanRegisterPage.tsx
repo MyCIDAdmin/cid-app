@@ -18,6 +18,7 @@ import MenschFalle from "../components/auth/MenschFalle";
 import BrandLogo from "../components/ui/BrandLogo";
 import { useMensch } from "../hooks/useMensch";
 import { useFanOptionen } from "../hooks/useRegionen";
+import { istVolljaehrig } from "../utils/alter";
 import { extractApiErrorMessage } from "../utils/apiError";
 import { laenderName } from "../utils/laendernamen";
 
@@ -25,6 +26,7 @@ const schema = z
   .object({
     prenom: z.string().min(1),
     nom: z.string().min(1),
+    date_naissance: z.string().min(1).refine(istVolljaehrig, "unter_18"),
     email: z.string().min(1).email(),
     password: z.string().min(8),
     confirmPassword: z.string().min(1),
@@ -33,6 +35,7 @@ const schema = z
     land_de: z.string().optional(),
     standort: z.string().optional(),
     consentement_rgpd: z.literal(true),
+    volljaehrig: z.literal(true),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ["confirmPassword"],
@@ -91,6 +94,7 @@ export default function FanRegisterPage() {
     defaultValues: {
       prenom: "",
       nom: "",
+      date_naissance: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -99,6 +103,7 @@ export default function FanRegisterPage() {
       land_de: "",
       standort: "",
       consentement_rgpd: false as unknown as true,
+      volljaehrig: false as unknown as true,
     },
   });
   const {
@@ -127,6 +132,8 @@ export default function FanRegisterPage() {
         password: v.password,
         prenom: v.prenom,
         nom: v.nom,
+        date_naissance: v.date_naissance,
+        volljaehrig: true as const,
         langue_preferee: v.langue_preferee,
         pays: v.pays,
         land_de: imInland ? v.land_de || undefined : undefined,
@@ -241,6 +248,26 @@ export default function FanRegisterPage() {
               </Champ>
             </div>
             <Champ
+              label={t("register.date_naissance")}
+              id="date_naissance"
+              fehler={
+                errors.date_naissance &&
+                t(
+                  errors.date_naissance.message === "unter_18"
+                    ? "alter.registrierung_unter_18"
+                    : "register.error_champ_requis",
+                )
+              }
+            >
+              <input
+                id="date_naissance"
+                type="date"
+                autoComplete="bday"
+                {...register("date_naissance")}
+                className={feld}
+              />
+            </Champ>
+            <Champ
               label={t("register.email")}
               id="email"
               fehler={errors.email && t("register.error_champ_requis")}
@@ -331,6 +358,15 @@ export default function FanRegisterPage() {
             >
               {t("register.lire_datenschutzhinweis")}
             </button>
+            <label className="flex items-start gap-2 text-xs text-text-secondary">
+              <input type="checkbox" className="mt-0.5 accent-ca" {...register("volljaehrig")} />
+              {t("alter.bestaetigung")}
+            </label>
+            {errors.volljaehrig && (
+              <span className="block text-xs text-status-dangerText">
+                {t("alter.bestaetigung_fehlt")}
+              </span>
+            )}
             <label className="flex items-start gap-2 text-xs text-text-secondary">
               <input
                 type="checkbox"

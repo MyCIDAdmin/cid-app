@@ -858,6 +858,27 @@ class KorrekturStatus(models.TextChoices):
     ZURUECKGEZOGEN = "zurueckgezogen", _("Zurückgezogen")
 
 
+class Zahlungsbestaetigung(models.Model):
+    """Wer eine Zahlung wann von Hand bestätigt hat : diese Person darf sie 24 Stunden lang ohne
+    zweite Person zurücksetzen (korrekturen.py). Eine Zeile je Zahlung, die neueste zählt."""
+
+    quelle = models.CharField(max_length=20, choices=HinweisQuelle.choices)
+    objekt_id = models.UUIDField()
+    von = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="+")
+    am = models.DateTimeField()
+
+    class Meta:
+        db_table = "cotisations_bestaetigungen"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["quelle", "objekt_id"], name="eine_bestaetigung_je_zahlung"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.quelle} {self.objekt_id}"
+
+
 class Zahlungskorrektur(models.Model):
     """Korrektur einer schon bestätigten Zahlung nach dem Vier-Augen-Prinzip : eine Person
     beantragt mit Begründung, eine andere genehmigt. Ausgeführt wird erst bei der Genehmigung
@@ -896,6 +917,8 @@ class Zahlungskorrektur(models.Model):
     )
     entschieden_am = models.DateTimeField(null=True, blank=True)
     entscheidung_grund = models.CharField(max_length=500, blank=True)
+    # Eigene, versehentliche Bestätigung innerhalb von 24 Stunden : ohne zweite Person.
+    sofort = models.BooleanField(default=False)
 
     class Meta:
         db_table = "cotisations_korrekturen"

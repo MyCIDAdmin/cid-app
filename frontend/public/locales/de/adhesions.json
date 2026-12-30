@@ -85,7 +85,8 @@
     "vorschau_name": "Dein Name",
     "letzte_mitgliedschaft": "Deine letzte Mitgliedschaft",
     "basis_plus": "Alle Vorteile von {{name}}, dazu:",
-    "basis_alle": "Alle Vorteile von {{name}}"
+    "basis_alle": "Alle Vorteile von {{name}}",
+    "kind_hinweis": "Kinder haben kein eigenes Konto. Schließe zuerst deine eigene Mitgliedschaft ab, danach meldest du dein Kind unter „Mitgliedschaft erweitern“ an."
   },
   "historique": {
     "titre": "Mitgliedschaftsverlauf",

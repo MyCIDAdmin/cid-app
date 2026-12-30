@@ -61,6 +61,12 @@ async function refreshAccessToken(): Promise<string> {
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    const code = (error.response?.data as { code?: string } | undefined)?.code;
+    if (code === "alter_unter_18" || code === "alter_fehlt") {
+      const { user, setUser } = useAuthStore.getState();
+      const alter_status = code === "alter_fehlt" ? "fehlt" : "unter_18";
+      if (user && user.alter_status !== alter_status) setUser({ ...user, alter_status });
+    }
     const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     if (error.response?.status === 401 && original && !original._retry) {
       original._retry = true;

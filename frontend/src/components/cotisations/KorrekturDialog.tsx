@@ -5,7 +5,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useBeantrageKorrektur, useKorrekturVorschau } from "../../hooks/useZahlungskorrekturen";
+import {
+  useAllesNeu,
+  useBeantrageKorrektur,
+  useKorrekturVorschau,
+} from "../../hooks/useZahlungskorrekturen";
 import type { KorrekturAktion, ZahlungsZiel } from "../../types/zahlungskorrektur";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { heuteIso } from "../../utils/datum";
@@ -22,6 +26,8 @@ interface Props {
   betragAenderbar?: boolean;
   /** Nur diese eine Teilzahlung zurücknehmen. */
   teil?: { id: string; betrag: string };
+  /** Eigene Bestätigung der letzten 24 Stunden : Zurücksetzen gilt sofort. */
+  sofort?: boolean;
   onClose: () => void;
 }
 
@@ -32,6 +38,7 @@ export default function KorrekturDialog({
   modes,
   betragAenderbar = false,
   teil,
+  sofort = false,
   onClose,
 }: Props) {
   const { t } = useTranslation("cotisations");
@@ -47,9 +54,19 @@ export default function KorrekturDialog({
   const [neuMode, setNeuMode] = useState("");
   const [begruendung, setBegruendung] = useState("");
   const beantragen = useBeantrageKorrektur();
+  const allesNeu = useAllesNeu();
 
+  function schliessen() {
+    onClose();
+    if (beantragen.isSuccess) void allesNeu();
+  }
+
+  const giltSofort = sofort && aktion === "zuruecksetzen";
   const mitFolgen = aktion !== "angaben" && aktion !== "teilzahlung";
-  const vorschau = useKorrekturVorschau({ ...ziel, aktion, begruendung: "" }, mitFolgen);
+  const vorschau = useKorrekturVorschau(
+    { ...ziel, aktion, begruendung: "" },
+    mitFolgen && !beantragen.isSuccess,
+  );
 
   const erhaltenWert = erhalten.trim() ? betragLesen(erhalten) : "0";
   const neuBetragWert = neuBetrag.trim() ? betragLesen(neuBetrag) : "";
@@ -75,14 +92,20 @@ export default function KorrekturDialog({
   }
 
   return (
-    <ZahlungsFenster titel={t("korrektur.titel")} bezeichnung={bezeichnung} onClose={onClose}>
+    <ZahlungsFenster titel={t("korrektur.titel")} bezeichnung={bezeichnung} onClose={schliessen}>
       {beantragen.isSuccess ? (
         <p role="status" className="mt-3 text-sm text-text-primary">
-          {t("korrektur.beantragt")}
+          {t(
+            beantragen.data.status === "genehmigt"
+              ? "korrektur.sofort_fertig"
+              : "korrektur.beantragt",
+          )}
         </p>
       ) : (
         <>
-          <p className="mt-2 text-sm text-text-secondary">{t("korrektur.erklaerung")}</p>
+          <p className="mt-2 text-sm text-text-secondary">
+            {t(giltSofort ? "korrektur.erklaerung_sofort" : "korrektur.erklaerung")}
+          </p>
           {teil ? (
             <p className="mt-3 text-sm font-semibold text-text-primary">
               {t("korrektur.aktion.teilzahlung")}: {euro(teil.betrag)}
@@ -202,7 +225,7 @@ export default function KorrekturDialog({
       <div className="mt-4 flex justify-end gap-2">
         <button
           type="button"
-          onClick={onClose}
+          onClick={schliessen}
           className="rounded-cid border border-text-tertiary/30 px-3 py-2 text-sm text-text-secondary hover:bg-bg-tertiary"
         >
           {t(beantragen.isSuccess ? "zahlungshinweis.schliessen" : "zahlungshinweis.abbrechen")}
@@ -214,7 +237,7 @@ export default function KorrekturDialog({
             onClick={senden}
             className="rounded-cid bg-ca px-3 py-2 text-sm font-medium text-white hover:bg-cad disabled:opacity-50"
           >
-            {t("korrektur.beantragen")}
+            {t(giltSofort ? "korrektur.sofort_senden" : "korrektur.beantragen")}
           </button>
         )}
       </div>

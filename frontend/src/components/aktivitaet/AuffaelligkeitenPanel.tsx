@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuffaelligkeiten, useAuffaelligkeitErledigen } from "../../hooks/useAktivitaet";
 import type { AuffaelligkeitStatus, JournalFilter } from "../../types/aktivitaet";
+import AlterListe from "./AlterListe";
 import SperrenListe from "./SperrenListe";
 import { textIn, zeitpunkt } from "../../utils/aktivitaet";
 
@@ -30,6 +31,7 @@ export default function AuffaelligkeitenPanel({
   return (
     <div className="space-y-3">
       <SperrenListe />
+      <AlterListe />
       <p className="text-xs text-text-tertiary">{t("auffaelligkeiten.hinweis")}</p>
       <div className="flex gap-2">
         {STATUS.map((s) => (

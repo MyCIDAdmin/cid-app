@@ -68,6 +68,7 @@ BLEIBT = set(
     """
 adhesions.CampagneAdhesion.created_by
 cotisations.Teilzahlung.erfasst_von
+cotisations.Zahlungsbestaetigung.von
 cotisations.Zahlungskorrektur.beantragt_von
 cotisations.Zahlungskorrektur.entschieden_von
 adhesions.JustificatifRabais.valide_par

@@ -217,6 +217,7 @@ function CotisationGestionRow({
         betrag={cotisation.montant}
         teilBezahlt={cotisation.teil_bezahlt}
         korrekturOffen={cotisation.korrektur_offen}
+        sofort={cotisation.sofort_ruecksetzbar}
         zustand={zustand}
         modes={MODES_PAIEMENT.map((m) => ({
           wert: m,

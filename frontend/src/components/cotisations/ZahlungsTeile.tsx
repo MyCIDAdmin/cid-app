@@ -21,6 +21,8 @@ interface Props extends ZahlungsZiel {
   betrag: string;
   teilBezahlt?: string;
   korrekturOffen?: boolean;
+  /** Selbst vor weniger als 24 Stunden bestätigt. */
+  sofort?: boolean;
   zustand: "offen" | "bezahlt";
   modes: { wert: string; label: string }[];
   modeStart: string;
@@ -82,6 +84,7 @@ export default function ZahlungsTeile({
   betrag,
   teilBezahlt,
   korrekturOffen,
+  sofort,
   zustand,
   modes,
   modeStart,
@@ -114,7 +117,7 @@ export default function ZahlungsTeile({
       )}
       {zustand === "bezahlt" && !korrekturOffen && (
         <button type="button" onClick={() => setFenster("korrektur")} className={KNOPF}>
-          {t("korrektur.knopf")}
+          {t(sofort ? "korrektur.knopf_sofort" : "korrektur.knopf")}
         </button>
       )}
       {fenster === "teil" && (
@@ -144,6 +147,7 @@ export default function ZahlungsTeile({
           modes={modes}
           betragAenderbar={betragAenderbar}
           teil={teil ?? undefined}
+          sofort={sofort}
           onClose={zu}
         />
       )}

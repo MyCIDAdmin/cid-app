@@ -1,11 +1,12 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 
 from apps.membres.models import Bundesland, Membre, Pays, Sexe, StatutMembre
 
-from . import services
+from . import alter, services
 from .models import Role
 
 User = get_user_model()
@@ -84,6 +85,8 @@ class UserSerializer(serializers.ModelSerializer):
     nom = serializers.SerializerMethodField()
     statut_membre = serializers.SerializerMethodField()
     ist_fan = serializers.SerializerMethodField()
+    # ok | fehlt | unter_18 (alter.py) : die App zeigt sonst nur die Altersseite.
+    alter_status = serializers.SerializerMethodField()
     ui_praeferenzen = serializers.JSONField(required=False)
 
     def validate_ui_praeferenzen(self, value):
@@ -121,6 +124,7 @@ class UserSerializer(serializers.ModelSerializer):
             "nom",
             "statut_membre",
             "ist_fan",
+            "alter_status",
         ]
         # `email` ist schreibgeschützt (2026-10-07, Sicherheitsprüfung) : sonst genügt ein
         # gestohlenes Access-Token, um per PATCH /auth/me/ die Login-/Reset-Adresse umzubiegen.
@@ -146,6 +150,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_statut_membre(self, obj):
         return obj.membre.statut if hasattr(obj, "membre") else None
+
+    def get_alter_status(self, obj):
+        return alter.status(obj)
 
     def get_ist_fan(self, obj):
         """Fan-Konto (Release 29) : Fan-Profil und noch keine Mitgliedsfiche."""
@@ -175,11 +182,12 @@ class RegisterSerializer(serializers.Serializer):
         choices=[("fr", "Français"), ("de", "Deutsch"), ("ar", "العربية")], default="fr"
     )
     consentement_rgpd = serializers.BooleanField(write_only=True)
+    volljaehrig = serializers.BooleanField(write_only=True, validators=[alter.bestaetigt])
 
     # --- Identité ---
     prenom = serializers.CharField(max_length=100)
     nom = serializers.CharField(max_length=100)
-    date_naissance = serializers.DateField()
+    date_naissance = serializers.DateField(validators=[alter.volljaehrig])
     sexe = serializers.ChoiceField(choices=Sexe.choices, default=Sexe.NON_RENSEIGNE, required=False)
 
     # --- Pièces d'identité (chiffrées au repos par Membre.cin/passeport) ---
@@ -251,6 +259,7 @@ class RegisterSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         validated_data.pop("consentement_rgpd")
+        validated_data.pop("volljaehrig")
         einladung_token = validated_data.pop("einladung_token", "")
         password = validated_data.pop("password")
         # .pop(field, "") : les champs optionnels absents du payload
@@ -263,6 +272,7 @@ class RegisterSerializer(serializers.Serializer):
             email=validated_data["email"],
             langue_preferee=validated_data["langue_preferee"],
             role=Role.MEMBRE,
+            volljaehrig_bestaetigt_am=timezone.now(),
         )
         user.set_password(password)
         user.save()

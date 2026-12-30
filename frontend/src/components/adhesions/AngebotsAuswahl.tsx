@@ -293,6 +293,11 @@ export default function AngebotsAuswahl({
               </button>
             ))}
           </div>
+          {gruppe === "kind" && (
+            <p className="mt-2 max-w-prose rounded-cid bg-status-warningBg p-3 text-sm text-status-warningText">
+              {t("angebote.kind_hinweis")}
+            </p>
+          )}
         </div>
       )}
 

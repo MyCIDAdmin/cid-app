@@ -55,6 +55,7 @@ export interface RegisterPayload {
   password: string;
   langue_preferee: "fr" | "de" | "ar";
   consentement_rgpd: true;
+  volljaehrig: true;
   prenom: string;
   nom: string;
   date_naissance: string;

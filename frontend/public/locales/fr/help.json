@@ -957,7 +957,8 @@
     "schritte": [
       "Lire la demande et le motif.",
       "Voir ce qui sera retiré et ce qui reste en place.",
-      "Approuver, ou refuser avec un motif. Vos propres demandes sont approuvées par une autre personne."
+      "Approuver, ou refuser avec un motif. Vos propres demandes sont approuvées par une autre personne.",
+      "Si vous avez confirmé un paiement par erreur, vous pouvez l'annuler seul pendant 24 heures : dans « Paiements », « Annuler la confirmation »."
     ],
     "workflows": [
       {

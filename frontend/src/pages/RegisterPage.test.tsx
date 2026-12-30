@@ -63,6 +63,7 @@ function remplirChampsTexte() {
 function remplirFormulaireValide() {
   remplirChampsTexte();
   fireEvent.click(screen.getByLabelText("register.consentement_rgpd"));
+  fireEvent.click(screen.getByLabelText("alter.bestaetigung"));
 }
 
 describe("RegisterPage", () => {
@@ -148,6 +149,7 @@ describe("RegisterPage", () => {
         password: "Password123!",
         langue_preferee: "fr",
         consentement_rgpd: true,
+        volljaehrig: true,
         prenom: "Sami",
         nom: "Ben Salah",
         date_naissance: "1990-05-12",

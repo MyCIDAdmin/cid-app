@@ -117,6 +117,25 @@ describe("Korrektur beantragen", () => {
     expect(await screen.findByText("korrektur.beantragt")).toBeInTheDocument();
   });
 
+  it("nimmt eine eigene frische Bestätigung sofort zurück", async () => {
+    vi.mocked(api.beantrageKorrektur).mockResolvedValue({
+      ...korrektur,
+      status: "genehmigt",
+      sofort: true,
+    });
+    renderWithProviders(<ZahlungsTeile {...props} zustand="bezahlt" sofort />);
+    fireEvent.click(screen.getByText("korrektur.knopf_sofort"));
+    expect(screen.getByText("korrektur.erklaerung_sofort")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("korrektur.aktion.erstattet"));
+    expect(screen.getByText("korrektur.erklaerung")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("korrektur.aktion.zuruecksetzen"));
+    fireEvent.change(screen.getByLabelText("korrektur.begruendung"), {
+      target: { value: "Aus Versehen" },
+    });
+    fireEvent.click(screen.getByText("korrektur.sofort_senden"));
+    expect(await screen.findByText("korrektur.sofort_fertig")).toBeInTheDocument();
+  });
+
   it("bietet bei wartender Korrektur keine zweite an, sondern den Stand", async () => {
     vi.mocked(api.listKorrekturen).mockResolvedValue([
       { ...korrektur, eigene: true, darf_entscheiden: false },

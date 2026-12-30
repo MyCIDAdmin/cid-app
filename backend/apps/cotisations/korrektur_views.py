@@ -166,6 +166,7 @@ class KorrekturSerializer(serializers.ModelSerializer):
             "entschieden_von_name",
             "entschieden_am",
             "entscheidung_grund",
+            "sofort",
             "eigene",
             "darf_entscheiden",
         ]

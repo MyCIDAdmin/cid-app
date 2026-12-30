@@ -31,6 +31,8 @@ def _daten(**kw):
         "langue_preferee": "de",
         "land_de": "HH",
         "consentement_rgpd": True,
+        "volljaehrig": True,
+        "date_naissance": "1990-05-04",
     }
     d.update(kw)
     return d

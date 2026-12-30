@@ -109,6 +109,8 @@ export interface CidUser {
   // Fan-Konto (Release 29) : Konto ohne Mitgliedsfiche mit Fan-Profil. Nach dem Mitgliedsantrag
   // `false` (UserSerializer.get_ist_fan).
   ist_fan?: boolean;
+  // Zugang ab 18 : alles außer "ok" zeigt nur die Altersseite (AltersSchranke).
+  alter_status?: "ok" | "fehlt" | "unter_18";
 }
 
 interface AuthState {

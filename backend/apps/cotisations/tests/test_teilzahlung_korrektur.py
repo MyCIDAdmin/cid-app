@@ -15,7 +15,13 @@ from apps.adhesions.services import synchroniser_cotisation
 from apps.adhesions.tests.factories import CampagneAdhesionFactory, OffreAdhesionFactory
 from apps.boutique.models import StatutCommande
 from apps.boutique.tests.factories import CommandeFactory
-from apps.cotisations.models import StatutCotisation, Teilzahlung, TypeArticle, Zahlungskorrektur
+from apps.cotisations.models import (
+    StatutCotisation,
+    Teilzahlung,
+    TypeArticle,
+    Zahlungsbestaetigung,
+    Zahlungskorrektur,
+)
 from apps.cotisations.tasks import sende_mail_de_fr
 from apps.cotisations.tests.factories import CotisationFactory
 from apps.eintritt.models import Einlass
@@ -28,6 +34,19 @@ pytestmark = pytest.mark.django_db
 HEUTE = timezone.localdate()
 TEIL = "/api/v1/cotisations/teilzahlungen/"
 KORREKTUR = "/api/v1/cotisations/korrekturen/"
+
+
+@pytest.fixture(autouse=True)
+def _ohne_schnelles_zuruecksetzen(request, monkeypatch):
+    """Die meisten Tests bestätigen und beantragen mit demselben Konto und prüfen das
+    Vier-Augen-Prinzip ; `schnell` lässt die 24 Stunden gelten."""
+    if "schnell" not in request.fixturenames:
+        monkeypatch.setattr("apps.cotisations.bestaetigungen.FRIST", timedelta(0))
+
+
+@pytest.fixture
+def schnell():
+    return None
 
 
 def _client(role, email):
@@ -433,3 +452,64 @@ def test_mitbezahlte_person_ruht_bis_zur_erneuten_zahlung(finanz, buero):
     _teil(finanz, haupt.cotisation, "120.00")
     partner.refresh_from_db()
     assert partner.statut == StatutSouscription.PAYEE
+
+
+# --- Eigene Bestätigung schnell zurücksetzen ----------------------------------------------------
+
+
+def _bestaetigen(c, cotisation):
+    return c.post(
+        f"/api/v1/cotisations/{cotisation.pk}/marquer-payee/", {"mode_paiement": "especes"}
+    )
+
+
+@pytest.mark.usefixtures("schnell")
+def test_eigene_bestaetigung_gilt_sofort_als_zurueckgesetzt(
+    finanz, buero, django_capture_on_commit_callbacks
+):
+    s = _mitgliedschaft()
+    assert _bestaetigen(finanz, s.cotisation).status_code == 200
+    zeile = finanz.get(f"/api/v1/cotisations/{s.cotisation_id}/").data
+    assert zeile["sofort_ruecksetzbar"] is True
+    with (
+        patch("apps.cotisations.tasks.sende_mail_de_fr.delay", side_effect=sende_mail_de_fr),
+        django_capture_on_commit_callbacks(execute=True),
+    ):
+        r = _antrag(finanz, s.cotisation)
+    assert r.status_code == 201 and r.data["status"] == "genehmigt" and r.data["sofort"] is True
+    s.refresh_from_db()
+    s.cotisation.refresh_from_db()
+    assert s.cotisation.statut == StatutCotisation.EN_ATTENTE
+    assert s.statut == StatutSouscription.EN_ATTENTE_PAIEMENT
+    assert any("zurückgesetzt" in m.subject and m.to == [buero.user.email] for m in mail.outbox)
+    assert any("aus Versehen" in m.body for m in mail.outbox)
+    assert buero.user.notifications.filter(titre="Zahlung zurückgesetzt").exists()
+
+
+@pytest.mark.usefixtures("schnell")
+def test_andere_person_spaeter_oder_andere_aktion_braucht_genehmigung(finanz, buero):
+    zweite = _client(Role.DIR_FINANCIER, "finanz2@example.de")
+    s = _mitgliedschaft()
+    _bestaetigen(finanz, s.cotisation)
+    r = _antrag(zweite, s.cotisation)
+    assert r.data["status"] == "offen" and r.data["sofort"] is False
+    zweite.post(f"{KORREKTUR}{r.data['id']}/zurueckziehen/")
+
+    r = _antrag(finanz, s.cotisation, aktion="erstattet")
+    assert r.data["status"] == "offen"
+    finanz.post(f"{KORREKTUR}{r.data['id']}/zurueckziehen/")
+
+    Zahlungsbestaetigung.objects.update(am=timezone.now() - timedelta(hours=25))
+    assert _antrag(finanz, s.cotisation).data["status"] == "offen"
+
+
+@pytest.mark.usefixtures("schnell")
+def test_bestellung_schnell_zuruecksetzen(finanz):
+    c = CommandeFactory(statut=StatutCommande.EN_ATTENTE, montant_total=Decimal("45.00"))
+    r = finanz.post(
+        f"/api/v1/boutique/commandes/{c.pk}/confirmer-paiement/", {"mode_paiement": "virement"}
+    )
+    assert r.status_code == 200, r.data
+    assert _antrag(finanz, c, quelle="commande").data["status"] == "genehmigt"
+    c.refresh_from_db()
+    assert c.date_paiement_confirme is None and c.statut == StatutCommande.EN_ATTENTE

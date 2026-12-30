@@ -27,6 +27,7 @@ def payload_inscription(**overrides):
         "password": "Password123!",
         "langue_preferee": "fr",
         "consentement_rgpd": True,
+        "volljaehrig": True,
         "prenom": "Sami",
         "nom": "Ben Salah",
         "date_naissance": "1990-05-12",
