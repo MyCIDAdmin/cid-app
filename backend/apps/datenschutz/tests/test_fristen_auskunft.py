@@ -4,6 +4,7 @@ import datetime
 import io
 import json
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 from django.utils import timezone
@@ -15,6 +16,7 @@ from apps.evenements.models import Covoiturage, Inscription
 from apps.evenements.tests.factories import CovoiturageFactory, EvenementFactory, InscriptionFactory
 from apps.membres.tests.factories import MembreFactory
 from apps.support.models import Ticket
+from config.privatbild import PrivatBildStorage
 
 from .test_vollstaendig import _beziehungen
 
@@ -110,6 +112,35 @@ def test_auskunft_nur_fuer_app_admin():
     assert r.status_code == 403
 
 
+@pytest.fixture(autouse=True)
+def speicher(monkeypatch):
+    """Nachgebauter Bildspeicher : {Name: Datei}."""
+    dateien = {}
+    bucket = SimpleNamespace(
+        objects=SimpleNamespace(
+            filter=lambda Prefix: [o for k, o in dateien.items() if k.startswith(Prefix)]
+        )
+    )
+    monkeypatch.setattr(PrivatBildStorage, "bucket", bucket)
+    monkeypatch.setattr(PrivatBildStorage, "delete", lambda self, name: dateien.pop(name))
+    return dateien
+
+
+def test_verwaiste_bilder_verschwinden_benutzte_bleiben(speicher):
+    alt = timezone.now() - datetime.timedelta(days=2)
+    m = MembreFactory()
+    type(m).objects.filter(pk=m.pk).update(photo="membres/1/neu.jpg")
+    for name, zeit in (
+        ("membres/1/neu.jpg", alt),
+        ("membres/1/alt.jpg", alt),
+        ("albums/2/gerade.jpg", timezone.now()),
+        ("configuration-site/hero.jpg", alt),
+    ):
+        speicher[name] = SimpleNamespace(key=name, last_modified=zeit)
+    assert fristen.anwenden()["bilder"] == 1
+    assert "membres/1/alt.jpg" not in speicher and len(speicher) == 3
+
+
 def test_fristen():
     heute = timezone.localdate()
 
@@ -129,7 +160,13 @@ def test_fristen():
             geschlossen_am=timezone.now() - datetime.timedelta(days=tage),
         )
     ergebnis = fristen.anwenden()
-    assert ergebnis == {"essenswuensche": 2, "nachweise": 0, "support": 1, "anmeldungen": 2}
+    assert ergebnis == {
+        "essenswuensche": 2,
+        "nachweise": 0,
+        "support": 1,
+        "anmeldungen": 2,
+        "bilder": 0,
+    }
     frisch.refresh_from_db()
     alt.refresh_from_db()
     uralt.refresh_from_db()
