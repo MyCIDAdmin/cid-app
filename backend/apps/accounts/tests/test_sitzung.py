@@ -73,6 +73,25 @@ def test_alte_sitzung_wechselt_beim_erneuern_ins_cookie(daten):
     assert "refresh" not in r.json() and r.cookies[COOKIE].value
 
 
+def test_seitenwechsel_beim_erneuern_meldet_nicht_ab(daten):
+    """Die Antwort geht verloren : dasselbe alte Token gilt kurz weiter, mit demselben Ergebnis."""
+    c = APIClient()
+    alt = c.post(A + "login/", daten, format="json", **KOPF).cookies[COOKIE].value
+    neu = c.post(A + "token/refresh/", {}, format="json", **KOPF).cookies[COOKIE].value
+    c.cookies[COOKIE] = alt
+    r = c.post(A + "token/refresh/", {}, format="json", **KOPF)
+    assert r.status_code == 200 and r.cookies[COOKIE].value == neu
+    # Auch wenn ein anderer Tab inzwischen noch einmal erneuert hat.
+    neuer = c.post(A + "token/refresh/", {}, format="json", **KOPF).cookies[COOKIE].value
+    c.cookies[COOKIE] = alt
+    r = c.post(A + "token/refresh/", {}, format="json", **KOPF)
+    assert r.cookies[COOKIE].value == neuer != neu
+    # Nach der Abmeldung lässt sich die Sitzung so nicht wieder öffnen.
+    c.post(A + "logout/", {}, format="json", **KOPF)
+    c.cookies[COOKIE] = alt
+    assert c.post(A + "token/refresh/", {}, format="json", **KOPF).status_code == 401
+
+
 def test_abmelden_widerruft_das_cookie_auch_ohne_zugriffstoken(daten):
     c = APIClient()
     token = c.post(A + "login/", daten, format="json", **KOPF).cookies[COOKIE].value
