@@ -36,6 +36,7 @@ import { extractApiErrorMessage } from "../../utils/apiError";
 import { albumPfad } from "../../utils/albumPfad";
 import { uebersetzt } from "../../utils/uebersetzung";
 import { lokaleSprache } from "../../utils/datum";
+import BilderHinweis from "../../components/ui/BilderHinweis";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString(lokaleSprache());
@@ -90,7 +91,11 @@ function PhotoCarte({
         aria-label={t("visionneuse.ouvrir") ?? ""}
         className="relative block w-full"
       >
-        <img src={photo.image} alt={photo.legende} className="h-48 w-full object-cover" />
+        <img
+          src={photo.image}
+          alt={photo.legende}
+          className="nicht-drucken h-48 w-full object-cover"
+        />
         {photo.est_masquee && (
           <span className="absolute right-2 top-2 rounded bg-status-dangerBg px-1.5 py-0.5 text-[9px] font-bold text-status-dangerText">
             {t("albums.masquee_badge")}
@@ -246,6 +251,7 @@ export default function AlbumDetailPage({
         <p className="text-sm text-text-tertiary">{t("albums.aucune_photo")}</p>
       )}
 
+      <BilderHinweis className="mb-3" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, i) => (
           <PhotoCarte

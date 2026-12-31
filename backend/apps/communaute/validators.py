@@ -22,6 +22,8 @@ from django.core.files.base import ContentFile
 from PIL import Image
 from rest_framework import serializers
 
+from .wasserzeichen import VORSATZ, markieren
+
 # Ajoutés le 2026-09-20 (retour utilisateur : "Hochladen von pdf Dokumenten", module fil
 # d'actualité — Publication.document) — même principe que
 # apps.adhesions.serializers.JustificatifRabaisUploadSerializer.validate_fichier (magic
@@ -54,13 +56,15 @@ MAX_DIMENSION_PX = 2000
 MAX_DECOMPRESSED_PIXELS = 40_000_000  # ex. ~7100x5600
 
 
-def valider_et_reencoder_photo(fichier):
+def valider_et_reencoder_photo(fichier, *, zeichen=False):
     """Valide un fichier uploadé (taille, MIME réel, intégrité/bombe de décompression) et
     retourne un nouveau `ContentFile` PRÊT À STOCKER — image ré-encodée par Pillow, EXIF/
     métadonnées d'origine supprimées, nom de fichier reconstruit côté serveur.
 
     Lève `serializers.ValidationError` (mêmes clés de message que
     `JustificatifRabaisUploadSerializer.validate_fichier`) si le fichier est invalide.
+
+    `zeichen` : CID-Zeichen einrechnen (Alben, Neuigkeiten), siehe wasserzeichen.py.
     """
     if fichier.size > MAX_PHOTO_SIZE_BYTES:
         raise serializers.ValidationError(
@@ -100,13 +104,15 @@ def valider_et_reencoder_photo(fichier):
     if format_pillow == "JPEG" and image.mode not in ("RGB", "L"):
         image = image.convert("RGB")
     image.thumbnail((MAX_DIMENSION_PX, MAX_DIMENSION_PX), Image.LANCZOS)
+    if zeichen:
+        image = markieren(image)
 
     tampon = io.BytesIO()
     save_kwargs = {"quality": 85, "optimize": True} if format_pillow == "JPEG" else {}
     image.save(tampon, format=format_pillow, **save_kwargs)
     tampon.seek(0)
 
-    nom_fichier = f"{uuid.uuid4()}.{extension}"
+    nom_fichier = f"{VORSATZ if zeichen else ''}{uuid.uuid4()}.{extension}"
     return ContentFile(tampon.read(), name=nom_fichier)
 
 

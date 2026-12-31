@@ -23,6 +23,7 @@ import { useAlbums } from "../../hooks/useCommunaute";
 import { albumPfad } from "../../utils/albumPfad";
 import { uebersetzt } from "../../utils/uebersetzung";
 import { usePageAccess } from "../../hooks/useRbac";
+import BilderHinweis from "../../components/ui/BilderHinweis";
 
 export default function AlbumsPage({ publicModus = false }: { publicModus?: boolean }) {
   const { t } = useTranslation("communaute");
@@ -32,7 +33,8 @@ export default function AlbumsPage({ publicModus = false }: { publicModus?: bool
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold text-text-primary">{t("albums.titre")}</h1>
+      <h1 className="mb-1 text-xl font-bold text-text-primary">{t("albums.titre")}</h1>
+      <BilderHinweis className="mb-4" />
 
       {albumsQuery.isLoading && (
         <p className="text-sm text-text-tertiary">{t("albums.chargement")}</p>

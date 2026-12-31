@@ -1015,3 +1015,18 @@ summary:focus-visible,
     pointer-events: none;
   }
 }
+
+/* Bilderschutz (utils/bilderschutz.ts) : kein Speichern-Menü nach langem Tippen, kein Ziehen ;
+   Fotos der Mitglieder erscheinen nicht im Ausdruck. */
+img:not([data-speichern-erlaubt]),
+video,
+[data-geschuetzt] {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+@media print {
+  .nicht-drucken {
+    display: none !important;
+  }
+}

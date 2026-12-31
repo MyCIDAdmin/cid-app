@@ -234,3 +234,11 @@ def notifier_publication_importante(publication_id) -> int:
                     publication_id,
                 )
     return envoyes
+
+
+@shared_task
+def alte_bilder_markieren() -> int:
+    """Stündlich : CID-Zeichen in Fotos ohne Zeichen einrechnen (wasserzeichen.py)."""
+    from . import wasserzeichen
+
+    return wasserzeichen.alte_bilder_markieren()
