@@ -111,3 +111,18 @@ describe("PhotoLightbox", () => {
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe("Fotoschutz", () => {
+  it("zeigt Hinweis und Kennung und wird ohne Fokus unscharf", () => {
+    renderWithProviders(
+      <PhotoLightbox photos={[photo()]} index={0} onClose={vi.fn()} onNavigate={vi.fn()} />,
+    );
+    expect(screen.getByText("bilder_hinweis")).toBeInTheDocument();
+    expect(screen.getByTestId("foto-kennung")).toHaveTextContent("MyCID");
+    const bild = screen.getByAltText("But de la victoire !");
+    fireEvent.blur(window);
+    expect(bild.className).toContain("blur");
+    fireEvent.focus(window);
+    expect(bild.className).not.toContain("blur");
+  });
+});

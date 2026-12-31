@@ -26,6 +26,7 @@ import EmojiAuswahl from "../chats/EmojiAuswahl";
 import ShareButton from "../ui/ShareButton";
 import ReaktionsLeiste from "./ReaktionsLeiste";
 import { usePageAccess } from "../../hooks/useRbac";
+import BilderHinweis from "../ui/BilderHinweis";
 
 function vollerName(auteur: { prenom: string; nom: string }): string {
   return `${auteur.prenom} ${auteur.nom}`;
@@ -261,11 +262,16 @@ export default function PublicationCarte({
       />
 
       {publication.image && (
-        <img
-          src={publication.image}
-          alt=""
-          className="mb-2 max-h-80 w-full rounded-cid object-cover"
-        />
+        <figure className="mb-2">
+          <img
+            src={publication.image}
+            alt=""
+            className="nicht-drucken max-h-[70vh] w-full rounded-cid bg-bg-tertiary object-contain"
+          />
+          <figcaption className="mt-1">
+            <BilderHinweis />
+          </figcaption>
+        </figure>
       )}
 
       {publication.document && (

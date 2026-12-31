@@ -209,7 +209,7 @@ class PublicationSerializer(ReaktionenMixin, serializers.ModelSerializer):
         # symptôme rapporté. Même fonction que pour les photos d'album : reconstruit un
         # nom de fichier serveur avec la vraie extension détectée, ce qui garantit un
         # Content-Type image/* correct en plus de fermer l'écart de sécurité.
-        return valider_et_reencoder_photo(image)
+        return valider_et_reencoder_photo(image, zeichen=True)
 
     def validate_document(self, document):
         return valider_document_pdf(document)
@@ -1253,7 +1253,7 @@ class PhotoSerializer(serializers.ModelSerializer):
     def validate_image(self, image):
         # Validation MIME réelle + ré-encodage Pillow (bombe de décompression, EXIF) — voir
         # docstring de `valider_et_reencoder_photo` (CID-SCD-001 §7.4).
-        return valider_et_reencoder_photo(image)
+        return valider_et_reencoder_photo(image, zeichen=True)
 
     def create(self, validated_data):
         validated_data["membre"] = self.context["request"].user.membre

@@ -61,6 +61,7 @@ export default function AdminConfigurationSitePage() {
         <div className="rounded-cid-lg bg-bg-primary p-4 shadow-sm">
           {data.video_hero ? (
             <video
+              controlsList="nodownload"
               key={data.video_hero}
               src={data.video_hero}
               controls

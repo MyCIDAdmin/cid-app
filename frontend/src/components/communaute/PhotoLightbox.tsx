@@ -18,6 +18,8 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Photo } from "../../types/communaute";
+import BilderHinweis from "../ui/BilderHinweis";
+import GeschuetztesFoto from "../ui/GeschuetztesFoto";
 import { hintergrundKlick, useEscapeSchliessen } from "../../hooks/useEscapeSchliessen";
 
 interface PhotoLightboxProps {
@@ -83,10 +85,10 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
         className="flex max-h-full max-w-full flex-col items-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <img
+        <GeschuetztesFoto
           src={photo.image}
           alt={photo.legende}
-          className="max-h-[80vh] max-w-full rounded-cid object-contain"
+          className="max-h-[80vh] max-w-full object-contain"
         />
         {photo.legende && (
           <figcaption className="mt-3 max-w-lg text-center text-sm text-white/90">
@@ -98,6 +100,7 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
             {t("visionneuse.compteur", { n: index + 1, total: photos.length })}
           </div>
         )}
+        <BilderHinweis className="mt-2 max-w-lg text-center !text-white/60" />
       </figure>
 
       {plusieursPhotos && (

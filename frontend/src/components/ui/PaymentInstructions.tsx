@@ -63,6 +63,7 @@ export default function PaymentInstructions({
         <div className="mt-3 flex flex-col items-center gap-2 text-center">
           {/* Heller Rand : dunkler Modus und transparente Bilder bleiben scanbar. */}
           <img
+            data-speichern-erlaubt
             src={qr}
             alt={t(sepa ? "paiement_instructions.qr_bank" : "paiement_instructions.qr_paypal")}
             className="h-40 w-40 rounded-cid bg-white object-contain p-2"
