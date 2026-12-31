@@ -1172,6 +1172,14 @@ class AlbumSerializer(serializers.ModelSerializer):
         validated_data["createur"] = self.context["request"].user.membre
         return super().create(validated_data)
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None and not request.user.is_authenticated:
+            # Besucher ohne Anmeldung erfahren nicht, wer das Album angelegt hat.
+            data["createur"] = None
+        return data
+
 
 class PhotoCommentaireSerializer(serializers.ModelSerializer):
     auteur = AuteurSerializer(read_only=True)
@@ -1239,6 +1247,7 @@ class PhotoSerializer(serializers.ModelSerializer):
         if request is not None and not request.user.is_authenticated:
             # Öffentliche Startseite: Kommentare von Mitgliedern (mit Namen) nie ohne Anmeldung.
             data["commentaires"] = []
+            data["membre"] = None
         return data
 
     def validate_image(self, image):

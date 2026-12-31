@@ -729,7 +729,8 @@ export interface Album {
   projet: { id: string; titre: string } | null;
   /** Auf der öffentlichen Startseite (ohne Anmeldung) sichtbar. */
   oeffentlich: boolean;
-  createur: Auteur;
+  /** Ohne Anmeldung null. */
+  createur: Auteur | null;
   created_at: string;
   nombre_photos: number;
   /** URL absolue de la photo la plus récente non masquée, ou `null` si l'album n'a pas
@@ -760,7 +761,8 @@ export interface PhotoCommentaire {
 export interface Photo {
   id: string;
   album: string;
-  membre: Auteur;
+  /** Ohne Anmeldung null. */
+  membre: Auteur | null;
   image: string;
   legende: string;
   est_masquee: boolean;

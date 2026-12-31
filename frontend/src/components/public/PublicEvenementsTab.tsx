@@ -28,6 +28,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AnimatedProgress from "../ui/AnimatedProgress";
 import EvenementPreise from "../evenements/EvenementPreise";
 import InscriptionFristHinweis from "../evenements/InscriptionFristHinweis";
+import KartenKnopf from "../ui/KartenKnopf";
 import MapsApercu from "../ui/MapsApercu";
 import ModaleInscription, {
   formatDate,
@@ -131,13 +132,12 @@ function EvenementKachel({
         </div>
 
         {!bloqueNonMembre && evenement.lieu.trim() && (
-          <button
-            type="button"
-            onClick={() => setCarteOuverte((v) => !v)}
-            className="text-xs font-medium text-ca hover:underline"
-          >
-            {carteOuverte ? t("carte_masquer") : t("carte_afficher")}
-          </button>
+          <KartenKnopf
+            offen={carteOuverte}
+            zeigen={t("carte_afficher")}
+            verbergen={t("carte_masquer")}
+            onWechsel={() => setCarteOuverte((v) => !v)}
+          />
         )}
         {!bloqueNonMembre && carteOuverte && (
           <MapsApercu adresse={evenement.lieu} mapsUrl={evenement.lieu_maps_url} />

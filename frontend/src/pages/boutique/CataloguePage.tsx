@@ -76,10 +76,7 @@ function labelVariante(variante: VarianteProduit): string {
  * Artikel") — affiché en badge sous le prix, voir ProduitCarte. `t` est injecté plutôt
  * qu'importé ici pour rester dans le composant (clé i18n interpolée).
  */
-function labelRegleReduction(
-  regle: RegleReduction,
-  t: TFunction<"boutique">,
-): string {
+function labelRegleReduction(regle: RegleReduction, t: TFunction<"boutique">): string {
   return regle.type_reduction === "pourcentage"
     ? t("catalogue.regle_pourcentage", { seuil: regle.seuil_quantite, pct: regle.pourcentage })
     : t("catalogue.regle_article_offert", { seuil: regle.seuil_quantite });

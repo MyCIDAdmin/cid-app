@@ -256,3 +256,17 @@ def test_mitglied_darf_nicht_alle_fotos_freigeben():
     url = reverse("communaute:album-fotos-freigabe", args=[album.id])
 
     assert _mitglied().post(url, {"oeffentlich": False}, format="json").status_code == 403
+
+
+def test_besucher_sehen_keine_namen_von_mitgliedern():
+    album = AlbumFactory(oeffentlich=True)
+    PhotoFactory(album=album, oeffentlich=True)
+    besucher, mitglied = APIClient(), _mitglied()
+
+    assert besucher.get(reverse(ALBUM_DETAIL, args=[album.id])).data["createur"] is None
+    foto = besucher.get(reverse(PHOTO_LIST), {"album": str(album.id)}).data["results"][0]
+    assert foto["image"] and foto["membre"] is None
+
+    assert mitglied.get(reverse(ALBUM_DETAIL, args=[album.id])).data["createur"]["nom"]
+    foto = mitglied.get(reverse(PHOTO_LIST), {"album": str(album.id)}).data["results"][0]
+    assert foto["membre"]["nom"]

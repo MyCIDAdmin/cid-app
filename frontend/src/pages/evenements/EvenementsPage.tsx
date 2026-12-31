@@ -30,6 +30,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import AnimatedProgress from "../../components/ui/AnimatedProgress";
+import KartenKnopf from "../../components/ui/KartenKnopf";
 import MapsApercu from "../../components/ui/MapsApercu";
 import ShareButton from "../../components/ui/ShareButton";
 import InscriptionFristHinweis from "../../components/evenements/InscriptionFristHinweis";
@@ -166,13 +167,12 @@ function EvenementCarte({
         </div>
 
         {!bloqueNonMembre && evenement.lieu.trim() && (
-          <button
-            type="button"
-            onClick={() => setCarteOuverte((v) => !v)}
-            className="text-xs font-medium text-ca hover:underline"
-          >
-            {carteOuverte ? t("carte_masquer") : t("carte_afficher")}
-          </button>
+          <KartenKnopf
+            offen={carteOuverte}
+            zeigen={t("carte_afficher")}
+            verbergen={t("carte_masquer")}
+            onWechsel={() => setCarteOuverte((v) => !v)}
+          />
         )}
         {!bloqueNonMembre && carteOuverte && (
           <MapsApercu adresse={evenement.lieu} mapsUrl={evenement.lieu_maps_url} />

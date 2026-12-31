@@ -11,6 +11,7 @@ import type { Standort, Veranstaltung, VeranstaltungAktion } from "../../types/r
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { klartext } from "../../utils/formattext";
 import { formatDatum } from "../../utils/regionen";
+import KartenKnopf from "../ui/KartenKnopf";
 import MapsApercu from "../ui/MapsApercu";
 import FormatierterText from "./FormatierterText";
 import TeilenPanel from "./TeilenPanel";
@@ -106,13 +107,12 @@ export default function VeranstaltungKarte({
       </div>
 
       {v.ort.trim() && (
-        <button
-          type="button"
-          onClick={() => setKarteOffen((o) => !o)}
-          className="self-start text-xs font-medium text-ca hover:underline"
-        >
-          {karteOffen ? t("v_karte_verbergen") : t("v_karte_zeigen")}
-        </button>
+        <KartenKnopf
+          offen={karteOffen}
+          zeigen={t("v_karte_zeigen")}
+          verbergen={t("v_karte_verbergen")}
+          onWechsel={() => setKarteOffen((o) => !o)}
+        />
       )}
       {karteOffen && <MapsApercu adresse={v.ort} mapsUrl={v.ort_maps_url} />}
 

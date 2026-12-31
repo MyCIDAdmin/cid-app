@@ -15,6 +15,9 @@ from apps.adhesions.storage import SignierterLink
 # Ordner in cid-media, die jeder lesen darf. Alles andere braucht einen signierten Link.
 OEFFENTLICHE_ORDNER = ("configuration-site/", "fan-club/", "umfragen/", "adhesions/offres/")
 
+# Ordner, die PrivatBildStorage nutzt ; hier räumt datenschutz/fristen.py verwaiste Dateien auf.
+PRIVATE_ORDNER = ("membres/", "albums/", "fil/")
+
 GUELTIG = 24 * 3600
 GLEICHER_LINK = 12 * 3600
 
