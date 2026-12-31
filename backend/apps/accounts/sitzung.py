@@ -8,13 +8,19 @@ solche Cookies), bleibt es beim Token in der Antwort.
 Schutz vor fremden Seiten : SameSite=Strict, und den eigenen Kopf verwehrt CORS fremden Seiten.
 """
 
+import hashlib
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.core.cache import cache
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.tokens import RefreshToken
 
 COOKIE = "cid_sitzung"
 PFAD = "/api/v1/auth/"
+# So lange (Sekunden) gilt ein eben verbrauchtes Token noch einmal, siehe merken().
+NACHFRIST = 60
 # Gemeinsame Adressen eines Anbieters : zwei Dienste darunter sind verschiedene Websites.
 GETEILT = {"railway.app"}
 
@@ -55,6 +61,31 @@ def uebergeben(request, response):
             samesite="Strict",
         )
     return response
+
+
+def _schluessel(alt: str) -> str:
+    return "sitzung:" + hashlib.sha256(alt.encode()).hexdigest()
+
+
+def merken(alt: str, daten: dict) -> None:
+    """Merkt sich kurz, was aus einem verbrauchten Token wurde.
+
+    Wechselt jemand die Seite, während die App die Sitzung erneuert, kommt die Antwort nie an : der
+    Browser schickt dann noch einmal das alte Token und würde abgemeldet."""
+    cache.set(_schluessel(alt), dict(daten), NACHFRIST)
+
+
+def gerade_erneuert(alt: str) -> dict | None:
+    """Das Ergebnis von eben. Ist auch das schon verbraucht (mehrere Tabs), das nächste ; nach
+    einer Abmeldung gibt es keines mehr."""
+    daten = cache.get(_schluessel(alt)) if alt else None
+    if not daten:
+        return None
+    try:
+        RefreshToken(daten["refresh"])
+    except TokenError:
+        return gerade_erneuert(daten["refresh"])
+    return dict(daten)
 
 
 def beenden(response):

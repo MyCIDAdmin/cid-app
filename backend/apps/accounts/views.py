@@ -889,9 +889,14 @@ class DeviceAwareTokenRefreshView(TokenRefreshView):
     serializer_class = DeviceAwareTokenRefreshSerializer
 
     def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data={"refresh": sitzung.token(request) or ""})
+        alt = sitzung.token(request) or ""
+        serializer = self.get_serializer(data={"refresh": alt})
         try:
             serializer.is_valid(raise_exception=True)
+            daten = dict(serializer.validated_data)
+            sitzung.merken(alt, daten)
         except TokenError as fehler:
-            raise InvalidToken(fehler.args[0]) from fehler
-        return sitzung.uebergeben(request, Response(dict(serializer.validated_data)))
+            daten = sitzung.gerade_erneuert(alt)
+            if daten is None:
+                raise InvalidToken(fehler.args[0]) from fehler
+        return sitzung.uebergeben(request, Response(daten))
