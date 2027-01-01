@@ -59,6 +59,8 @@ BEHANDELT = {
     "reisen.ReiseTeilnehmer.user",
     "support.Ticket.user",
     "support.TicketNachricht.autor",
+    "tresor.TresorLesung.user",
+    "tresor.TresorZugang.user",
     "token_blacklist.OutstandingToken.user",
     "verein.OrgaPerson.membre",
     "wahlen.KandidatPerson.membre",
@@ -199,6 +201,9 @@ reisen.ReiseInfoGelesen.user
 reisen.ReiseTeilnehmer.entschieden_von
 reisen.Stimme.user
 support.Ticket.bearbeiter
+tresor.TresorEintrag.geaendert_von
+tresor.TresorVerlauf.ersetzt_von
+tresor.TresorZugang.freigeschaltet_von
 umfragen.Umfrage.created_by
 umfragen.UmfrageEinreichung.user
 umfragen.UmfrageTeilnahme.user

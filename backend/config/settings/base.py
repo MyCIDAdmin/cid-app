@@ -74,6 +74,7 @@ LOCAL_APPS = [
     "apps.eintritt",
     "apps.zentral",
     "apps.verein",
+    "apps.tresor",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

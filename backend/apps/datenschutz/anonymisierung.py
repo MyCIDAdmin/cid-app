@@ -427,6 +427,8 @@ def _konto_daten(lauf, user) -> None:
         "notifications.TelegramVerknuepfung",
         "notifications.Geburtstagsgruss",
         "notifications.PushAbo",
+        "tresor.TresorZugang",
+        "tresor.TresorLesung",
         "notifications.PushEinstellung",
         "aktivitaet.Nutzung",
         "rbac.UserRoleAssignment",

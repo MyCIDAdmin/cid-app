@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{% if fr %}fr{% else %}de{% endif %}">
+<head>
+<meta charset="utf-8">
+<style>
+@page { size: A4 landscape; margin: 14mm; @bottom-right { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #777; } }
+body { font: 9pt/1.35 sans-serif; color: #222; }
+h1 { font-size: 16pt; margin: 0 0 2mm; color: #b00020; }
+table { width: 100%; border-collapse: collapse; margin-top: 4mm; table-layout: fixed; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border: .3pt solid #bbb; padding: 1.6mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f4f4f4; }
+.unterschrift { margin-top: 14mm; display: flex; gap: 20mm; break-inside: avoid; }
+.unterschrift div { flex: 1; border-top: .5pt solid #333; padding-top: 1.5mm; }
+</style>
+</head>
+<body>
+{% if fr %}
+<h1>Liste de transmission des accès</h1>
+<p>Clubistes in Deutschland e.V. · état au {{ heute|date:"d/m/Y" }} · cette liste ne contient aucun mot de passe. Ils se trouvent dans le coffre de MyCID.</p>
+<table><thead><tr><th style="width:22%">Accès</th><th>Catégorie</th><th>Responsable</th><th>Suppléance</th><th>Second facteur</th><th>Échéance</th><th>Mot de passe modifié</th><th>Transmis le</th></tr></thead>
+{% else %}
+<h1>Übergabeliste der Zugänge</h1>
+<p>Clubistes in Deutschland e.V. · Stand {{ heute|date:"d.m.Y" }} · Diese Liste enthält keine Passwörter. Sie liegen im Tresor von MyCID.</p>
+<table><thead><tr><th style="width:22%">Zugang</th><th>Kategorie</th><th>Verantwortlich</th><th>Vertretung</th><th>Zweiter Faktor</th><th>Läuft ab</th><th>Passwort geändert</th><th>Übergeben am</th></tr></thead>
+{% endif %}
+<tbody>
+{% for e in eintraege %}
+<tr>
+<td><b>{{ e.titel }}</b></td>
+<td>{% if fr %}{% if e.kategorie == "email" %}E-mail{% elif e.kategorie == "hosting" %}Hébergement et code{% elif e.kategorie == "domain" %}Domaine{% elif e.kategorie == "zahlung" %}Paiement et banque{% elif e.kategorie == "dienst" %}Service{% elif e.kategorie == "social" %}Réseaux sociaux{% elif e.kategorie == "app" %}MyCID{% elif e.kategorie == "schluessel" %}Clé technique{% else %}Autre{% endif %}{% else %}{{ e.get_kategorie_display }}{% endif %}</td>
+<td>{{ e.verantwortlich|default:"–" }}</td>
+<td>{{ e.vertretung|default:"–" }}</td>
+<td>{% if fr %}{% if e.zweiter_faktor == "ja" %}Oui{% elif e.zweiter_faktor == "nein" %}Non{% elif e.zweiter_faktor == "unmoeglich" %}Impossible{% else %}À vérifier{% endif %}{% else %}{{ e.get_zweiter_faktor_display }}{% endif %}</td>
+<td>{{ e.ablauf_am|date:"d.m.Y"|default:"–" }}</td>
+<td>{{ e.passwort_geaendert_am|date:"d.m.Y"|default:"–" }}</td>
+<td>{{ e.uebergeben_am|date:"d.m.Y"|default:"" }}</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<div class="unterschrift">
+<div>{% if fr %}Date, signature (transmis par){% else %}Datum, Unterschrift (übergeben von){% endif %}</div>
+<div>{% if fr %}Date, signature (reçu par){% else %}Datum, Unterschrift (übernommen von){% endif %}</div>
+</div>
+</body></html>

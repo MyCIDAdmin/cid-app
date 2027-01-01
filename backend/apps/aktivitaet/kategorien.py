@@ -20,6 +20,7 @@ KATEGORIEN = {
     "einstellungen": ("Einstellungen", "Paramètres", 730),
     "export": ("Exporte & Importe", "Exports et imports", 730),
     "betrieb": ("Betrieb & Fehler", "Exploitation et erreurs", 730),
+    "tresor": ("Tresor", "Coffre", 730),
     "sonstige": ("Sonstiges", "Autres", 730),
 }
 IP_AUFBEWAHRUNG_TAGE = 90
@@ -29,6 +30,127 @@ NUTZUNG_AUFBEWAHRUNG_TAGE = (
 
 # Aktion → (Kategorie, Gewicht, DE, FR) ; Gewicht: info | warnung | wichtig
 AKTIONEN = {
+    "tresor_eingerichtet": ("tresor", "wichtig", "Tresor eingerichtet", "Coffre configuré"),
+    "tresor_zugang_beantragt": (
+        "tresor",
+        "warnung",
+        "Zugriff auf den Tresor beantragt",
+        "Accès au coffre demandé",
+    ),
+    "tresor_zugang_erteilt": (
+        "tresor",
+        "wichtig",
+        "Zugriff auf den Tresor erteilt",
+        "Accès au coffre accordé",
+    ),
+    "tresor_zugang_entzogen": (
+        "tresor",
+        "wichtig",
+        "Zugriff auf den Tresor entzogen",
+        "Accès au coffre retiré",
+    ),
+    "tresor_antrag_abgelehnt": (
+        "tresor",
+        "info",
+        "Antrag auf Tresor-Zugriff abgelehnt",
+        "Demande d'accès au coffre refusée",
+    ),
+    "tresor_passwort_geaendert": (
+        "tresor",
+        "warnung",
+        "Eigenes Tresor-Passwort geändert",
+        "Mot de passe du coffre modifié",
+    ),
+    "tresor_schluessel_erneuert": (
+        "tresor",
+        "wichtig",
+        "Schlüssel und Code des Tresors erneuert",
+        "Clé et code du coffre renouvelés",
+    ),
+    "tresor_wiederhergestellt": (
+        "tresor",
+        "wichtig",
+        "Tresor mit dem Wiederherstellungscode geöffnet",
+        "Coffre ouvert avec le code de récupération",
+    ),
+    "tresor_code_falsch": (
+        "tresor",
+        "wichtig",
+        "Falscher Wiederherstellungscode für den Tresor",
+        "Code de récupération du coffre incorrect",
+    ),
+    "tresor_code_ort_geprueft": (
+        "tresor",
+        "info",
+        "Aufbewahrungsort des Tresor-Codes geprüft",
+        "Emplacement du code du coffre vérifié",
+    ),
+    "tresor_alles_pruefung": (
+        "tresor",
+        "warnung",
+        "Alle Passwörter im Tresor geprüft",
+        "Tous les mots de passe du coffre contrôlés",
+    ),
+    "tresor_alles_notfallkopie": (
+        "tresor",
+        "wichtig",
+        "Notfallkopie des Tresors abgerufen",
+        "Copie de secours du coffre demandée",
+    ),
+    "tresor_alles_rotieren": (
+        "tresor",
+        "wichtig",
+        "Alle Tresor-Inhalte für den Schlüsselwechsel abgerufen",
+        "Contenu du coffre demandé pour changer la clé",
+    ),
+    "tresor_notfallkopie_gespeichert": (
+        "tresor",
+        "info",
+        "Notfallkopie des Tresors gespeichert",
+        "Copie de secours du coffre enregistrée",
+    ),
+    "tresor_uebergabeliste": (
+        "tresor",
+        "info",
+        "Übergabeliste des Tresors erstellt",
+        "Liste de transmission du coffre créée",
+    ),
+    "tresor_eintrag_geoeffnet": (
+        "tresor",
+        "info",
+        "Eintrag im Tresor geöffnet",
+        "Élément du coffre ouvert",
+    ),
+    "tresor_verlauf_geoeffnet": (
+        "tresor",
+        "info",
+        "Verlauf eines Tresor-Eintrags geöffnet",
+        "Historique d'un élément du coffre ouvert",
+    ),
+    "tresor_eintrag_angelegt": (
+        "tresor",
+        "info",
+        "Eintrag im Tresor angelegt",
+        "Élément du coffre créé",
+    ),
+    "tresor_eintrag_geaendert": (
+        "tresor",
+        "info",
+        "Eintrag im Tresor geändert",
+        "Élément du coffre modifié",
+    ),
+    "tresor_eintrag_geloescht": (
+        "tresor",
+        "warnung",
+        "Eintrag im Tresor gelöscht",
+        "Élément du coffre supprimé",
+    ),
+    "tresor_eintrag_zurueckgeholt": (
+        "tresor",
+        "info",
+        "Eintrag im Tresor zurückgeholt",
+        "Élément du coffre restauré",
+    ),
     "login_success": ("anmeldung", "info", "Anmeldung erfolgreich", "Connexion réussie"),
     "login_failed": ("anmeldung", "warnung", "Anmeldung fehlgeschlagen", "Échec de connexion"),
     "login_locked_out": (
