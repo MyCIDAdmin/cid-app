@@ -332,5 +332,14 @@
       "laden": "Charger les GIF"
     }
   },
-  "bilder_hinweis": "© Clubistes in Deutschland e.V. Il est interdit de télécharger ou de réutiliser les images sans l'accord de l'association."
+  "bilder_hinweis": "© Clubistes in Deutschland e.V. Il est interdit de télécharger ou de réutiliser les images sans l'accord de l'association.",
+  "foto_entfernen": {
+    "frage": "Tu es sur une image et tu ne le souhaites pas ?",
+    "knopf": "Faire retirer une photo",
+    "knopf_email": "Faire retirer une photo (e-mail à {{email}})",
+    "titel": "Faire retirer une photo de vous",
+    "erklaerung": "Vous apparaissez sur une image de l'application et vous ne le souhaitez pas ? Demandez ici sa suppression. Aucune justification n'est nécessaire.",
+    "betreff": "Merci de retirer une photo",
+    "text": "J'apparais sur une image de l'application et je souhaite qu'elle soit retirée.\n\nLien vers l'image : {{link}}\nOù suis-je sur l'image : "
+  }
 }

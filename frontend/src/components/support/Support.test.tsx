@@ -5,6 +5,7 @@ import * as api from "../../api/support";
 import { useAuthStore, type CidUser } from "../../store/authStore";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import type { FaqEintrag, Ticket, TicketDetail } from "../../types/support";
+import SupportPage from "../../pages/support/SupportPage";
 import BueroTickets from "./BueroTickets";
 import FaqBereich from "./FaqBereich";
 import FaqVerwaltung from "./FaqVerwaltung";
@@ -240,5 +241,17 @@ describe("FaqVerwaltung", () => {
         expect.objectContaining({ frage_de: "Frage?", antwort_de: "Antwort.", aktiv: true }),
       ),
     );
+  });
+});
+
+describe("Foto entfernen lassen", () => {
+  it("öffnet ein vorausgefülltes Ticket", async () => {
+    vi.mocked(api.getMeineTickets).mockResolvedValue([]);
+    vi.mocked(api.ticketEroeffnen).mockResolvedValue(detail({ kategorie: "foto" }));
+    renderWithProviders(<SupportPage />, { route: "/support?neu=foto", path: "/support" });
+    expect(screen.getByLabelText("ticket.kategorie")).toHaveValue("foto");
+    fireEvent.click(screen.getByRole("button", { name: "ticket.absenden" }));
+    await waitFor(() => expect(api.ticketEroeffnen).toHaveBeenCalled());
+    expect(vi.mocked(api.ticketEroeffnen).mock.calls[0][0]).toMatchObject({ kategorie: "foto" });
   });
 });

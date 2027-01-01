@@ -100,7 +100,10 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
             {t("visionneuse.compteur", { n: index + 1, total: photos.length })}
           </div>
         )}
-        <BilderHinweis className="mt-2 max-w-lg text-center !text-white/60" />
+        <BilderHinweis
+          pfad={`/albums/${photo.album}?foto=${photo.id}`}
+          className="mt-2 max-w-lg text-center !text-white/60"
+        />
       </figure>
 
       {plusieursPhotos && (

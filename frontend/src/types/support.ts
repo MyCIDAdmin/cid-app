@@ -1,13 +1,14 @@
 /** Typen — Support (Release 33), backend/apps/support. */
 
 export type TicketKategorie =
-  "konto" | "mitgliedschaft" | "zahlung" | "veranstaltung" | "technik" | "sonstiges";
+  "konto" | "mitgliedschaft" | "zahlung" | "veranstaltung" | "foto" | "technik" | "sonstiges";
 
 export const TICKET_KATEGORIEN: ReadonlyArray<TicketKategorie> = [
   "konto",
   "mitgliedschaft",
   "zahlung",
   "veranstaltung",
+  "foto",
   "technik",
   "sonstiges",
 ];

@@ -13,6 +13,7 @@
  * pas de sens ici.
  */
 import { IconArrowLeft } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -41,7 +42,14 @@ function Abschnitt({ titre, absaetze, liste }: PageLegale["sections"][number]) {
   );
 }
 
-export default function LegalPageLayout({ contenu }: { contenu: PageLegale }) {
+export default function LegalPageLayout({
+  contenu,
+  children,
+}: {
+  contenu: PageLegale;
+  /** Zusatz unter dem Text, z. B. ein Knopf. */
+  children?: ReactNode;
+}) {
   const { t } = useTranslation("public");
 
   return (
@@ -80,6 +88,7 @@ export default function LegalPageLayout({ contenu }: { contenu: PageLegale }) {
             ))}
           </div>
 
+          {children}
           <p className="mt-4 text-xs text-text-tertiary">{contenu.stand}</p>
         </div>
       </main>
