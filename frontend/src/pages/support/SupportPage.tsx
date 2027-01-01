@@ -24,8 +24,11 @@ export default function SupportPage() {
   const ticketParam = Number(params.get("ticket"));
   const ticketId = Number.isInteger(ticketParam) && ticketParam > 0 ? ticketParam : null;
   const fotoWunsch = params.get("neu") === "foto";
-  const fotoLink = (useLocation().state as { fotoLink?: string } | null)?.fotoLink ?? "";
-  const [gewaehlt, setTab] = useState<Tab>(fotoWunsch ? "tickets" : "hilfe");
+  const ort = useLocation();
+  const fotoLink = (ort.state as { fotoLink?: string } | null)?.fotoLink ?? "";
+  // Menüpunkt „Support-Tickets“ (Verwaltung) öffnet gleich alle Tickets.
+  const start: Tab = ort.pathname.startsWith("/admin/") ? "buero" : "hilfe";
+  const [gewaehlt, setTab] = useState<Tab>(fotoWunsch ? "tickets" : start);
   const [neu, setNeuRoh] = useState(fotoWunsch);
   const [vorlage, setVorlage] = useState<TicketVorlage | undefined>(() =>
     fotoWunsch

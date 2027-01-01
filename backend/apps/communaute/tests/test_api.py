@@ -1964,6 +1964,16 @@ def test_masquer_une_photo_reserve_au_bureau_admin(api_client):
     assert resp.data["est_masquee"] is True
 
 
+def test_photo_zeigt_wem_sie_gefaellt_nur_angemeldeten(api_client):
+    user, membre = _user_avec_membre(Role.MEMBRE, "alb30@example.de")
+    photo = PhotoFactory(oeffentlich=True, album__oeffentlich=True)
+    api_client.force_authenticate(user)
+    resp = api_client.post(_photo_liker_url(photo))
+    assert resp.data["gefaellt"] == [f"{membre.prenom} {membre.nom}"]
+    api_client.force_authenticate(None)
+    assert api_client.get(_photo_detail_url(photo)).data["gefaellt"] == []
+
+
 def test_commenter_une_photo(api_client):
     user, _ = _user_avec_membre(Role.MEMBRE, "alb12@example.de")
     photo = PhotoFactory()
@@ -2456,3 +2466,17 @@ def test_phase_d_lecture_ecriture_page_albums_permet_de_masquer_une_photo(api_cl
     resp = _auth(api_client, user).post(_photo_masquer_url(photo))
     assert resp.status_code == 200
     assert resp.data["est_masquee"] is True
+
+
+def test_commentaire_photo_suppression_auteur_ou_gestion_des_albums(api_client):
+    auteur, _ = _user_avec_membre(Role.MEMBRE, "alb31@example.de")
+    autre, _ = _user_avec_membre(Role.MEMBRE, "alb32@example.de")
+    bureau, _ = _user_avec_membre(Role.BUREAU_ADMIN, "alb33@example.de")
+    photo = PhotoFactory()
+    donnees = {"photo": str(photo.id), "contenu": "Magnifique !"}
+    url = reverse(PHOTO_COMMENTAIRE_LIST_URL)
+    eigener = _auth(api_client, auteur).post(url, donnees).data
+    assert eigener["darf_loeschen"] is True
+    detail = f"{url}{eigener['id']}/"
+    assert _auth(api_client, autre).delete(detail).status_code == 403
+    assert _auth(api_client, bureau).delete(detail).status_code == 204

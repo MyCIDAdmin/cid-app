@@ -35,18 +35,23 @@ def umschalten(ziel, membre, emoji: str) -> bool:
     return neu
 
 
-def reaktionen_liste(ziel, membre_id=None, neu_laden=False) -> list[dict]:
-    """[{emoji, anzahl, ich}] in der Reihenfolge der ersten Verwendung. Nutzt den Prefetch
+def reaktionen_liste(ziel, membre_id=None, neu_laden=False, mit_namen=None) -> list[dict]:
+    """[{emoji, anzahl, ich, namen}] in der Reihenfolge der ersten Verwendung. Nutzt den Prefetch
     `reaktionen` des Querysets, sonst eine Abfrage je Ziel. `neu_laden=True` umgeht den
-    Prefetch – nötig direkt nach `umschalten()`, wo der Cache veraltet ist."""
+    Prefetch – nötig direkt nach `umschalten()`, wo der Cache veraltet ist.
+    `namen` (wer reagiert hat) nur für Angemeldete, nie für Besucher (2027-01-01)."""
+    if mit_namen is None:
+        mit_namen = membre_id is not None
     if neu_laden:
-        quelle = Reaktion.objects.filter(**{_feld(ziel): ziel})
+        quelle = Reaktion.objects.filter(**{_feld(ziel): ziel}).select_related("membre")
     else:
         quelle = ziel.reaktionen.all()
     gezaehlt: dict[str, dict] = {}
     for r in sorted(quelle, key=lambda x: x.created_at):
         eintrag = gezaehlt.setdefault(r.emoji, {"emoji": r.emoji, "anzahl": 0, "ich": False})
         eintrag["anzahl"] += 1
+        if mit_namen:
+            eintrag.setdefault("namen", []).append(f"{r.membre.prenom} {r.membre.nom}".strip())
         if membre_id is not None and r.membre_id == membre_id:
             eintrag["ich"] = True
     return list(gezaehlt.values())

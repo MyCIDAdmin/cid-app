@@ -32,13 +32,13 @@ def zu_viele_tickets(user) -> str | None:
 
 
 def buero_nutzer(ausser=None):
-    """Aktive Konten, die den Support bearbeiten dürfen (Empfänger neuer Tickets)."""
-    from apps.accounts.models import ROLE_LEVELS, Role, User
-
-    stufe = ROLE_LEVELS[Role.BUREAU_ADMIN]
-    rollen = [r for r, n in ROLE_LEVELS.items() if n >= stufe]
-    kandidaten = User.objects.filter(role__in=rollen, is_active=True).exclude(pk=ausser)
-    return [u for u in kandidaten if darf_verwalten(u)]
+    """Aktive Konten, die den Support bearbeiten dürfen (Empfänger neuer Tickets), auch über eine
+    eigene Rolle der Rollenverwaltung."""
+    return [
+        u
+        for u in rbac.konten_mit_verwaltungsrechten().distinct()
+        if u.pk != ausser and darf_verwalten(u)
+    ]
 
 
 def anzeigename(user) -> str:

@@ -375,8 +375,8 @@ class PhotoPermission(BasePermission):
 
 
 class PhotoCommentairePermission(BasePermission):
-    """Créer : tout authentifié. Supprimer : auteur uniquement (pas de modération dédiée
-    pour ce sous-module, voir docstring de tête models.py)."""
+    """Créer : tout authentifié. Supprimer : auteur, ou gestion des albums (`page_albums` en
+    écriture, demande du 2027-01-01 : les commentaires doivent pouvoir être modérés)."""
 
     def has_permission(self, request, view):
         user = request.user
@@ -384,7 +384,11 @@ class PhotoCommentairePermission(BasePermission):
 
     def has_object_permission(self, request, view, obj):
         membre = _membre_de(request.user)
-        return membre is not None and obj.auteur_id == membre.id
+        if membre is not None and obj.auteur_id == membre.id:
+            return True
+        return has_admin_page_access(
+            request.user, "page_albums", required=NiveauAcces.LECTURE_ECRITURE
+        )
 
 
 class QuizPermission(BasePermission):

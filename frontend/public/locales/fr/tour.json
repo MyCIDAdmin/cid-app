@@ -276,6 +276,10 @@
     "a_ueber_uns": {
       "titel": "Textes « À propos »",
       "text": "Vous modifiez ici les textes de la page publique « À propos », en allemand et en français."
+    },
+    "a_support": {
+      "titel": "Tickets de support",
+      "text": "Ici, tu vois toutes les demandes, tu les prends en charge et tu y réponds. La personne est informée à chaque étape."
     }
   },
   "hinweise_zusatz": {

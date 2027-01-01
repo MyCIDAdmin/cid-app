@@ -734,6 +734,10 @@ export async function setzeAlbumFotosOeffentlich(
   return data;
 }
 
+export async function loeschePhotoKommentar(id: string): Promise<void> {
+  await apiClient.delete(`/communaute/photo-commentaires/${id}/`);
+}
+
 export async function commenterPhoto(photoId: string, contenu: string): Promise<PhotoCommentaire> {
   const { data } = await apiClient.post<PhotoCommentaire>("/communaute/photo-commentaires/", {
     photo: photoId,

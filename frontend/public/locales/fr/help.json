@@ -2983,18 +2983,18 @@
         "titre": "Traiter et répondre à un ticket",
         "wann": "Un membre a écrit un ticket de support.",
         "schritte": [
-          "Ouvrir « Support » et choisir l'onglet « Tous les tickets ».",
+          "Ouvrir « Tickets de support » dans le menu « Administration ». L'onglet « Tous les tickets » est déjà sélectionné.",
           "Filtrer avec « Tickets actifs » ou « Tous les tickets », chercher au besoin par numéro, objet ou nom. Ouvrir le ticket.",
           "Avec « M'assigner », prendre le ticket en charge.",
           "Sous « Écrire une réponse », saisir la réponse, choisir sous « Ensuite » le nouveau statut (« En attente de réponse », « En cours » ou « Résolu ») et cliquer sur « Envoyer ».",
           "Pour des notes d'équipe, utiliser « Note interne » et cliquer sur « Enregistrer la note »."
         ],
-        "danach": "La personne reçoit une notification et un e-mail avec numéro et objet du ticket, pas le texte. Une note interne n'est jamais visible pour la personne. Avec « Retirer l'assignation », vous libérez le ticket.",
+        "danach": "La personne reçoit une notification et un e-mail à chaque étape : réception, traitement, réponse, changement de statut. Ils contiennent le numéro, l'objet et le statut du ticket, pas le texte. Une note interne n'est jamais visible pour la personne. Avec « Retirer l'assignation », vous libérez le ticket.",
         "vorher": "Vous avez le droit d'écriture sur la page Support.",
         "erwartet": [
           "La liste affiche numéro, objet, personne, statut et « Mis à jour ». Sans résultat : « Aucun ticket trouvé. »",
           "Le ticket affiche l'historique avec « Réponse de … » et « Traitement : personne ».",
-          "À « Traitement » figure votre nom.",
+          "À « Traitement » figure votre nom. Si le ticket était ouvert, son statut passe à « En cours ».",
           "La réponse figure dans l'historique comme « Réponse de … ». Le statut est celui choisi.",
           "La note figure dans l'historique comme « Note interne de … »."
         ],

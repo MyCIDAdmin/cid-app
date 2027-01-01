@@ -11,6 +11,8 @@ from rest_framework import serializers
 from apps.evenements.models import Evenement
 from apps.membres.models import Membre, StatutMembre
 from apps.projets.models import Projet
+from apps.rbac.models import NiveauAcces
+from apps.rbac.services import has_admin_page_access
 from apps.uebersetzung.serializers import UebersetzungenField
 
 from .models import (
@@ -77,8 +79,8 @@ class AuteurSerializer(serializers.ModelSerializer):
 
 
 class ReaktionenMixin(serializers.Serializer):
-    """Feld `reaktionen` = [{emoji, anzahl, ich}] – nur Zähler und „ich“, keine Namen (wie im
-    Chat). Wird von Neuigkeit, Kommentar, Forumsthema und -antwort gemeinsam genutzt."""
+    """Feld `reaktionen` = [{emoji, anzahl, ich, namen}] – Namen nur für Angemeldete.
+    Wird von Neuigkeit, Kommentar, Forumsthema und -antwort gemeinsam genutzt."""
 
     reaktionen = serializers.SerializerMethodField()
 
@@ -89,7 +91,10 @@ class ReaktionenMixin(serializers.Serializer):
             if request is not None and request.user.is_authenticated
             else None
         )
-        return reaktionen_liste(obj, membre.id if membre is not None else None)
+        angemeldet = request is not None and request.user.is_authenticated
+        return reaktionen_liste(
+            obj, membre.id if membre is not None else None, mit_namen=angemeldet
+        )
 
 
 class CommentaireSerializer(ReaktionenMixin, serializers.ModelSerializer):
@@ -146,7 +151,7 @@ class CommentaireSerializer(ReaktionenMixin, serializers.ModelSerializer):
         qs = (
             obj.reponses.filter(est_masque=False)
             .select_related("auteur")
-            .prefetch_related("reaktionen")
+            .prefetch_related("reaktionen__membre")
         )
         return CommentaireSerializer(qs, many=True, context=self.context).data
 
@@ -241,7 +246,7 @@ class PublicationSerializer(ReaktionenMixin, serializers.ModelSerializer):
         qs = (
             obj.commentaires.filter(parent__isnull=True, est_masque=False)
             .select_related("auteur")
-            .prefetch_related("reaktionen")
+            .prefetch_related("reaktionen__membre")
         )
         return CommentaireSerializer(qs, many=True, context=self.context).data
 
@@ -734,7 +739,7 @@ class SujetSerializer(ReaktionenMixin, serializers.ModelSerializer):
         qs = (
             obj.reponses.filter(est_masquee=False)
             .select_related("auteur", "repond_a__auteur")
-            .prefetch_related("reaktionen")
+            .prefetch_related("reaktionen__membre")
         )
         return ReponseForumSerializer(qs, many=True, context=self.context).data
 
@@ -1183,15 +1188,29 @@ class AlbumSerializer(serializers.ModelSerializer):
 
 class PhotoCommentaireSerializer(serializers.ModelSerializer):
     auteur = AuteurSerializer(read_only=True)
+    darf_loeschen = serializers.SerializerMethodField()
 
     class Meta:
         model = PhotoCommentaire
-        fields = ["id", "photo", "auteur", "contenu", "created_at"]
+        fields = ["id", "photo", "auteur", "contenu", "created_at", "darf_loeschen"]
         read_only_fields = ["id", "auteur", "created_at"]
 
     def create(self, validated_data):
         validated_data["auteur"] = self.context["request"].user.membre
         return super().create(validated_data)
+
+    def get_darf_loeschen(self, obj) -> bool:
+        """Eigener Kommentar oder Verwaltung der Fotoalben (wie PhotoCommentairePermission)."""
+        request = self.context.get("request")
+        if request is None or not request.user.is_authenticated:
+            return False
+        if "_alben_verwalten" not in self.context:
+            self.context["_alben_verwalten"] = has_admin_page_access(
+                request.user, "page_albums", required=NiveauAcces.LECTURE_ECRITURE
+            )
+        membre = getattr(request.user, "membre", None)
+        eigener = membre is not None and obj.auteur_id == membre.id
+        return eigener or self.context["_alben_verwalten"]
 
 
 class PhotoLikeSerializer(serializers.ModelSerializer):
@@ -1207,6 +1226,7 @@ class PhotoSerializer(serializers.ModelSerializer):
     jaime = serializers.SerializerMethodField()
     est_proprietaire = serializers.SerializerMethodField()
     commentaires = PhotoCommentaireSerializer(many=True, read_only=True)
+    gefaellt = serializers.SerializerMethodField()
 
     class Meta:
         model = Photo
@@ -1223,6 +1243,7 @@ class PhotoSerializer(serializers.ModelSerializer):
             "jaime",
             "est_proprietaire",
             "commentaires",
+            "gefaellt",
         ]
         # `oeffentlich` nur über die Aktion `oeffentlich` (Verwaltung), nie per Foto-PATCH.
         read_only_fields = ["id", "membre", "est_masquee", "oeffentlich", "created_at"]
@@ -1247,8 +1268,14 @@ class PhotoSerializer(serializers.ModelSerializer):
         if request is not None and not request.user.is_authenticated:
             # Öffentliche Startseite: Kommentare von Mitgliedern (mit Namen) nie ohne Anmeldung.
             data["commentaires"] = []
+            data["gefaellt"] = []
             data["membre"] = None
         return data
+
+    def get_gefaellt(self, obj) -> list[str]:
+        """Wem das Foto gefällt (Namen), nur für Angemeldete ; siehe `to_representation`."""
+        likes = sorted(obj.likes.all(), key=lambda like: like.created_at)
+        return [f"{like.membre.prenom} {like.membre.nom}".strip() for like in likes]
 
     def validate_image(self, image):
         # Validation MIME réelle + ré-encodage Pillow (bombe de décompression, EXIF) — voir

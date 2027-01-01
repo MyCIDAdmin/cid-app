@@ -704,6 +704,14 @@ export default function App() {
               }
             />
             <Route
+              path="/admin/support"
+              element={
+                <RequireRole pageSlug="page_support">
+                  <SupportPage />
+                </RequireRole>
+              }
+            />
+            <Route
               path="/admin/organigramm"
               element={
                 <RequireRole pageSlug="page_organigramm">

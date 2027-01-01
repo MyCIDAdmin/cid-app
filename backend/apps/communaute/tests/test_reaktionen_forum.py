@@ -54,11 +54,13 @@ def _reagieren(client, basis, objekt, emoji="🔥"):
     ],
 )
 def test_reagieren_schaltet_um_und_zaehlt(api_client, basis, fabrik):
-    user, _ = _user()
+    user, membre = _user()
     ziel = fabrik()
     resp = _reagieren(_auth(api_client, user), basis, ziel)
     assert resp.status_code == 200
-    assert resp.data["reaktionen"] == [{"emoji": "🔥", "anzahl": 1, "ich": True}]
+    assert resp.data["reaktionen"] == [
+        {"emoji": "🔥", "anzahl": 1, "ich": True, "namen": [f"{membre.prenom} {membre.nom}"]}
+    ]
 
     # zweite Person, anderes Emoji
     user2, _ = _user(email="r2@example.de")
@@ -128,8 +130,11 @@ def test_listen_und_detail_liefern_reaktionen(api_client):
     Reaktion.objects.create(membre=membre, emoji="👍", commentaire=kommentar)
     resp = _auth(api_client, user).get(reverse("communaute:publication-list"))
     eintrag = resp.data["results"][0]
-    assert eintrag["reaktionen"] == [{"emoji": "❤️", "anzahl": 1, "ich": True}]
-    assert eintrag["commentaires"][0]["reaktionen"] == [{"emoji": "👍", "anzahl": 1, "ich": True}]
+    namen = [f"{membre.prenom} {membre.nom}"]
+    assert eintrag["reaktionen"] == [{"emoji": "❤️", "anzahl": 1, "ich": True, "namen": namen}]
+    assert eintrag["commentaires"][0]["reaktionen"] == [
+        {"emoji": "👍", "anzahl": 1, "ich": True, "namen": namen}
+    ]
 
 
 # --- Datenübernahme der alten Herzen (Migration 0025) ---

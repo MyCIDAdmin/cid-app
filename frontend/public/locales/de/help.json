@@ -2983,18 +2983,18 @@
         "titre": "Ticket bearbeiten und beantworten",
         "wann": "Ein Mitglied hat ein Support-Ticket geschrieben.",
         "schritte": [
-          "„Support“ öffnen und den Reiter „Alle Tickets“ wählen.",
+          "Im Menü „Verwaltung“ die „Support-Tickets“ öffnen. Der Reiter „Alle Tickets“ ist schon gewählt.",
           "Mit „Aktive Tickets“ oder „Alle Tickets“ filtern, bei Bedarf nach Nummer, Betreff oder Name suchen. Ticket öffnen.",
           "Mit „Mir zuweisen“ die Bearbeitung übernehmen.",
           "Unter „Antwort schreiben“ die Antwort eintragen, bei „Danach“ den neuen Status wählen („Wartet auf Antwort“, „In Bearbeitung“ oder „Gelöst“) und „Senden“ klicken.",
           "Für Notizen im Team „Interne Notiz“ nutzen und „Notiz speichern“ klicken."
         ],
-        "danach": "Die Person erhält Hinweis und E-Mail mit Ticketnummer und Betreff, nicht den Text. Eine interne Notiz ist für die Person nie sichtbar. Mit „Zuweisung aufheben“ gibst du das Ticket wieder frei.",
+        "danach": "Die Person erhält bei jedem Schritt Hinweis und E-Mail: Eingang, Bearbeitung, Antwort, Statuswechsel. Darin stehen Ticketnummer, Betreff und Status, nicht der Text. Eine interne Notiz ist für die Person nie sichtbar. Mit „Zuweisung aufheben“ gibst du das Ticket wieder frei.",
         "vorher": "Du hast Schreibrecht auf die Seite Support.",
         "erwartet": [
           "Die Liste zeigt Nummer, Betreff, Person, Status und „Aktualisiert“. Ohne Treffer steht dort „Keine Tickets gefunden.“",
           "Das Ticket zeigt den Verlauf mit „Antwort von …“ und „Bearbeitung: niemand“.",
-          "Bei „Bearbeitung“ steht dein Name.",
+          "Bei „Bearbeitung“ steht dein Name. War das Ticket offen, steht der Status jetzt auf „In Bearbeitung“.",
           "Die Antwort steht im Verlauf als „Antwort von …“. Der Status ist wie gewählt.",
           "Die Notiz steht als „Interne Notiz von …“ im Verlauf."
         ],

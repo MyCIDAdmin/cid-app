@@ -15,11 +15,12 @@ export interface Auteur {
   photo: string | null;
 }
 
-/** Emoji-Reaktion eines Inhalts : nur Zähler und „ich“, keine Namen (wie im Chat). */
+/** Emoji-Reaktion eines Inhalts ; `namen` nur für Angemeldete (im Chat ohne Namen). */
 export interface Reaktion {
   emoji: string;
   anzahl: number;
   ich: boolean;
+  namen?: string[];
 }
 
 export type ReaktionsZiel = "publications" | "commentaires" | "sujets" | "reponses-forum";
@@ -756,6 +757,7 @@ export interface PhotoCommentaire {
   auteur: Auteur;
   contenu: string;
   created_at: string;
+  darf_loeschen?: boolean;
 }
 
 export interface Photo {
@@ -773,6 +775,8 @@ export interface Photo {
   jaime: boolean;
   est_proprietaire: boolean;
   commentaires: PhotoCommentaire[];
+  /** Namen der Personen, denen das Foto gefällt (nur für Angemeldete). */
+  gefaellt?: string[];
 }
 
 export interface PhotoUploadPayload {

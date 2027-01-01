@@ -73,37 +73,82 @@ def buero_neues_ticket(ticket, *, antwort: bool = False) -> None:
         )
 
 
-def person_antwort(ticket) -> None:
-    de = (
-        f"Antwort auf dein Ticket #{ticket.pk}",
-        "Das Büro hat dir geantwortet. Du findest die Antwort im Bereich Support der App.",
-    )
-    fr = (
-        f"Réponse à ton ticket #{ticket.pk}",
-        "Le bureau t'a répondu. Tu trouveras la réponse dans la section Support de l'application.",
-    )
-    _melde(
-        ticket.user,
-        TypeNotification.SUPPORT_ANTWORT,
-        de,
-        fr,
-        lien=lien_fuer(ticket),
-        details=_details(ticket),
-    )
+# Status in beiden Sprachen und der Satz dazu, wenn das Büro ihn setzt.
+STATUS = {
+    "offen": (
+        ("Offen", "Dein Ticket ist wieder offen. Das Büro kümmert sich darum."),
+        ("Ouvert", "Ton ticket est de nouveau ouvert. Le bureau s'en occupe."),
+    ),
+    "in_bearbeitung": (
+        ("In Bearbeitung", "Das Büro bearbeitet jetzt dein Ticket."),
+        ("En cours de traitement", "Le bureau traite maintenant ton ticket."),
+    ),
+    "wartet_auf_antwort": (
+        ("Wartet auf Antwort", "Das Büro wartet auf deine Antwort im Ticket."),
+        ("En attente de réponse", "Le bureau attend ta réponse dans le ticket."),
+    ),
+    "geloest": (
+        ("Gelöst", "Das Büro hat dein Ticket als gelöst markiert."),
+        ("Résolu", "Le bureau a marqué ton ticket comme résolu."),
+    ),
+    "geschlossen": (
+        ("Geschlossen", "Das Büro hat dein Ticket geschlossen."),
+        ("Clos", "Le bureau a clos ton ticket."),
+    ),
+}
 
 
-def person_status(ticket) -> None:
-    if ticket.status == "geloest":
-        de = (f"Ticket #{ticket.pk} ist gelöst", "Das Büro hat dein Ticket als gelöst markiert.")
-        fr = (f"Ticket #{ticket.pk} résolu", "Le bureau a marqué ton ticket comme résolu.")
-    else:
-        de = (f"Ticket #{ticket.pk} geschlossen", "Das Büro hat dein Ticket geschlossen.")
-        fr = (f"Ticket #{ticket.pk} clos", "Le bureau a clos ton ticket.")
-    _melde(
-        ticket.user,
+def _details_status(ticket):
+    de, fr = _details(ticket)
+    (status_de, _), (status_fr, _) = STATUS[ticket.status]
+    return de + [("Status", status_de)], fr + [("Statut", status_fr)]
+
+
+def _an_person(ticket, typ, de, fr) -> None:
+    _melde(ticket.user, typ, de, fr, lien=lien_fuer(ticket), details=_details_status(ticket))
+
+
+def person_eroeffnet(ticket) -> None:
+    """Eingangsbestätigung für die Person, die das Ticket eröffnet hat."""
+    _an_person(
+        ticket,
         TypeNotification.SUPPORT_STATUS,
-        de,
-        fr,
-        lien=lien_fuer(ticket),
-        details=_details(ticket),
+        (
+            f"Dein Ticket #{ticket.pk} ist eingegangen",
+            "Das Büro kümmert sich darum. Wir benachrichtigen dich bei jedem weiteren Schritt.",
+        ),
+        (
+            f"Ton ticket #{ticket.pk} a bien été reçu",
+            "Le bureau s'en occupe. Nous t'informerons à chaque étape.",
+        ),
+    )
+
+
+def person_antwort(ticket) -> None:
+    _an_person(
+        ticket,
+        TypeNotification.SUPPORT_ANTWORT,
+        (
+            f"Antwort auf dein Ticket #{ticket.pk}",
+            "Das Büro hat dir geantwortet. Du findest die Antwort im Bereich Support der App.",
+        ),
+        (
+            f"Réponse à ton ticket #{ticket.pk}",
+            "Le bureau t'a répondu. Tu trouveras la réponse dans la section Support de "
+            "l'application.",
+        ),
+    )
+
+
+def person_status(ticket, *, selbst: bool = False) -> None:
+    """Jeder Statuswechsel ; `selbst` = die Person hat ihr Ticket selbst geschlossen."""
+    (status_de, text_de), (status_fr, text_fr) = STATUS[ticket.status]
+    if selbst and ticket.status == "geschlossen":
+        text_de = "Du hast dein Ticket geschlossen."
+        text_fr = "Tu as clos ton ticket."
+    _an_person(
+        ticket,
+        TypeNotification.SUPPORT_STATUS,
+        (f"Ticket #{ticket.pk}: {status_de}", text_de),
+        (f"Ticket #{ticket.pk} : {status_fr}", text_fr),
     )

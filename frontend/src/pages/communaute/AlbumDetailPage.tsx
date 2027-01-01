@@ -147,6 +147,16 @@ function PhotoCarte({
           </div>
         )}
 
+        {!publicModus && (photo.gefaellt?.length ?? 0) > 0 && (
+          <button
+            type="button"
+            onClick={onOuvrir}
+            className="mt-1 block w-full truncate text-left text-[11px] text-text-tertiary hover:underline"
+          >
+            {t("foto_gespraech.gefaellt", { namen: photo.gefaellt?.join(", ") })}
+          </button>
+        )}
+
         {!publicModus && afficherCommentaires && (
           <div className="mt-2 space-y-1.5 border-t border-text-tertiary/10 pt-2">
             {photo.commentaires.map((commentaire) => (
@@ -282,6 +292,8 @@ export default function AlbumDetailPage({
           index={indexOuvert}
           onClose={() => setIndexOuvert(null)}
           onNavigate={setIndexOuvert}
+          mitGespraech={!publicModus}
+          darfVerwalten={moderationModifiable}
         />
       )}
     </div>
