@@ -23,6 +23,7 @@ from celery import shared_task
 from django.utils.html import strip_tags
 
 from apps.membres.models import Membre
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -53,7 +54,12 @@ def envoyer_notification_message_prive(destinataire_membre_id, expediteur_nom, c
     lien = f"/chats/direkt/{conversation_id}"
     envoye = False
 
-    if user and user.email and email_module_actif("communaute"):
+    if (
+        user
+        and user.email
+        and email_module_actif("communaute")
+        and mail_an("private_nachricht", user)
+    ):
         try:
             mail_de_fr(
                 user.email,
@@ -78,11 +84,16 @@ def envoyer_notification_message_prive(destinataire_membre_id, expediteur_nom, c
             )
 
     if user:
+        fr = user.langue_preferee == "fr"
         notifier(
             user,
             TypeNotification.MESSAGE_PRIVE_RECU,
-            titre="Nouveau message privé",
-            message=f"{expediteur_nom} vous a envoyé un message.",
+            titre="Nouveau message privé" if fr else "Neue private Nachricht",
+            message=(
+                f"{expediteur_nom} vous a envoyé un message."
+                if fr
+                else f"{expediteur_nom} hat dir eine Nachricht geschickt."
+            ),
             lien=lien,
         )
 
@@ -210,7 +221,7 @@ def notifier_publication_importante(publication_id) -> int:
             message=extrait,
             lien=lien,
         )
-        if email_actif and user.email:
+        if email_actif and user.email and mail_an("neuigkeit_wichtig", user):
             try:
                 mail_de_fr(
                     user.email,

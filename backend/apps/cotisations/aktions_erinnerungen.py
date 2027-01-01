@@ -17,6 +17,7 @@ from decimal import Decimal
 from django.utils import timezone
 
 from apps.membres.models import Membre, StatutMembre
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import absaetze, mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -157,7 +158,7 @@ def _erinnere(artikel: ArticleCatalogue, regel: str, heute: date) -> int:
         kontext = _kontext(artikel, membre, sprache, heute)
 
         mail_ok = True
-        if user.email and email_module_actif("cotisations"):
+        if user.email and email_module_actif("cotisations") and mail_an("beitragsaktion", user):
             de, fr = (
                 (
                     TEXTE[s][regel]["sujet"].format(**k),

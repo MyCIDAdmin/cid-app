@@ -5,7 +5,11 @@
  */
 import { apiClient } from "./client";
 import type { CursorPage } from "../types/membre";
-import type { Notification, ParametresNotification } from "../types/notification";
+import type {
+  Notification,
+  ParametresNotification,
+  ParametresNotificationAenderung,
+} from "../types/notification";
 
 export interface NotificationsFiltres {
   lu?: boolean;
@@ -69,7 +73,7 @@ export async function getParametresNotification(): Promise<ParametresNotificatio
 }
 
 export async function modifierParametresNotification(
-  payload: Partial<ParametresNotification>,
+  payload: ParametresNotificationAenderung,
 ): Promise<ParametresNotification> {
   const { data } = await apiClient.patch<ParametresNotification>(
     "/notifications/parametres/",

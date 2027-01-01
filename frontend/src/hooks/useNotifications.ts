@@ -5,7 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as notificationsApi from "../api/notifications";
-import type { ParametresNotification } from "../types/notification";
+import type { ParametresNotificationAenderung } from "../types/notification";
 
 const notificationsKeys = {
   all: ["notifications"] as const,
@@ -84,7 +84,7 @@ export function useParametresNotification() {
 export function useModifierParametresNotification() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: Partial<ParametresNotification>) =>
+    mutationFn: (payload: ParametresNotificationAenderung) =>
       notificationsApi.modifierParametresNotification(payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: notificationsKeys.parametres() }),
   });

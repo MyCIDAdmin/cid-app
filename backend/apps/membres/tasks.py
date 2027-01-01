@@ -13,6 +13,7 @@ import logging
 
 from celery import shared_task
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.services import email_module_actif
 
@@ -33,7 +34,11 @@ def envoyer_email_statut_actif(membre_id, annee) -> None:
     except Membre.DoesNotExist:
         return
     email = _destinataire_email(membre)
-    if not email or not email_module_actif("membres"):
+    if (
+        not email
+        or not email_module_actif("membres")
+        or not mail_an("mitgliedschaft_aktiv", membre.user)
+    ):
         return
     mail_de_fr(
         email,

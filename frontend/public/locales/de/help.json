@@ -1346,6 +1346,7 @@
     "intro": "Schalte E-Mails je Bereich ein oder aus.",
     "schritte": [
       "Für jedes Modul (z. B. Veranstaltungen, Shop) festlegen, ob E-Mails verschickt werden.",
+      "Unter „Einzelne E-Mails“ für jede Nachricht wählen: immer per E-Mail, nur an Personen ohne Push und Telegram, oder nur in der App. Oben steht, wie viele E-Mails heute schon versendet wurden.",
       "Die Benachrichtigungen in der App (Glocke) bleiben davon unberührt."
     ],
     "workflows": [
@@ -2635,7 +2636,7 @@
     "intro": "Hier findest du die Sektoren des Vereins mit ihren Verantwortlichen, Treffen und Beiträgen. Du kannst dich für Treffen anmelden, auch ohne Mitgliedschaft.",
     "schritte": [
       "Einen Sektor öffnen: Beschreibung, Standorte, Verantwortliche, Treffen und Beiträge.",
-      "Bei einem Treffen auf „Anmelden“ klicken. Du bekommst eine Bestätigung per E-Mail und am Tag davor eine Erinnerung.",
+      "Bei einem Treffen auf „Anmelden“ klicken. Du bekommst eine Bestätigung und am Tag davor eine Erinnerung per E-Mail.",
       "Unter den Beiträgen kannst du mit einem Klick reagieren.",
       "Verantwortliche sehen zusätzlich ihre Fans-Liste, legen Treffen an und reichen sie zur Freigabe ein."
     ],
@@ -2990,7 +2991,7 @@
           "Unter „Antwort schreiben“ die Antwort eintragen, bei „Danach“ den neuen Status wählen („Wartet auf Antwort“, „In Bearbeitung“ oder „Gelöst“) und „Senden“ klicken.",
           "Für Notizen im Team „Interne Notiz“ nutzen und „Notiz speichern“ klicken."
         ],
-        "danach": "Die Person erhält bei jedem Schritt Hinweis und E-Mail: Eingang, Bearbeitung, Antwort, Statuswechsel. Darin stehen Ticketnummer, Betreff und Status, nicht der Text. Eine interne Notiz ist für die Person nie sichtbar. Mit „Zuweisung aufheben“ gibst du das Ticket wieder frei.",
+        "danach": "Die Person erhält bei jedem Schritt einen Hinweis in der App. Per E-Mail kommen immer die Antwort und „Gelöst“, die übrigen Schritte nur an Personen ohne Push und Telegram. Darin stehen Ticketnummer, Betreff und Status, nicht der Text. Eine interne Notiz ist für die Person nie sichtbar. Mit „Zuweisung aufheben“ gibst du das Ticket wieder frei.",
         "vorher": "Du hast Schreibrecht auf die Seite Support.",
         "erwartet": [
           "Die Liste zeigt Nummer, Betreff, Person, Status und „Aktualisiert“. Ohne Treffer steht dort „Keine Tickets gefunden.“",

@@ -501,6 +501,7 @@ def test_repondre_a_un_sujet(api_client):
     assert sujet.nombre_reponses == 1
 
 
+@pytest.mark.usefixtures("alle_mails")
 def test_repondre_notifie_lauteur_du_sujet_et_les_precedents_repondants_mais_pas_le_replier(
     api_client, mailoutbox
 ):

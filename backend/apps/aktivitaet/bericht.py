@@ -12,6 +12,7 @@ from django.utils import timezone
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.accounts.models import ROLE_LEVELS, AuditLogEntry, Role, User
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -187,7 +188,7 @@ def senden(bericht: Monatsbericht, empfaenger=None) -> int:
     verteiler = empfaenger is None  # nur der reguläre Versand an alle gilt als „versendet“
     if verteiler:
         empfaenger = list(User.objects.filter(role=Role.SUPER_ADMIN, is_active=True))
-    mail_an = email_module_actif("aktivitaet")
+    mail_aktiv = email_module_actif("aktivitaet")
     for user in empfaenger:
         fr = getattr(user, "langue_preferee", "") == "fr"
         sprache = "fr" if fr else "de"
@@ -200,7 +201,8 @@ def senden(bericht: Monatsbericht, empfaenger=None) -> int:
             message="\n".join(text),
             lien=LINK,
         )
-        if mail_an and user.email:
+        # Wer sich den Bericht selbst schickt, will ihn per E-Mail.
+        if mail_aktiv and user.email and (not verteiler or mail_an("admin_berichte", user)):
             textes = {
                 "de": Texte(
                     titre=f"Aktivitäts-Monatsbericht {bericht}",

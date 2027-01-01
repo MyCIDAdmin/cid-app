@@ -36,6 +36,11 @@ function parametres(overrides: Partial<ParametresNotification> = {}): Parametres
     email_communaute: true,
     email_kalender: true,
     email_aktivitaet: true,
+    anlaesse: [
+      { id: "ticket_status", modul: "support", modus: "ohne_push" },
+      { id: "bestellung_versendet", modul: "boutique", modus: "immer" },
+    ],
+    mails_heute: 12,
     modifie_par: null,
     updated_at: "2026-09-19T10:00:00Z",
     ...overrides,
@@ -101,6 +106,24 @@ describe("ParametresNotificationPage", () => {
     expect(modifierMock).toHaveBeenCalledWith(expect.objectContaining({ email_membres: false }));
   });
 
+  it("stellt einen einzelnen Anlass um und sperrt ihn, wenn das Modul aus ist", () => {
+    vi.mocked(useNotificationsHooks.useParametresNotification).mockReturnValue({
+      data: parametres({ email_boutique: false }),
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useNotificationsHooks.useParametresNotification>);
+
+    renderWithProviders(<ParametresNotificationPage />);
+
+    const auswahl = screen.getByRole("combobox", { name: "parametres.anlaesse.ticket_status" });
+    expect(auswahl).toHaveValue("ohne_push");
+    fireEvent.change(auswahl, { target: { value: "immer" } });
+    expect(modifierMock).toHaveBeenCalledWith({ anlaesse: { ticket_status: "immer" } });
+    expect(
+      screen.getByRole("combobox", { name: "parametres.anlaesse.bestellung_versendet" }),
+    ).toBeDisabled();
+  });
+
   it("affiche un message de chargement", () => {
     vi.mocked(useNotificationsHooks.useParametresNotification).mockReturnValue({
       data: undefined,
@@ -132,8 +155,8 @@ describe("ParametresNotificationPage", () => {
       renderWithProviders(<ParametresNotificationPage />);
 
       expect(screen.getByText("acces.lecture_seule_banniere")).toBeInTheDocument();
-      screen.getAllByRole("switch").forEach((interrupteur) => {
-        expect(interrupteur).toBeDisabled();
+      [...screen.getAllByRole("switch"), ...screen.getAllByRole("combobox")].forEach((feld) => {
+        expect(feld).toBeDisabled();
       });
     });
 

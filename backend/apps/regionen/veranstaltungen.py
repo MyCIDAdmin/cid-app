@@ -28,6 +28,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.models import TypeNotification
 
 from . import formattext, mails, services, spielverknuepfung, wettbewerb
@@ -341,7 +342,7 @@ class VeranstaltungBildView(APIView):
         return Response(veranstaltung_dict(request, v, bearbeiter=True, verwalter=verwalter))
 
 
-def _melde(user, de, fr, v):
+def _melde(user, de, fr, v, *, mail=True):
     mails.melde(
         user,
         TypeNotification.REGION_VERANSTALTUNG,
@@ -349,6 +350,7 @@ def _melde(user, de, fr, v):
         fr,
         lien=mails.region_link(v),
         details=mails.veranstaltungs_details(v),
+        mail=mail,
     )
 
 
@@ -401,6 +403,7 @@ class VeranstaltungAktionView(APIView):
                 ("Veranstaltung zur Freigabe", f"{v.region.name}: {v.titel} wartet auf Freigabe."),
                 ("Réunion à valider", f"{v.region.name} : {v.titel} attend sa validation."),
                 v,
+                mail=mail_an("treffen_pruefung", user),
             )
 
     def _freigeben(self, request, v):
@@ -416,6 +419,7 @@ class VeranstaltungAktionView(APIView):
             ("Veranstaltung freigegeben", f"„{v.titel}“ ist jetzt veröffentlicht."),
             ("Réunion validée", f"« {v.titel} » est maintenant publiée."),
             v,
+            mail=mail_an("treffen_pruefung", v.erstellt_von),
         )
 
     def _zurueckweisen(self, request, v):
@@ -445,6 +449,7 @@ class VeranstaltungAktionView(APIView):
                 ("Veranstaltung abgesagt", f"„{v.titel}“ am {v.datum:%d.%m.%Y} fällt aus."),
                 ("Réunion annulée", f"« {v.titel} » du {v.datum:%d.%m.%Y} est annulée."),
                 v,
+                mail=mail_an("treffen_absage", t.user),
             )
 
     def _abschliessen(self, request, v):
@@ -495,12 +500,12 @@ class AnmeldungView(APIView):
                 neu = False
                 v.teilnahmen.filter(user=request.user).delete()
         if aktiv and neu:
-            mails.sende_mail(
+            _melde(
                 request.user,
                 ("Anmeldung bestätigt", f"Du bist für „{v.titel}“ angemeldet."),
                 ("Inscription confirmée", f"Vous êtes inscrit(e) à « {v.titel} »."),
-                lien=mails.region_link(v),
-                details=mails.veranstaltungs_details(v),
+                v,
+                mail=mail_an("treffen_anmeldung", request.user),
             )
         return Response(veranstaltung_dict(request, v, bearbeiter=bearbeiter, verwalter=verwalter))
 

@@ -535,6 +535,7 @@ def test_rh_approuve_le_justificatif(api_client):
     assert souscription.cotisation.montant == souscription.prix_paye
 
 
+@pytest.mark.usefixtures("alle_mails")
 def test_rh_approuve_le_justificatif_notifie_le_membre(api_client, mailoutbox):
     """Ajouté le 2026-09-16 — voir apps.adhesions.notifications.notifier_justificatif_valide."""
     user_membre = User.objects.create_user(

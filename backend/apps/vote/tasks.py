@@ -21,6 +21,7 @@ from asgiref.sync import async_to_sync
 from celery import shared_task
 from django.utils import timezone
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -53,7 +54,7 @@ def _notifier_eligibles(session, type_notification, de, fr, *, details, meldung)
         user = membre.user
         if not user or not user.email:
             continue
-        if email_module_actif("vote"):
+        if email_module_actif("vote") and mail_an("abstimmung", user):
             try:
                 mail_de_fr(user.email, de, fr, details=details, lien=lien, fail_silently=False)
                 envoyes += 1

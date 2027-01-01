@@ -93,6 +93,21 @@ export type ModuleNotifiable = (typeof MODULES_NOTIFIABLES)[number];
 export type ParametresNotification = {
   [K in ModuleNotifiable as `email_${K}`]: boolean;
 } & {
+  /** Einzelne E-Mail-Anlässe ; gespeichert werden sie als { id: an/aus }. */
+  anlaesse: MailAnlass[];
+  /** Heute versendete E-Mails, `null` wenn der Zähler nicht erreichbar ist. */
+  mails_heute: number | null;
   modifie_par: string | null;
   updated_at: string;
 };
+/** Immer per E-Mail, nur an Personen ohne Push und Telegram, oder nur in der App. */
+export const MAIL_MODI = ["immer", "ohne_push", "app"] as const;
+export type MailModus = (typeof MAIL_MODI)[number];
+export interface MailAnlass {
+  id: string;
+  modul: string;
+  modus: MailModus;
+}
+export type ParametresNotificationAenderung = Partial<
+  Omit<ParametresNotification, "anlaesse" | "mails_heute">
+> & { anlaesse?: Record<string, MailModus> };

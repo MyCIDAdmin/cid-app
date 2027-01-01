@@ -237,6 +237,9 @@ class ParametresNotification(models.Model):
     email_kalender = models.BooleanField(default=True, verbose_name=_("Calendrier"))
     email_aktivitaet = models.BooleanField(default=True, verbose_name=_("Journal d'activité"))
 
+    # Nur Abweichungen von der Voreinstellung, siehe anlaesse.ANLAESSE.
+    mail_anlaesse = models.JSONField(default=dict, blank=True)
+
     modifie_par = models.ForeignKey(
         "membres.Membre",
         on_delete=models.SET_NULL,

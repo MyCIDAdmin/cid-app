@@ -19,6 +19,7 @@ from celery import shared_task
 from django.utils.html import strip_tags
 
 from apps.membres.models import Membre, StatutMembre
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -50,7 +51,7 @@ def envoyer_annonce_campagne(campagne_id) -> int:
         user = membre.user
         if not user or not user.email:
             continue
-        if email_module_actif("adhesions"):
+        if email_module_actif("adhesions") and mail_an("kampagne_neu", user):
             try:
                 mail_de_fr(
                     user.email,

@@ -16,6 +16,7 @@ import logging
 from django.utils import timezone
 
 from apps.communaute.models import StatutRencontre
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.models import TypeNotification
 
 from . import mails
@@ -74,6 +75,7 @@ def _melde(user, de, fr, v) -> None:
         fr,
         lien=mails.region_link(v),
         details=mails.veranstaltungs_details(v),
+        mail=mail_an("treffen_absage", user),
     )
 
 

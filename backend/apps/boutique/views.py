@@ -149,6 +149,7 @@ from .notifications import (
     notifier_commande_annulee,
     notifier_commande_confirmee,
     notifier_commande_expediee,
+    notifier_commande_statut,
     notifier_nouvelle_commande_staff,
 )
 from .pdf import generate_confirmation_pdf, generate_facture_pdf
@@ -815,6 +816,7 @@ class CommandeViewSet(ModelViewSet):
             # ci-dessus — toujours notifier (ajouté le 2026-09-16).
             notifier_commande_annulee(commande)
         else:
+            notifier_commande_statut(commande)
             transaction.on_commit(
                 lambda: envoyer_email_commande_statut.delay(str(commande.id), nouveau_statut)
             )

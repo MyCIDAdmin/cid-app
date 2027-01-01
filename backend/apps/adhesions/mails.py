@@ -7,6 +7,7 @@ Beträge stehen nicht darin. Versandfehler stören die Aktion nicht.
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import users_role_at_least
 from apps.kalender.benachrichtigung import sprache
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
@@ -104,7 +105,11 @@ def antwort_an_hauptperson(e, *, angenommen: bool, konflikt: bool = False) -> No
     if haupt_user is not None and haupt_user.is_active:
         titel, text = fr if sprache(haupt_user) == "fr" else de
         notifier(haupt_user, TypeNotification.FAMILIE_ANTWORT, titre=titel, message=text, lien=lien)
-        _mail(haupt_user.email, de, fr, lien=lien, cta=("Zur Mitgliedschaft", "Vers l'adhésion"))
+        # Einen Konflikt muss die Person klären : der kommt immer auch per E-Mail.
+        if konflikt or mail_an("familie_antwort", haupt_user):
+            _mail(
+                haupt_user.email, de, fr, lien=lien, cta=("Zur Mitgliedschaft", "Vers l'adhésion")
+            )
     if konflikt:
         for nutzer in users_role_at_least(ROLE_LEVELS[Role.RH]):
             notifier(

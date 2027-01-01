@@ -366,7 +366,6 @@ def test_person_wird_bei_jedem_schritt_benachrichtigt(buero, mitglied):
     url = f"{BASIS}tickets/{daten['id']}/"
     eigene = Notification.objects.filter(destinataire=mitglied)
     assert eigene.count() == 1
-    assert sum(mitglied.email in m.to for m in mail.outbox) == 1
     _client(buero).patch(url, {"bearbeiter": str(buero.pk)}, format="json")
     assert Ticket.objects.get(pk=daten["id"]).status == "in_bearbeitung"
     assert eigene.count() == 2
@@ -376,6 +375,7 @@ def test_person_wird_bei_jedem_schritt_benachrichtigt(buero, mitglied):
     _client(buero).patch(url, {"status": "geloest"}, format="json")
     _client(mitglied).patch(url, {"status": "geschlossen"}, format="json")
     assert eigene.count() == 4
+    # Ohne Push und Telegram kommt jeder Schritt auch per E-Mail.
     assert sum(mitglied.email in m.to for m in mail.outbox) == 4
 
 

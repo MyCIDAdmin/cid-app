@@ -398,6 +398,7 @@ def test_oeffentliche_einladungsseite_zeigt_nur_das_noetige(django_capture_on_co
     assert _client().get(reverse("adhesions:einladung", args=["falsch"])).status_code == 404
 
 
+@pytest.mark.usefixtures("alle_mails")
 def test_annehmen_macht_die_person_zum_mitglied_mit_zugewiesenem_angebot(
     django_capture_on_commit_callbacks,
 ):
@@ -465,6 +466,7 @@ def test_hauptperson_kann_die_eigene_einladung_nicht_annehmen(django_capture_on_
     assert _client(user).post(url).status_code == 400
 
 
+@pytest.mark.usefixtures("alle_mails")
 def test_ablehnen_ist_oeffentlich_und_informiert_die_hauptperson(
     django_capture_on_commit_callbacks,
 ):

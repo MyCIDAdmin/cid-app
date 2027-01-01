@@ -5,6 +5,9 @@ import logging
 from celery import shared_task
 from django.utils import timezone
 
+from apps.notifications.anlaesse import mail_an
+from apps.notifications.models import TypeNotification
+
 from . import mails
 from .models import Veranstaltung, VeranstaltungStatus
 
@@ -24,14 +27,17 @@ def erinnere_teilnehmer() -> int:
         for t in v.teilnahmen.select_related("user"):
             if not t.user.is_active:
                 continue
-            ok = mails.sende_mail(
+            mail = mail_an("treffen_erinnerung", t.user)
+            mails.melde(
                 t.user,
+                TypeNotification.REGION_VERANSTALTUNG,
                 ("Erinnerung: Morgen ist dein Treffen", f"„{v.titel}“ findet morgen statt."),
                 ("Rappel : votre rencontre a lieu demain", f"« {v.titel} » a lieu demain."),
                 lien=mails.region_link(v),
                 details=mails.veranstaltungs_details(v),
+                mail=mail,
             )
-            gesendet += int(ok)
+            gesendet += int(mail and bool(t.user.email))
         v.erinnert_am = timezone.now()
         v.save(update_fields=["erinnert_am"])
     logger.info("erinnere_teilnehmer: %s Mails", gesendet)
