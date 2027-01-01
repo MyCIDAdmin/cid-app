@@ -9,7 +9,7 @@ import { extractApiErrorMessage } from "../../utils/apiError";
 import * as krypto from "../../utils/tresorKrypto";
 import CodeSichern from "./CodeSichern";
 import PasswortWaehlen from "./PasswortWaehlen";
-import { FELD, Fehler, HAUPT, KARTE, LABEL, NEBEN, Pruefzahl } from "./ui";
+import { FELD, Fehler, GeheimFeld, HAUPT, KARTE, LABEL, NEBEN, Pruefzahl } from "./ui";
 
 export interface Offen {
   schluessel: CryptoKey;
@@ -186,14 +186,11 @@ function Oeffnen({ status, onOffen }: Props) {
     >
       <label className={LABEL}>
         {t("oeffnen.passwort")}
-        <input
-          type="password"
+        <GeheimFeld
           required
           autoFocus
-          autoComplete="current-password"
           value={passwort}
           onChange={(e) => setPasswort(e.target.value)}
-          className={FELD}
         />
       </label>
       <Fehler text={falsch ? t("oeffnen.falsch") : null} />
