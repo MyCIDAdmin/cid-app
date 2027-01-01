@@ -35,4 +35,9 @@ describe("Datenschutzerklärung", () => {
     expect(text("de")).toContain("nicht Ihre IBAN");
     expect(text("fr")).toContain("pas votre IBAN");
   });
+
+  it("schließt Fotos mit Kindern aus", () => {
+    expect(text("de")).toContain("unter 18 Jahren zu erkennen sind, veröffentlichen wir nicht");
+    expect(text("fr")).toContain("moins de 18 ans sont reconnaissables");
+  });
 });

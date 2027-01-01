@@ -1524,7 +1524,7 @@
           "Cliquer sur « Nouvel album » pour enregistrer l'album avec les photos."
         ],
         "danach": "Les membres voient l'album dans la galerie « Albums photos » et peuvent commenter les photos. Pour les visiteurs de la page d'accueil publique, il faut en plus la publication (carte ALB-02).",
-        "vorher": "Vous avez les photos (sans personnes qui ne souhaitent pas être photographiées) et vous connaissez nom, date et lieu.",
+        "vorher": "Vous avez les photos (sans enfants et sans personnes qui ne souhaitent pas être photographiées) et vous connaissez nom, date et lieu.",
         "erwartet": [
           "Le formulaire « Nouvel album » est ouvert.",
           "Tous les champs sont remplis. En cas de lien, l'évènement ou le projet figure dans le champ ; sinon on lit « – aucun lien – ».",
@@ -1558,7 +1558,7 @@
           "Confirmer avec « Enregistrer »."
         ],
         "danach": "Les visiteurs ne voient que les photos, pas les commentaires. Avec « Masquer », vous retirez l'album de la page d'accueil publique.",
-        "vorher": "Toutes les personnes visibles ont accepté la publication.",
+        "vorher": "Toutes les personnes visibles ont accepté la publication. Aucun enfant ni jeune de moins de 18 ans n'est reconnaissable.",
         "erwartet": [
           "L'album porte la mention « Public » au lieu de « Membres uniquement ». Le bouton s'appelle maintenant « Masquer ».",
           "Les photos cochées « Public » sont affichées nettement, les photos « Interne » plus pâles.",

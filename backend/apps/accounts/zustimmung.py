@@ -4,4 +4,4 @@
 frühere Fassungen stehen in der Versionsverwaltung.
 """
 
-FASSUNG = "2027-01-01"
+FASSUNG = "2027-01-01b"
