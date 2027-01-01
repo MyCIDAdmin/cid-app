@@ -261,6 +261,10 @@
       "titel": "Coordonnées de paiement",
       "text": "Compte bancaire et PayPal de l'association. Seul l'administrateur de l'application peut les modifier."
     },
+    "tresor": {
+      "titel": "Coffre",
+      "text": "Les accès de l'association y sont chiffrés. Seuls les administrateurs autorisés l'ouvrent avec leur propre mot de passe."
+    },
     "datenschutz": {
       "titel": "Protection des données",
       "text": "Ici, vous traitez les demandes de suppression. Les personnes sont anonymisées, les paiements et l'historique restent."

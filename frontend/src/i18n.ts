@@ -50,6 +50,7 @@ i18n
       "tickets",
       "zentral",
       "tour",
+      "tresor",
       "verein",
     ],
     defaultNS: "common",

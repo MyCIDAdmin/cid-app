@@ -1,0 +1,213 @@
+{
+  "titel": "Coffre",
+  "intro": "Les accès et mots de passe de l'association au même endroit. Identifiants, mots de passe et notes sont chiffrés dans votre navigateur : ni le serveur ni une sauvegarde ne peut les lire.",
+  "sperren": "Verrouiller",
+  "sperre_hinweis": "Se verrouille automatiquement après {{minuten}} minutes d'inactivité",
+  "laeuft": "Un instant…",
+  "weiter": "Continuer",
+  "zurueck": "Retour",
+  "abbrechen": "Annuler",
+  "speichern": "Enregistrer",
+  "schliessen": "Fermer",
+  "aendern": "Modifier",
+  "loeschen": "Supprimer",
+  "zurueckholen": "Restaurer",
+  "anzeigen": "Afficher",
+  "verbergen": "Masquer",
+  "kopieren": "Copier",
+  "kopiert": "Copié",
+  "fehler": {
+    "allgemein": "L'opération a échoué. Rechargez la page et réessayez."
+  },
+  "tab": {
+    "eintraege": "Éléments",
+    "pruefung": "Contrôle",
+    "uebergabe": "Transmission",
+    "zugriff": "Accès",
+    "notfall": "Secours"
+  },
+  "kategorie": {
+    "email": "E-mail",
+    "hosting": "Hébergement et code",
+    "domain": "Domaine",
+    "zahlung": "Paiement et banque",
+    "dienst": "Service",
+    "social": "Réseaux sociaux",
+    "app": "MyCID",
+    "schluessel": "Clé technique",
+    "sonstiges": "Autre"
+  },
+  "faktor": {
+    "unklar": "À vérifier",
+    "ja": "Oui",
+    "nein": "Non",
+    "unmoeglich": "Impossible"
+  },
+  "feld": {
+    "titel": "Nom",
+    "kategorie": "Catégorie",
+    "benutzername": "Identifiant ou e-mail",
+    "passwort": "Mot de passe ou clé",
+    "adresse": "Adresse web",
+    "codes": "Codes de récupération",
+    "notizen": "Notes",
+    "verantwortlich": "Responsable",
+    "vertretung": "Suppléance",
+    "zweiter_faktor": "Second facteur actif",
+    "ablauf_am": "Expire le",
+    "uebergeben_am": "Transmis le"
+  },
+  "passwort": {
+    "titel": "Mon mot de passe du coffre",
+    "aendern": "Modifier le mot de passe",
+    "alt": "Mot de passe actuel du coffre",
+    "neu": "Nouveau mot de passe du coffre",
+    "wiederholen": "Saisir à nouveau",
+    "regel": "Au moins 14 caractères avec majuscules, minuscules et chiffres, ou une phrase d'au moins 20 caractères. N'utilisez pas votre mot de passe de connexion. Personne ne peut le réinitialiser pour vous.",
+    "schwach": "Le mot de passe est trop faible.",
+    "ungleich": "Les deux saisies ne correspondent pas.",
+    "gespeichert": "Votre mot de passe du coffre a été modifié."
+  },
+  "einrichten": {
+    "schritt1": "Configurer le coffre, étape 1 sur 2 : votre mot de passe",
+    "schritt2": "Configurer le coffre, étape 2 sur 2 : code de récupération",
+    "intro": "Ce mot de passe n'ouvre le coffre que pour vous. Les autres administrateurs auront le leur dès que vous les aurez autorisés.",
+    "fertig": "Configurer le coffre"
+  },
+  "code": {
+    "erklaerung": "Ce code ouvre le coffre et la copie de secours si tous les mots de passe sont perdus. Il n'est affiché que maintenant. Un ancien code reste valable jusqu'à la réussite de la dernière étape.",
+    "teil": "Partie {{nr}}",
+    "ganz": "Copier le code entier",
+    "zwei_orte": "Conservez-le hors de MyCID, par exemple dans un gestionnaire de mots de passe externe et imprimé dans une enveloppe scellée. Si vous confiez les deux parties à deux personnes, aucune ne peut ouvrir le coffre seule.",
+    "ort": "Où se trouve le code ? (uniquement le lieu, jamais le code)",
+    "ort_beispiel": "p. ex. enveloppe chez le bureau et Bitwarden",
+    "probe": "Pour vérifier : les quatre derniers caractères du code",
+    "probe_falsch": "Ces quatre caractères sont incorrects. Avez-vous bien noté le code ?"
+  },
+  "antrag": {
+    "titel": "Accès au coffre",
+    "intro": "Choisissez votre propre mot de passe du coffre. Ensuite, une personne ayant déjà accès doit vous autoriser.",
+    "senden": "Demander l'accès",
+    "wartet": "Votre demande est envoyée et les personnes autorisées ont été prévenues. Dès que l'accès est accordé, vous ouvrirez le coffre ici avec votre mot de passe du coffre.",
+    "neu": "Choisir un autre mot de passe"
+  },
+  "oeffnen": {
+    "titel": "Le coffre est verrouillé",
+    "passwort": "Votre mot de passe du coffre",
+    "knopf": "Ouvrir",
+    "falsch": "Le mot de passe du coffre est incorrect.",
+    "vergessen": "Mot de passe oublié ? Refaire une demande"
+  },
+  "wiederherstellen": {
+    "link": "Ouvrir avec le code de récupération",
+    "intro": "Uniquement en cas d'urgence. Tous les administrateurs seront prévenus.",
+    "code": "Code de récupération (32 caractères)",
+    "pruefen": "Vérifier le code",
+    "passwort": "Le code est correct. Choisissez maintenant votre mot de passe du coffre.",
+    "fertig": "Ouvrir le coffre"
+  },
+  "liste": {
+    "suche": "Rechercher un nom ou une personne",
+    "alle_kategorien": "Toutes les catégories",
+    "papierkorb": "Corbeille ({{anzahl}})",
+    "zurueck": "Retour aux éléments",
+    "papierkorb_hinweis": "Les éléments supprimés disparaissent définitivement après 30 jours.",
+    "leer": "Aucun élément. Vous pouvez commencer avec une liste de comptes habituels, sans mots de passe, puis la compléter.",
+    "vorlage": "Créer {{anzahl}} comptes habituels",
+    "keine_treffer": "Aucun résultat.",
+    "abgelaufen": "Expiré le {{datum}}",
+    "laeuft_ab": "Expire le {{datum}}",
+    "punkte_one": "{{count}} point ouvert",
+    "punkte_other": "{{count}} points ouverts",
+    "vollstaendig": "Complet",
+    "oeffnen": "Ouvrir"
+  },
+  "formular": {
+    "neu": "Nouvel élément",
+    "aendern": "Modifier l'élément",
+    "titel_hinweis": "Le nom et les données de transmission ne sont pas chiffrés, pour la liste et les rappels. N'y écrivez rien de secret.",
+    "verschluesselt": "Chiffré",
+    "uebergabe": "Transmission et rappel"
+  },
+  "generator": {
+    "knopf": "Générer",
+    "laenge": "Longueur",
+    "sonderzeichen": "Caractères spéciaux"
+  },
+  "ansicht": {
+    "leer": "Rien n'est encore enregistré ici.",
+    "verlauf": "Versions précédentes",
+    "kein_verlauf": "Aucune version précédente.",
+    "bis": "Valable jusqu'au {{zeit}}, remplacé par {{name}}",
+    "loeschen_frage": "L'élément reste 30 jours dans la corbeille, puis il est supprimé définitivement."
+  },
+  "mangel": {
+    "schwach": "Trop faible",
+    "doppelt": "Utilisé plusieurs fois",
+    "alt": "Inchangé depuis plus d'un an"
+  },
+  "pruefung": {
+    "intro": "Contrôle tous les mots de passe enregistrés dans votre navigateur. Chaque élément est alors considéré comme vu par vous et le contrôle figure dans le journal.",
+    "starten": "Contrôler les mots de passe",
+    "gut": "Tout est en ordre : {{anzahl}} mots de passe contrôlés.",
+    "funde": "{{funde}} mots de passe sur {{anzahl}} sont à modifier"
+  },
+  "offen": {
+    "verantwortlich": "Responsable manquant",
+    "vertretung": "Suppléance manquante",
+    "faktor": "Second facteur manquant",
+    "passwort": "Aucun mot de passe enregistré",
+    "wechsel": "Mot de passe inchangé depuis la transmission"
+  },
+  "uebergabe": {
+    "intro": "Transmettez les accès sans qu'aucun mot de passe ne quitte le coffre.",
+    "schritte": [
+      "Indiquez un responsable et un suppléant pour chaque élément et activez le second facteur.",
+      "La nouvelle personne demande l'accès, vous l'accordez dans l'onglet « Accès ».",
+      "Testez ensemble chaque connexion et renseignez « Transmis le ».",
+      "La nouvelle personne change les mots de passe et configure son propre second facteur.",
+      "Imprimez et signez la liste, puis retirez l'accès à l'ancienne personne."
+    ],
+    "stand": "{{bereit}} sur {{anzahl}} sans point ouvert, {{uebergeben}} transmis",
+    "pdf": "Liste en PDF (sans mots de passe)",
+    "am": "Transmis le {{datum}}"
+  },
+  "zugriff": {
+    "intro": "Seules ces personnes peuvent ouvrir le coffre, chacune avec son propre mot de passe. Le rôle d'administrateur ne suffit pas.",
+    "allein": "Une seule personne a accès. Autorisez-en au moins une deuxième.",
+    "ich": "vous",
+    "seit": "Accès depuis le {{datum}}, accordé par {{name}}",
+    "wartet": "En attente d'autorisation",
+    "ohne_recht": "N'est plus administrateur : retirez l'accès",
+    "pruefzahl": "Empreinte :",
+    "ablehnen": "Refuser",
+    "freischalten": "Autoriser",
+    "vergleichen": "Appelez {{name}} et comparez cette empreinte. La personne voit la sienne après sa demande. Si elle diffère, refusez.",
+    "stimmt": "L'empreinte correspond, autoriser",
+    "meine": "Votre empreinte pour l'autorisation :",
+    "entziehen": "Retirer l'accès",
+    "entziehen_titel": "Retirer l'accès à {{name}}",
+    "entziehen_intro": "Tous les éléments seront rechiffrés et un nouveau code de récupération sera créé. Les mots de passe déjà connus restent valables auprès des services. Vous recevrez ensuite la liste de ceux à modifier.",
+    "fertig": "Terminé. Le nouveau code est valable immédiatement. Créez aussi une nouvelle copie de secours et détruisez les anciennes.",
+    "bekannt": "{{name}} connaît ces mots de passe. Modifiez-les auprès des services :"
+  },
+  "notfall": {
+    "banner": "La copie de secours manque ou n'est plus à jour.",
+    "kopie_titel": "Copie de secours",
+    "kopie_intro": "Un fichier chiffré qui s'ouvre sans MyCID et sans internet dans Chrome, Edge ou Firefox, avec le code de récupération. Conservez le fichier et le code à des endroits séparés.",
+    "keine_kopie": "Aucune copie de secours valable.",
+    "kopie_alt": "Obsolète : état du {{datum}}",
+    "kopie_aktuell": "À jour : état du {{datum}}",
+    "kopie_laden": "Télécharger la copie de secours",
+    "code_titel": "Code de récupération",
+    "code_intro": "Conservez le code et votre mot de passe du coffre dans une seconde solution hors de MyCID, idéalement à deux endroits :",
+    "orte": [
+      "dans un gestionnaire de mots de passe externe, par exemple Bitwarden",
+      "imprimé dans une enveloppe scellée auprès du bureau",
+      "jamais par e-mail, dans une discussion ou sur Google Drive"
+    ],
+    "geprueft": "Dernière vérification le {{datum}}. Un rappel est envoyé tous les six mois.",
+    "ort_geprueft": "Vérifié : le code s'y trouve",
+    "erneuern": "Créer un nouveau code"
+  }
+}

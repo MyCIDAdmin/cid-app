@@ -4893,6 +4893,53 @@
       "Nach der Wahl bleibt das Ergebnis verschlossen, bis zwei Mitglieder des Wahlausschusses es freigeben. Danach siehst du es im Reiter „Ergebnis“ mit dem Protokoll. Einsprüche gegen Wählbarkeit, Ablehnung oder Ergebnis legst du innerhalb von fünf Tagen ein; sie sind vertraulich."
     ]
   },
+  "tresor": {
+    "titre": "Tresor",
+    "intro": "Zugänge und Passwörter des Vereins verschlüsselt aufbewahren und übergeben. Nur für freigeschaltete App-Administratoren.",
+    "schritte": [
+      "Den Tresor mit deinem eigenen Tresor-Passwort öffnen. Nach fünf Minuten ohne Eingabe sperrt er sich.",
+      "Einträge anlegen, Passwörter erzeugen, anzeigen oder kopieren. Jedes Öffnen steht im Protokoll unter „Aktivität“.",
+      "Unter „Notfall“ nach Änderungen eine neue Notfallkopie herunterladen.",
+      "Code und Tresor-Passwort zusätzlich außerhalb von MyCID aufbewahren."
+    ],
+    "workflows": [
+      {
+        "id": "TRE-01",
+        "rollen": ["super_admin"],
+        "titre": "Zugänge an eine neue Person übergeben",
+        "wann": "Jemand übernimmt die Technik oder ein Amt mit Zugängen.",
+        "vorher": "Die neue Person ist App-Administrator. Der Tresor ist eingerichtet, und du hast Zugriff.",
+        "schritte": [
+          "Die neue Person öffnet „Verwaltung“ › „System“ › „Tresor“ und beantragt Zugriff.",
+          "Du öffnest „Zugriff“, klickst auf „Freischalten“ und vergleichst am Telefon die Prüfzahl.",
+          "Unter „Übergabe“ die offenen Punkte je Zugang klären.",
+          "Anmeldungen gemeinsam testen und „Übergeben am“ eintragen.",
+          "Die Liste als PDF ausdrucken und unterschreiben.",
+          "Die neue Person entzieht der bisherigen den Zugriff und ändert die genannten Passwörter."
+        ],
+        "erwartet": [
+          "Du bekommst eine Nachricht über den Antrag.",
+          "Die neue Person öffnet den Tresor mit ihrem eigenen Passwort.",
+          "Bei vollständigen Zugängen steht „Vollständig“.",
+          "Ist das Passwort älter als die Übergabe, erinnert die Liste an den Wechsel.",
+          "Die PDF enthält keine Passwörter.",
+          "Es gibt einen neuen Wiederherstellungscode und eine Liste der bekannten Passwörter."
+        ],
+        "danach": "Eine neue Notfallkopie herunterladen und alte Kopien vernichten.",
+        "fehler": [
+          {
+            "problem": "Alle Tresor-Passwörter sind verloren.",
+            "loesung": "Auf „Mit Wiederherstellungscode öffnen“ klicken. Ohne Code und ohne Passwort lassen sich die Inhalte nicht retten."
+          },
+          {
+            "problem": "MyCID ist nicht erreichbar.",
+            "loesung": "Die Notfallkopie in Chrome, Edge oder Firefox öffnen und den Wiederherstellungscode eingeben."
+          }
+        ],
+        "uebung": "Übe auf der Testumgebung mit Einträgen „[ÜBUNG] …“ und erfundenen Passwörtern."
+      }
+    ]
+  },
   "datenschutz": {
     "titre": "Datenschutz",
     "intro": "Löschanträge bearbeiten und Personen anonymisieren, ohne Berichte zu verlieren.",

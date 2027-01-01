@@ -48,6 +48,7 @@
 import {
   IconBuildingBank,
   IconActivityHeartbeat,
+  IconLockAccess,
   IconShieldLock,
   IconAdjustments,
   IconBellRinging,
@@ -205,6 +206,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
     "/admin/einstellungen",
     "/admin/notifications",
     "/admin/aktivitaet",
+    "/admin/tresor",
     "/admin/datenschutz",
   ],
 };
@@ -493,6 +495,14 @@ export const NAV_ITEMS: NavItem[] = [
     group: "administration",
     minRoleLevel: ROLE_LEVELS.super_admin,
     oderSeite: SEITE_AUFSICHT,
+  },
+  // Tresor (2027-01-01) — Vereinszugänge, im Browser verschlüsselt.
+  {
+    to: "/admin/tresor",
+    labelKey: "nav.tresor",
+    icon: IconLockAccess,
+    group: "administration",
+    minRoleLevel: ROLE_LEVELS.super_admin,
   },
   // Datenschutz (2026-12-29) — Löschanträge und Anonymisierung ; Finanzdirektor : nur Archiv.
   {

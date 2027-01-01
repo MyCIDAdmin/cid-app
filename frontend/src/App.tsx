@@ -15,6 +15,7 @@ import ArticlesCatalogueCotisationPage from "./pages/admin/ArticlesCatalogueCoti
 import AdminPartnerPage from "./pages/admin/AdminPartnerPage";
 import AngebotsvergleichPage from "./pages/admin/AngebotsvergleichPage";
 import AktivitaetPage from "./pages/admin/AktivitaetPage";
+import AdminTresorPage from "./pages/admin/AdminTresorPage";
 import AdminDatenschutzPage from "./pages/admin/AdminDatenschutzPage";
 import GestionRolesPage from "./pages/admin/GestionRolesPage";
 import PartnerDetailPage from "./pages/admin/PartnerDetailPage";
@@ -306,6 +307,15 @@ export default function App() {
               element={
                 <RequireRole minRoleLevel={ROLE_LEVELS.super_admin} oderSeite={SEITE_AUFSICHT}>
                   <AktivitaetPage />
+                </RequireRole>
+              }
+            />
+            {/* Tresor (2027-01-01) — App-Administrator ; Inhalte nur mit Freischaltung im Tresor. */}
+            <Route
+              path="/admin/tresor"
+              element={
+                <RequireRole minRoleLevel={ROLE_LEVELS.super_admin}>
+                  <AdminTresorPage />
                 </RequireRole>
               }
             />

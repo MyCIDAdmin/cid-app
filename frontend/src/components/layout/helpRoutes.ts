@@ -14,6 +14,7 @@ export const HILFE_ROUTEN: ReadonlyArray<readonly [string, string]> = [
   ["/admin/projets", "projets"],
   ["/admin/albums", "albums"],
   ["/admin/aktivitaet", "aktivitaet"],
+  ["/admin/tresor", "tresor"],
   ["/admin/datenschutz", "datenschutz"],
   ["/admin/roles", "roles"],
   ["/admin/quiz", "quiz"],

@@ -4893,6 +4893,53 @@
       "Après le vote, le résultat reste scellé jusqu'à ce que deux membres de la commission électorale l'approuvent. Tu le vois ensuite dans l'onglet « Résultat » avec le procès-verbal. Les recours contre l'éligibilité, le refus ou le résultat se déposent sous cinq jours ; ils sont confidentiels."
     ]
   },
+  "tresor": {
+    "titre": "Coffre",
+    "intro": "Conserver et transmettre les accès de l'association sous forme chiffrée. Réservé aux administrateurs autorisés.",
+    "schritte": [
+      "Ouvrez le coffre avec votre propre mot de passe du coffre. Il se verrouille après cinq minutes d'inactivité.",
+      "Créez des éléments, générez, affichez ou copiez des mots de passe. Chaque ouverture figure dans le journal « Activité ».",
+      "Après des modifications, téléchargez une nouvelle copie dans l'onglet « Secours ».",
+      "Conservez aussi le code et votre mot de passe du coffre hors de MyCID."
+    ],
+    "workflows": [
+      {
+        "id": "TRE-01",
+        "rollen": ["super_admin"],
+        "titre": "Transmettre les accès à une nouvelle personne",
+        "wann": "Quelqu'un reprend la technique ou une fonction avec des accès.",
+        "vorher": "La nouvelle personne est administrateur. Le coffre est configuré et vous y avez accès.",
+        "schritte": [
+          "La nouvelle personne ouvre « Administration » › « Système » › « Coffre » et demande l'accès.",
+          "Ouvrez « Accès », cliquez sur « Autoriser » et comparez l'empreinte par téléphone.",
+          "Dans « Transmission », réglez les points ouverts de chaque accès.",
+          "Testez ensemble les connexions et renseignez « Transmis le ».",
+          "Imprimez et signez la liste en PDF.",
+          "La nouvelle personne retire l'accès à l'ancienne et modifie les mots de passe indiqués."
+        ],
+        "erwartet": [
+          "Vous êtes prévenu de la demande.",
+          "La nouvelle personne ouvre le coffre avec son propre mot de passe.",
+          "Les accès sans point ouvert affichent « Complet ».",
+          "Si le mot de passe est antérieur à la transmission, la liste rappelle de le changer.",
+          "Le PDF ne contient aucun mot de passe.",
+          "Un nouveau code de récupération et la liste des mots de passe connus s'affichent."
+        ],
+        "danach": "Téléchargez une nouvelle copie de secours et détruisez les anciennes.",
+        "fehler": [
+          {
+            "problem": "Tous les mots de passe du coffre sont perdus.",
+            "loesung": "Cliquez sur « Ouvrir avec le code de récupération ». Sans code ni mot de passe, le contenu est irrécupérable."
+          },
+          {
+            "problem": "MyCID est inaccessible.",
+            "loesung": "Ouvrez la copie de secours dans Chrome, Edge ou Firefox et saisissez le code de récupération."
+          }
+        ],
+        "uebung": "Exercez-vous sur l'environnement de test avec des éléments « [ÜBUNG] … » et des mots de passe fictifs."
+      }
+    ]
+  },
   "datenschutz": {
     "titre": "Protection des données",
     "intro": "Traiter les demandes de suppression et anonymiser des personnes sans perdre les rapports.",

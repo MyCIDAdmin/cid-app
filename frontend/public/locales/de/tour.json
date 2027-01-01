@@ -261,6 +261,10 @@
       "titel": "Zahlungsverbindungen",
       "text": "Hier stehen Bankkonto und PayPal des Vereins. Ändern kann sie nur der App-Administrator."
     },
+    "tresor": {
+      "titel": "Tresor",
+      "text": "Hier liegen die Zugänge des Vereins verschlüsselt. Öffnen können ihn nur freigeschaltete App-Administratoren mit eigenem Passwort."
+    },
     "datenschutz": {
       "titel": "Datenschutz",
       "text": "Hier bearbeitest du Löschanträge. Personen werden anonymisiert, Zahlungen und Historie bleiben erhalten."

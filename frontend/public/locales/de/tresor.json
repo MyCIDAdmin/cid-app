@@ -1,0 +1,213 @@
+{
+  "titel": "Tresor",
+  "intro": "Zugänge und Passwörter des Vereins an einem Ort. Benutzernamen, Passwörter und Notizen werden schon in deinem Browser verschlüsselt: Weder der Server noch eine Datensicherung kann sie lesen.",
+  "sperren": "Sperren",
+  "sperre_hinweis": "Sperrt sich nach {{minuten}} Minuten ohne Eingabe von selbst",
+  "laeuft": "Einen Moment …",
+  "weiter": "Weiter",
+  "zurueck": "Zurück",
+  "abbrechen": "Abbrechen",
+  "speichern": "Speichern",
+  "schliessen": "Schließen",
+  "aendern": "Ändern",
+  "loeschen": "Löschen",
+  "zurueckholen": "Zurückholen",
+  "anzeigen": "Anzeigen",
+  "verbergen": "Verbergen",
+  "kopieren": "Kopieren",
+  "kopiert": "Kopiert",
+  "fehler": {
+    "allgemein": "Das hat nicht geklappt. Bitte lade die Seite neu und versuche es noch einmal."
+  },
+  "tab": {
+    "eintraege": "Einträge",
+    "pruefung": "Passwort-Prüfung",
+    "uebergabe": "Übergabe",
+    "zugriff": "Zugriff",
+    "notfall": "Notfall"
+  },
+  "kategorie": {
+    "email": "E-Mail",
+    "hosting": "Hosting und Code",
+    "domain": "Domain",
+    "zahlung": "Zahlung und Bank",
+    "dienst": "Dienst",
+    "social": "Social Media",
+    "app": "MyCID",
+    "schluessel": "Technischer Schlüssel",
+    "sonstiges": "Sonstiges"
+  },
+  "faktor": {
+    "unklar": "Noch zu prüfen",
+    "ja": "Ja",
+    "nein": "Nein",
+    "unmoeglich": "Nicht möglich"
+  },
+  "feld": {
+    "titel": "Name",
+    "kategorie": "Kategorie",
+    "benutzername": "Benutzername oder E-Mail",
+    "passwort": "Passwort oder Schlüssel",
+    "adresse": "Internetadresse",
+    "codes": "Wiederherstellungscodes",
+    "notizen": "Notizen",
+    "verantwortlich": "Verantwortlich",
+    "vertretung": "Vertretung",
+    "zweiter_faktor": "Zweiter Faktor aktiv",
+    "ablauf_am": "Läuft ab am",
+    "uebergeben_am": "Übergeben am"
+  },
+  "passwort": {
+    "titel": "Mein Tresor-Passwort",
+    "aendern": "Passwort ändern",
+    "alt": "Bisheriges Tresor-Passwort",
+    "neu": "Neues Tresor-Passwort",
+    "wiederholen": "Noch einmal eingeben",
+    "regel": "Mindestens 14 Zeichen mit Groß- und Kleinbuchstaben und Zahlen, oder ein Satz ab 20 Zeichen. Nimm nicht dein Anmeldepasswort. Niemand kann es für dich zurücksetzen.",
+    "schwach": "Das Passwort ist zu schwach.",
+    "ungleich": "Die beiden Eingaben sind nicht gleich.",
+    "gespeichert": "Dein Tresor-Passwort ist geändert."
+  },
+  "einrichten": {
+    "schritt1": "Tresor einrichten, Schritt 1 von 2: dein Tresor-Passwort",
+    "schritt2": "Tresor einrichten, Schritt 2 von 2: Wiederherstellungscode",
+    "intro": "Mit diesem Passwort öffnest nur du den Tresor. Andere App-Administratoren bekommen ihr eigenes, sobald du sie freischaltest.",
+    "fertig": "Tresor einrichten"
+  },
+  "code": {
+    "erklaerung": "Dieser Code öffnet den Tresor und die Notfallkopie, falls alle Tresor-Passwörter verloren sind. Er wird nur jetzt angezeigt. Ein bisheriger Code gilt, bis der letzte Schritt geklappt hat.",
+    "teil": "Teil {{nr}}",
+    "ganz": "Ganzen Code kopieren",
+    "zwei_orte": "Bewahre ihn außerhalb von MyCID auf, zum Beispiel in einem externen Passwort-Manager und ausgedruckt im versiegelten Umschlag. Gibst du die beiden Teile zwei Personen, kann keine allein den Tresor öffnen.",
+    "ort": "Wo liegt der Code? (nur der Ort, nie der Code selbst)",
+    "ort_beispiel": "z. B. Umschlag beim Vorstand und Bitwarden",
+    "probe": "Zur Kontrolle: die letzten vier Zeichen des Codes",
+    "probe_falsch": "Die vier Zeichen stimmen nicht. Hast du den Code richtig notiert?"
+  },
+  "antrag": {
+    "titel": "Zugriff auf den Tresor",
+    "intro": "Lege dein eigenes Tresor-Passwort fest. Danach muss dich eine Person freischalten, die schon Zugriff hat.",
+    "senden": "Zugriff beantragen",
+    "wartet": "Dein Antrag ist gestellt. Die Berechtigten haben eine Nachricht bekommen. Sobald dich jemand freischaltet, öffnest du den Tresor hier mit deinem Tresor-Passwort.",
+    "neu": "Anderes Passwort festlegen"
+  },
+  "oeffnen": {
+    "titel": "Tresor ist gesperrt",
+    "passwort": "Dein Tresor-Passwort",
+    "knopf": "Öffnen",
+    "falsch": "Das Tresor-Passwort stimmt nicht.",
+    "vergessen": "Passwort vergessen? Neu beantragen"
+  },
+  "wiederherstellen": {
+    "link": "Mit Wiederherstellungscode öffnen",
+    "intro": "Nur für den Notfall. Alle App-Administratoren bekommen eine Nachricht.",
+    "code": "Wiederherstellungscode (32 Zeichen)",
+    "pruefen": "Code prüfen",
+    "passwort": "Der Code stimmt. Lege jetzt dein Tresor-Passwort fest.",
+    "fertig": "Tresor öffnen"
+  },
+  "liste": {
+    "suche": "Name oder Person suchen",
+    "alle_kategorien": "Alle Kategorien",
+    "papierkorb": "Papierkorb ({{anzahl}})",
+    "zurueck": "Zurück zu den Einträgen",
+    "papierkorb_hinweis": "Gelöschte Einträge verschwinden nach 30 Tagen endgültig.",
+    "leer": "Noch keine Einträge. Du kannst mit einer Liste typischer Vereinskonten ohne Passwörter beginnen und sie danach ausfüllen.",
+    "vorlage": "{{anzahl}} typische Konten anlegen",
+    "keine_treffer": "Keine Treffer.",
+    "abgelaufen": "Abgelaufen am {{datum}}",
+    "laeuft_ab": "Läuft am {{datum}} ab",
+    "punkte_one": "{{count}} Punkt offen",
+    "punkte_other": "{{count}} Punkte offen",
+    "vollstaendig": "Vollständig",
+    "oeffnen": "Öffnen"
+  },
+  "formular": {
+    "neu": "Neuer Eintrag",
+    "aendern": "Eintrag ändern",
+    "titel_hinweis": "Name und die Angaben zur Übergabe sind nicht verschlüsselt, damit Liste und Erinnerungen funktionieren. Schreib dort nichts Geheimes hinein.",
+    "verschluesselt": "Verschlüsselt",
+    "uebergabe": "Übergabe und Erinnerung"
+  },
+  "generator": {
+    "knopf": "Passwort erzeugen",
+    "laenge": "Länge",
+    "sonderzeichen": "Sonderzeichen"
+  },
+  "ansicht": {
+    "leer": "Hier ist noch nichts hinterlegt.",
+    "verlauf": "Frühere Fassungen",
+    "kein_verlauf": "Keine früheren Fassungen.",
+    "bis": "Gültig bis {{zeit}}, ersetzt von {{name}}",
+    "loeschen_frage": "Der Eintrag kommt für 30 Tage in den Papierkorb und wird dann endgültig gelöscht."
+  },
+  "mangel": {
+    "schwach": "Zu schwach",
+    "doppelt": "Mehrfach verwendet",
+    "alt": "Seit über einem Jahr nicht geändert"
+  },
+  "pruefung": {
+    "intro": "Prüft alle gespeicherten Passwörter in deinem Browser. Dabei gilt jeder Eintrag als von dir gesehen, und die Prüfung steht im Protokoll.",
+    "starten": "Passwörter prüfen",
+    "gut": "Alles in Ordnung: {{anzahl}} Passwörter geprüft.",
+    "funde": "{{funde}} von {{anzahl}} Passwörtern solltest du ändern"
+  },
+  "offen": {
+    "verantwortlich": "Verantwortliche Person fehlt",
+    "vertretung": "Vertretung fehlt",
+    "faktor": "Zweiter Faktor fehlt",
+    "passwort": "Kein Passwort hinterlegt",
+    "wechsel": "Passwort seit der Übergabe nicht geändert"
+  },
+  "uebergabe": {
+    "intro": "So übergebt ihr die Zugänge, ohne dass ein Passwort den Tresor verlassen muss.",
+    "schritte": [
+      "Bei jedem Eintrag Verantwortliche und Vertretung eintragen und den zweiten Faktor einschalten.",
+      "Die neue Person beantragt Zugriff, du schaltest sie unter „Zugriff“ frei.",
+      "Gemeinsam jede Anmeldung testen und „Übergeben am“ eintragen.",
+      "Die neue Person ändert die Passwörter und hinterlegt ihren eigenen zweiten Faktor.",
+      "Liste ausdrucken und unterschreiben, danach der bisherigen Person den Zugriff entziehen."
+    ],
+    "stand": "{{bereit}} von {{anzahl}} ohne offene Punkte, {{uebergeben}} übergeben",
+    "pdf": "Liste als PDF (ohne Passwörter)",
+    "am": "Übergeben am {{datum}}"
+  },
+  "zugriff": {
+    "intro": "Nur diese Personen können den Tresor öffnen, jede mit ihrem eigenen Passwort. Die App-Administrator-Rolle allein reicht nicht.",
+    "allein": "Nur eine Person hat Zugriff. Schaltet mindestens eine zweite frei.",
+    "ich": "du",
+    "seit": "Zugriff seit {{datum}}, freigeschaltet von {{name}}",
+    "wartet": "Wartet auf Freischaltung",
+    "ohne_recht": "Kein App-Administrator mehr: bitte den Zugriff entziehen",
+    "pruefzahl": "Prüfzahl:",
+    "ablehnen": "Ablehnen",
+    "freischalten": "Freischalten",
+    "vergleichen": "Ruf {{name}} an und vergleicht diese Prüfzahl. Sie sieht ihre eigene Zahl nach dem Antrag. Stimmt sie nicht überein, lehne ab.",
+    "stimmt": "Zahl stimmt, freischalten",
+    "meine": "Deine Prüfzahl für die Freischaltung:",
+    "entziehen": "Zugriff entziehen",
+    "entziehen_titel": "{{name}} den Zugriff entziehen",
+    "entziehen_intro": "Alle Einträge werden neu verschlüsselt, und es gibt einen neuen Wiederherstellungscode. Passwörter, die die Person schon kennt, gelten bei den Diensten weiter. Du bekommst danach die Liste, welche du ändern solltest.",
+    "fertig": "Erledigt. Der neue Code gilt ab sofort. Erstelle jetzt auch eine neue Notfallkopie und vernichte die alten.",
+    "bekannt": "{{name}} kennt diese Passwörter. Bitte ändere sie bei den Diensten:"
+  },
+  "notfall": {
+    "banner": "Die Notfallkopie fehlt oder ist nicht mehr aktuell.",
+    "kopie_titel": "Notfallkopie",
+    "kopie_intro": "Eine verschlüsselte Datei, die sich ohne MyCID und ohne Internet in Chrome, Edge oder Firefox öffnen lässt. Dazu braucht man den Wiederherstellungscode. Bewahre Datei und Code an getrennten Orten auf.",
+    "keine_kopie": "Noch keine gültige Notfallkopie.",
+    "kopie_alt": "Veraltet: Stand vom {{datum}}",
+    "kopie_aktuell": "Aktuell: Stand vom {{datum}}",
+    "kopie_laden": "Notfallkopie herunterladen",
+    "code_titel": "Wiederherstellungscode",
+    "code_intro": "Bewahre den Code und dein Tresor-Passwort in einer zweiten Lösung außerhalb von MyCID auf, am besten an zwei Orten:",
+    "orte": [
+      "in einem externen Passwort-Manager, zum Beispiel Bitwarden",
+      "ausgedruckt in einem versiegelten Umschlag beim Vorstand",
+      "nicht per E-Mail, im Chat oder auf Google Drive"
+    ],
+    "geprueft": "Zuletzt geprüft am {{datum}}. Die App erinnert euch alle sechs Monate.",
+    "ort_geprueft": "Geprüft: Code liegt dort",
+    "erneuern": "Neuen Code erstellen"
+  }
+}

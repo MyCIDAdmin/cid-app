@@ -45,6 +45,7 @@ urlpatterns = [
     path("api/v1/eintritt/", include("apps.eintritt.urls")),
     path("api/v1/zentral/", include("apps.zentral.urls")),
     path("api/v1/verein/", include("apps.verein.urls")),
+    path("api/v1/tresor/", include("apps.tresor.urls")),
 ]
 
 if settings.DEBUG:
