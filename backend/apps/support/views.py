@@ -236,6 +236,7 @@ class TicketsView(APIView):
         )
         TicketNachricht.objects.create(ticket=ticket, autor=user, text=text)
         mails.buero_neues_ticket(ticket)
+        mails.person_eroeffnet(ticket)
         return Response(_detail(ticket, buero=False), status=201)
 
 
@@ -266,6 +267,9 @@ class TicketDetailView(APIView):
                             {"bearbeiter": "Person darf Tickets nicht bearbeiten."}
                         )
                     ticket.bearbeiter = kandidat
+                    # Wer übernimmt, bearbeitet : die Person erfährt es über den Statuswechsel.
+                    if "status" not in daten and ticket.status == TicketStatus.OFFEN:
+                        ticket.status = TicketStatus.IN_BEARBEITUNG
         else:
             if daten.get("status") != TicketStatus.GESCHLOSSEN:
                 raise ValidationError({"status": "Du kannst dein Ticket nur schliessen."})
@@ -275,16 +279,8 @@ class TicketDetailView(APIView):
         else:
             ticket.geschlossen_am = None
         ticket.save()
-        if (
-            buero
-            and ticket.status != alt
-            and ticket.status
-            in (
-                TicketStatus.GELOEST,
-                TicketStatus.GESCHLOSSEN,
-            )
-        ):
-            mails.person_status(ticket)
+        if ticket.status != alt:
+            mails.person_status(ticket, selbst=ticket.user_id == request.user.pk)
         return Response(_detail(ticket, buero=buero))
 
 

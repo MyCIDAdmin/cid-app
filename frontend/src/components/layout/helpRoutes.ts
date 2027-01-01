@@ -21,6 +21,7 @@ export const HILFE_ROUTEN: ReadonlyArray<readonly [string, string]> = [
   ["/cotisations/en-attente", "paiements"],
   ["/cotisations/import", "zahlungen_import"],
   ["/cotisations/relances", "relances"],
+  ["/admin/support", "support"],
   ["/admin/organigramm", "organigramm"],
   ["/admin/ueber-uns", "ueber_uns"],
   ["/verein", "verein"],

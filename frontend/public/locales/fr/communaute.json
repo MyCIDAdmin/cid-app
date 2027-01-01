@@ -689,7 +689,8 @@
     "hinzufuegen": "Ajouter une réaction",
     "waehlen": "Choisir une réaction",
     "mehr": "Plus d'emojis",
-    "schliessen": "Fermer"
+    "schliessen": "Fermer",
+    "wer": "Qui ?"
   },
   "spieltag": {
     "countdown_label": "Compte à rebours avant le coup d'envoi",
@@ -723,5 +724,18 @@
     "spieler_gesamt_one": "{{count}} vote au total",
     "spieler_gesamt_other": "{{count}} votes au total",
     "spieler_fehler": "Le vote n'a pas pu être enregistré."
+  },
+  "foto_gespraech": {
+    "titel": "Réactions et commentaires",
+    "gefaellt_mir": "J'aime",
+    "gefaellt": "Aimé par {{namen}}",
+    "gefaellt_niemand": "Pas encore de réaction.",
+    "kommentare": "Commentaires ({{count}})",
+    "keine": "Pas encore de commentaire.",
+    "fehler": "Cela n'a pas fonctionné. Réessaie.",
+    "foto_loeschen": "Supprimer la photo",
+    "sicher": "Supprimer définitivement la photo ?",
+    "ja": "Oui, supprimer",
+    "nein": "Annuler"
   }
 }

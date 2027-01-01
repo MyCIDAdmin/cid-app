@@ -7,6 +7,7 @@ import { useAuthStore } from "../../store/authStore";
 import { TICKET_STATI, type TicketDetail, type TicketStatus } from "../../types/support";
 import { datumZeit, FELD, KNOPF, KNOPF_LEISE } from "./gemeinsam";
 import StatusMarke from "./StatusMarke";
+import TextMitLinks from "./TextMitLinks";
 
 const ANTWORT_STATI: ReadonlyArray<TicketStatus> = [
   "wartet_auf_antwort",
@@ -35,7 +36,9 @@ function Verlauf({ ticket }: { ticket: TicketDetail }) {
               {" · "}
               {datumZeit(n.created_at, i18n.language)}
             </p>
-            <p className="mt-1 whitespace-pre-line text-sm text-text-primary">{n.text}</p>
+            <p className="mt-1 whitespace-pre-line break-words text-sm text-text-primary">
+              <TextMitLinks text={n.text} />
+            </p>
           </li>
         );
       })}

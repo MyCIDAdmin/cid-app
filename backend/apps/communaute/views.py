@@ -250,7 +250,7 @@ class PublicationViewSet(viewsets.ModelViewSet):
             "hashtags",
             "likes",
             "partages",
-            "reaktionen",
+            "reaktionen__membre",
             "commentaires__auteur",
             "commentaires__reponses__auteur",
         )
@@ -379,7 +379,7 @@ class SujetViewSet(viewsets.ModelViewSet):
         )
         qs = (
             Sujet.objects.select_related("auteur")
-            .prefetch_related("reaktionen")
+            .prefetch_related("reaktionen__membre")
             .annotate(
                 anzahl_antworten=Count("reponses", filter=Q(reponses__est_masquee=False)),
                 letzte_antwort_prenom=Subquery(letzte_antwort),
@@ -1778,7 +1778,7 @@ class PhotoViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = Photo.objects.select_related("membre", "album").prefetch_related(
-            "likes", "commentaires__auteur"
+            "likes__membre", "commentaires__auteur"
         )
         user = self.request.user
         if not user.is_authenticated:

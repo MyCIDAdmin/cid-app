@@ -128,6 +128,8 @@ export interface NavItem {
    * `minRoleLevel` statique — l'item disparaît/apparaît selon ce qu'un Administrateur App a
    * configuré pour le rôle courant, y compris pour un rôle système (real enforcement). */
   pageSlug?: string;
+  /** Mit `pageSlug` : nur mit „Lesen & Schreiben“ zeigen. */
+  nurSchreiben?: boolean;
   /** Bug corrigé le 2026-09-28 (retour utilisateur : masquer un module dans l'admin Django
    * "ModuleVisibiliteMembre" restait sans effet sur la Sidebar) — slug d'un des 10 modules de
    * `apps.rbac.registry.MODULES`, voir hooks/useRbac.ts::useVisibiliteEffective. Mécanisme
@@ -189,6 +191,7 @@ const ADMIN_SUBGROUPS: Record<SidebarSubgroupKey, string[]> = {
   ],
   aktivitaeten: ["/admin/events", "/admin/projets", "/admin/boutique", "/admin/partner"],
   community: [
+    "/admin/support",
     "/admin/quiz",
     "/admin/albums",
     "/admin/organigramm",
@@ -569,6 +572,15 @@ export const NAV_ITEMS: NavItem[] = [
     pageSlug: "page_fan_club_logos", // Matrix der Rollenverwaltung (seit 2026-10-12)
   },
   // Regionen-Struktur (Release 26) : nur App Admin (Backend IsSuperAdmin).
+  // Tickets bearbeiten (2027-01-01) ; eigene Tickets liegen weiter unter /support.
+  {
+    to: "/admin/support",
+    labelKey: "nav.support_tickets",
+    icon: IconHelpCircle,
+    group: "administration",
+    pageSlug: "page_support",
+    nurSchreiben: true,
+  },
   {
     to: "/admin/organigramm",
     labelKey: "nav.organigramm",
@@ -704,6 +716,7 @@ export function useSidebarNav() {
     if (!item.pageSlug) return true;
     if (estSuperAdmin) return true;
     if (chargementAcces) return false;
+    if (item.nurSchreiben) return mesAcces?.[item.pageSlug] === "lecture_ecriture";
     return pageEstAccessible(mesAcces?.[item.pageSlug]);
   }
 

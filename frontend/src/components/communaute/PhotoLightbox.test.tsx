@@ -127,3 +127,58 @@ describe("Fotoschutz", () => {
     expect(bild.className).not.toContain("blur");
   });
 });
+
+describe("Reaktionen und Kommentare am Foto", () => {
+  const mitInhalt = photo({
+    gefaellt: ["Mia Muster", "Ali Test"],
+    commentaires: [
+      {
+        id: "k1",
+        photo: "p1",
+        auteur: { id: "m2", prenom: "Ali", nom: "Test", photo: null },
+        contenu: "Tolles Bild",
+        created_at: "2026-01-01T10:00:00Z",
+        darf_loeschen: true,
+      },
+    ],
+  });
+
+  it("zeigt Kommentare und löscht das Foto erst nach Rückfrage", () => {
+    renderWithProviders(
+      <PhotoLightbox
+        photos={[mitInhalt]}
+        index={0}
+        onClose={vi.fn()}
+        onNavigate={vi.fn()}
+        mitGespraech
+        darfVerwalten
+      />,
+    );
+    expect(screen.getByText("Tolles Bild")).toBeInTheDocument();
+    expect(screen.queryByText("foto_gespraech.ja")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("foto_gespraech.foto_loeschen"));
+    expect(screen.getByText("foto_gespraech.ja")).toBeInTheDocument();
+  });
+
+  it("zeigt Besuchern weder Namen noch Kommentare", () => {
+    renderWithProviders(
+      <PhotoLightbox photos={[mitInhalt]} index={0} onClose={vi.fn()} onNavigate={vi.fn()} />,
+    );
+    expect(screen.queryByText("Tolles Bild")).not.toBeInTheDocument();
+  });
+
+  it("blättert beim Schreiben nicht weiter", () => {
+    const onNavigate = vi.fn();
+    renderWithProviders(
+      <PhotoLightbox
+        photos={[mitInhalt, photo({ id: "p2" })]}
+        index={0}
+        onClose={vi.fn()}
+        onNavigate={onNavigate}
+        mitGespraech
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "ArrowRight" });
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+});

@@ -1,7 +1,7 @@
 /**
  * Emoji-Reaktionen unter einem Inhalt (Neuigkeit, Kommentar, Forumsthema, Forumsantwort) – gleiche
  * Bedienung wie im Chat : Chips mit Zähler (eigene hervorgehoben), „☺ +“ öffnet eine Schnell-Leiste
- * und die Emoji-Auswahl. Zeigt nur Zähler und „ich“, keine Namen.
+ * und die Emoji-Auswahl. „Wer?“ zeigt Angemeldeten die Namen (2027-01-01).
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -81,6 +81,8 @@ export default function ReaktionsLeiste({
 }: Props) {
   const { t } = useTranslation("communaute");
   const [offen, setOffen] = useState(false);
+  const [wer, setWer] = useState(false);
+  const mitNamen = reaktionen.filter((r) => (r.namen?.length ?? 0) > 0);
   const groesse = klein ? "px-1.5 py-0.5 text-[11px]" : "px-2 py-0.5 text-xs";
 
   function waehle(emoji: string) {
@@ -114,6 +116,25 @@ export default function ReaktionsLeiste({
       >
         ☺ +
       </button>
+      {mitNamen.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={wer}
+          onClick={() => setWer((v) => !v)}
+          className="px-1 text-[11px] font-medium text-text-tertiary hover:text-ca hover:underline"
+        >
+          {t("reaktionen.wer")}
+        </button>
+      )}
+      {wer && mitNamen.length > 0 && (
+        <ul className="w-full text-xs text-text-secondary">
+          {mitNamen.map((r) => (
+            <li key={r.emoji}>
+              {r.emoji} {r.namen?.join(", ")}
+            </li>
+          ))}
+        </ul>
+      )}
       {offen && <Auswahl onWaehle={waehle} onSchliessen={() => setOffen(false)} />}
     </div>
   );

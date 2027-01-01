@@ -689,7 +689,8 @@
     "hinzufuegen": "Reaktion hinzufügen",
     "waehlen": "Reaktion wählen",
     "mehr": "Mehr Emojis",
-    "schliessen": "Schließen"
+    "schliessen": "Schließen",
+    "wer": "Wer?"
   },
   "spieltag": {
     "countdown_label": "Countdown bis zum Anpfiff",
@@ -723,5 +724,18 @@
     "spieler_gesamt_one": "{{count}} Stimme insgesamt",
     "spieler_gesamt_other": "{{count}} Stimmen insgesamt",
     "spieler_fehler": "Die Stimme konnte nicht gespeichert werden."
+  },
+  "foto_gespraech": {
+    "titel": "Reaktionen und Kommentare",
+    "gefaellt_mir": "Gefällt mir",
+    "gefaellt": "Gefällt {{namen}}",
+    "gefaellt_niemand": "Noch keine Reaktion.",
+    "kommentare": "Kommentare ({{count}})",
+    "keine": "Noch kein Kommentar.",
+    "fehler": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "foto_loeschen": "Foto löschen",
+    "sicher": "Foto endgültig löschen?",
+    "ja": "Ja, löschen",
+    "nein": "Abbrechen"
   }
 }

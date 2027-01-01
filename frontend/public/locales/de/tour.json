@@ -276,6 +276,10 @@
     "a_ueber_uns": {
       "titel": "Texte „Über uns“",
       "text": "Hier änderst du die Texte der öffentlichen Seite „Über uns“ auf Deutsch und Französisch."
+    },
+    "a_support": {
+      "titel": "Support-Tickets",
+      "text": "Hier siehst du alle Anfragen, übernimmst sie mit „Mir zuweisen“ und antwortest. Die Person wird bei jedem Schritt benachrichtigt."
     }
   },
   "hinweise_zusatz": {

@@ -199,6 +199,7 @@ def test_buero_sieht_alle_und_filtert(buero, mitglied):
 
 def test_antwort_des_buero_setzt_status_und_benachrichtigt(buero, mitglied):
     daten = _ticket(mitglied)
+    Notification.objects.all().delete()
     antwort = _client(buero).post(
         f"{BASIS}tickets/{daten['id']}/nachrichten/",
         {"text": "Bitte Code neu anfordern."},
@@ -269,7 +270,9 @@ def test_status_aendern_und_bearbeiter_zuweisen(buero, mitglied):
     )
     assert antwort.status_code == 200
     assert antwort.json()["bearbeiter"]["id"] == str(buero.pk)
-    assert not Notification.objects.filter(destinataire=mitglied).exists()
+    meldung = Notification.objects.get(destinataire=mitglied)
+    assert "bearbeitet" in meldung.message or "traite" in meldung.message
+    meldung.delete()
     c.patch(f"{BASIS}tickets/{daten['id']}/", {"status": "geloest"}, format="json")
     ticket = Ticket.objects.get(pk=daten["id"])
     assert ticket.geschlossen_am is not None
@@ -354,3 +357,36 @@ def test_fan_darf_ticket_eroeffnen(buero):
 def test_foto_entfernen_hat_eine_eigene_kategorie(mitglied):
     """Wer auf einem Bild zu sehen ist, beauftragt die Löschung per Ticket (2027-01-01)."""
     assert _ticket(mitglied, kategorie="foto")["kategorie"] == "foto"
+
+
+def test_person_wird_bei_jedem_schritt_benachrichtigt(buero, mitglied):
+    """Eröffnen, übernehmen, lösen und selbst schließen (Wunsch Ghazi, 2027-01-01)."""
+    mail.outbox.clear()
+    daten = _ticket(mitglied)
+    url = f"{BASIS}tickets/{daten['id']}/"
+    eigene = Notification.objects.filter(destinataire=mitglied)
+    assert eigene.count() == 1
+    assert sum(mitglied.email in m.to for m in mail.outbox) == 1
+    _client(buero).patch(url, {"bearbeiter": str(buero.pk)}, format="json")
+    assert Ticket.objects.get(pk=daten["id"]).status == "in_bearbeitung"
+    assert eigene.count() == 2
+    # Freigeben ändert den Status nicht und meldet deshalb nichts.
+    _client(buero).patch(url, {"bearbeiter": None}, format="json")
+    assert eigene.count() == 2
+    _client(buero).patch(url, {"status": "geloest"}, format="json")
+    _client(mitglied).patch(url, {"status": "geschlossen"}, format="json")
+    assert eigene.count() == 4
+    assert sum(mitglied.email in m.to for m in mail.outbox) == 4
+
+
+def test_eigene_rolle_mit_support_recht_bekommt_neue_tickets(mitglied):
+    from apps.rbac.models import RoleDefinition, RoleModulePermission, UserRoleAssignment
+
+    rolle = RoleDefinition.objects.create(slug="support-team", nom="Support-Team")
+    RoleModulePermission.objects.create(
+        role=rolle, module="page_support", niveau_acces="lecture_ecriture"
+    )
+    helfer = UserFactory()
+    UserRoleAssignment.objects.create(user=helfer, role=rolle)
+    assert services.darf_verwalten(helfer)
+    assert helfer in services.buero_nutzer()

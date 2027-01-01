@@ -692,6 +692,14 @@ export function useSetzeAlbumFotosOeffentlich() {
   });
 }
 
+export function useLoeschePhotoKommentar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => communauteApi.loeschePhotoKommentar(id),
+    onSuccess: () => invalidatePhotos(queryClient),
+  });
+}
+
 export function useCommenterPhoto() {
   const queryClient = useQueryClient();
   return useMutation({

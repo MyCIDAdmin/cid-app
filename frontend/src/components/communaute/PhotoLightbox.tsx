@@ -18,6 +18,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Photo } from "../../types/communaute";
+import FotoGespraech from "./FotoGespraech";
 import BilderHinweis from "../ui/BilderHinweis";
 import GeschuetztesFoto from "../ui/GeschuetztesFoto";
 import { hintergrundKlick, useEscapeSchliessen } from "../../hooks/useEscapeSchliessen";
@@ -27,9 +28,19 @@ interface PhotoLightboxProps {
   index: number;
   onClose: () => void;
   onNavigate: (index: number) => void;
+  /** Reaktionen und Kommentare zeigen (nur für Angemeldete, nicht auf der Startseite). */
+  mitGespraech?: boolean;
+  darfVerwalten?: boolean;
 }
 
-export default function PhotoLightbox({ photos, index, onClose, onNavigate }: PhotoLightboxProps) {
+export default function PhotoLightbox({
+  photos,
+  index,
+  onClose,
+  onNavigate,
+  mitGespraech = false,
+  darfVerwalten = false,
+}: PhotoLightboxProps) {
   const { t } = useTranslation("communaute");
   const photo = photos[index];
   const plusieursPhotos = photos.length > 1;
@@ -38,6 +49,8 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
 
   useEffect(() => {
     function surTouche(e: KeyboardEvent) {
+      // Beim Schreiben eines Kommentars bewegen die Pfeiltasten den Cursor, nicht das Foto.
+      if (e.target instanceof HTMLInputElement) return;
       if (plusieursPhotos && e.key === "ArrowLeft") {
         onNavigate((index - 1 + photos.length) % photos.length);
       } else if (plusieursPhotos && e.key === "ArrowRight") {
@@ -55,14 +68,14 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
       role="dialog"
       aria-modal="true"
       aria-label={photo.legende || t("visionneuse.ouvrir") || ""}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      className="fixed inset-0 z-50 flex overflow-y-auto bg-black/90 p-4"
       {...hintergrundKlick(onClose)}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label={t("visionneuse.fermer") ?? ""}
-        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-white/80 hover:bg-white/10 hover:text-white"
+        className="fixed right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-white/80 hover:bg-white/10 hover:text-white"
       >
         ×
       </button>
@@ -75,20 +88,20 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
             onNavigate((index - 1 + photos.length) % photos.length);
           }}
           aria-label={t("visionneuse.image_precedente") ?? ""}
-          className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-2xl text-white hover:bg-black/60 sm:left-4"
+          className="fixed left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-2 text-2xl text-white hover:bg-black/60 sm:left-4"
         >
           ‹
         </button>
       )}
 
       <figure
-        className="flex max-h-full max-w-full flex-col items-center"
+        className="m-auto flex max-w-full flex-col items-center"
         onClick={(e) => e.stopPropagation()}
       >
         <GeschuetztesFoto
           src={photo.image}
           alt={photo.legende}
-          className="max-h-[80vh] max-w-full object-contain"
+          className={`max-w-full object-contain ${mitGespraech ? "max-h-[65vh]" : "max-h-[80vh]"}`}
         />
         {photo.legende && (
           <figcaption className="mt-3 max-w-lg text-center text-sm text-white/90">
@@ -99,6 +112,14 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
           <div className="mt-2 text-xs text-white/60">
             {t("visionneuse.compteur", { n: index + 1, total: photos.length })}
           </div>
+        )}
+        {mitGespraech && (
+          <FotoGespraech
+            key={photo.id}
+            photo={photo}
+            darfVerwalten={darfVerwalten}
+            onGeloescht={onClose}
+          />
         )}
         <BilderHinweis
           pfad={`/albums/${photo.album}?foto=${photo.id}`}
@@ -114,7 +135,7 @@ export default function PhotoLightbox({ photos, index, onClose, onNavigate }: Ph
             onNavigate((index + 1) % photos.length);
           }}
           aria-label={t("visionneuse.image_suivante") ?? ""}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-2 text-2xl text-white hover:bg-black/60 sm:right-4"
+          className="fixed right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-2 text-2xl text-white hover:bg-black/60 sm:right-4"
         >
           ›
         </button>
