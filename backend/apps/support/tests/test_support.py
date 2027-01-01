@@ -349,3 +349,8 @@ def test_fan_darf_ticket_eroeffnen(buero):
     fan = UserFactory()
     daten = _ticket(fan)
     assert _client(buero).get(f"{BASIS}tickets/{daten['id']}/").json()["art"] in ("fan", "konto")
+
+
+def test_foto_entfernen_hat_eine_eigene_kategorie(mitglied):
+    """Wer auf einem Bild zu sehen ist, beauftragt die Löschung per Ticket (2027-01-01)."""
+    assert _ticket(mitglied, kategorie="foto")["kategorie"] == "foto"

@@ -7,17 +7,25 @@ import { TICKET_KATEGORIEN, type TicketKategorie } from "../../types/support";
 import { datumZeit, FELD, KNOPF, KNOPF_LEISE } from "./gemeinsam";
 import StatusMarke from "./StatusMarke";
 
+export interface TicketVorlage {
+  betreff: string;
+  kategorie: TicketKategorie;
+  text: string;
+}
+
 function NeuesTicket({
+  vorlage,
   onFertig,
   onAbbruch,
 }: {
+  vorlage?: TicketVorlage;
   onFertig: (id: number) => void;
   onAbbruch: () => void;
 }) {
   const { t } = useTranslation("support");
-  const [betreff, setBetreff] = useState("");
-  const [kategorie, setKategorie] = useState<TicketKategorie>("sonstiges");
-  const [text, setText] = useState("");
+  const [betreff, setBetreff] = useState(vorlage?.betreff ?? "");
+  const [kategorie, setKategorie] = useState<TicketKategorie>(vorlage?.kategorie ?? "sonstiges");
+  const [text, setText] = useState(vorlage?.text ?? "");
   const eroeffnen = useTicketEroeffnen();
   const code = (eroeffnen.error as { response?: { data?: { detail?: string } } } | null)?.response
     ?.data?.detail;
@@ -90,10 +98,13 @@ function NeuesTicket({
 export default function MeineTickets({
   neu,
   setNeu,
+  vorlage,
   onOeffnen,
 }: {
   neu: boolean;
   setNeu: (v: boolean) => void;
+  /** Vorausgefülltes Formular, z. B. „Foto entfernen lassen“. */
+  vorlage?: TicketVorlage;
   onOeffnen: (id: number) => void;
 }) {
   const { t, i18n } = useTranslation("support");
@@ -102,6 +113,7 @@ export default function MeineTickets({
   if (neu)
     return (
       <NeuesTicket
+        vorlage={vorlage}
         onFertig={(id) => {
           setNeu(false);
           onOeffnen(id);

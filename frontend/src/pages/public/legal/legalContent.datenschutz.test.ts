@@ -27,4 +27,12 @@ describe("Datenschutzerklärung", () => {
       expect(text("fr")).toContain(dienst);
     },
   );
+
+  // Rückmeldung eines Testers, 2027-01-01
+  it("widerspricht sich bei Bankdaten und Logfiles nicht", () => {
+    expect(text("de")).not.toMatch(/nach 7 Tagen anonymisiert|Kontodaten von Mitgliedern/);
+    expect(text("fr")).not.toMatch(/anonymisée après 7 jours/);
+    expect(text("de")).toContain("nicht Ihre IBAN");
+    expect(text("fr")).toContain("pas votre IBAN");
+  });
 });

@@ -117,7 +117,8 @@ describe("Fotoschutz", () => {
     renderWithProviders(
       <PhotoLightbox photos={[photo()]} index={0} onClose={vi.fn()} onNavigate={vi.fn()} />,
     );
-    expect(screen.getByText("bilder_hinweis")).toBeInTheDocument();
+    expect(screen.getByText(/bilder_hinweis/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /foto_entfernen\.knopf/ })).toBeInTheDocument();
     expect(screen.getByTestId("foto-kennung")).toHaveTextContent("MyCID");
     const bild = screen.getByAltText("But de la victoire !");
     fireEvent.blur(window);

@@ -542,6 +542,7 @@ export default function RegisterPage() {
               >
                 {t("register.lire_datenschutzhinweis")}
               </button>
+              <p className="mt-2 text-xs text-text-secondary">{t("register.foto_hinweis")}</p>
               <label className="mt-2 flex items-start gap-2 text-xs text-text-secondary">
                 <input type="checkbox" className="mt-0.5 accent-ca" {...register("volljaehrig")} />
                 {t("alter.bestaetigung")}

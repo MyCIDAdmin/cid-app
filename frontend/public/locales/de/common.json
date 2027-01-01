@@ -332,5 +332,14 @@
       "laden": "GIFs laden"
     }
   },
-  "bilder_hinweis": "© Clubistes in Deutschland e.V. Bilder dürfen ohne Zustimmung des Vereins nicht heruntergeladen oder weiterverwendet werden."
+  "bilder_hinweis": "© Clubistes in Deutschland e.V. Bilder dürfen ohne Zustimmung des Vereins nicht heruntergeladen oder weiterverwendet werden.",
+  "foto_entfernen": {
+    "frage": "Du bist auf einem Bild und möchtest das nicht?",
+    "knopf": "Foto entfernen lassen",
+    "knopf_email": "Foto entfernen lassen (E-Mail an {{email}})",
+    "titel": "Foto von Ihnen entfernen lassen",
+    "erklaerung": "Sie sind auf einem Bild in der App zu sehen und möchten das nicht? Beauftragen Sie hier die Löschung. Eine Begründung ist nicht nötig.",
+    "betreff": "Bitte Foto entfernen",
+    "text": "Ich bin auf einem Bild in der App zu sehen und möchte, dass es entfernt wird.\n\nLink zum Bild: {{link}}\nWo bin ich auf dem Bild zu sehen: "
+  }
 }

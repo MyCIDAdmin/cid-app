@@ -1,29 +1,45 @@
 /**
  * Support (Release 33) : häufige Fragen, Anleitungen und Tickets an das Büro. Das Büro
  * (Seite „Support“ mit Schreibrecht) sieht zusätzlich alle Tickets und pflegt die Fragen.
- * Deep-Link aus Benachrichtigungen : /support?ticket=<Nummer>.
+ * Deep-Link aus Benachrichtigungen : /support?ticket=<Nummer>. `/support?neu=foto` öffnet ein
+ * vorausgefülltes Ticket „Foto entfernen“ (FotoEntfernenKnopf).
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import BueroTickets from "../../components/support/BueroTickets";
 import FaqBereich from "../../components/support/FaqBereich";
 import FaqVerwaltung from "../../components/support/FaqVerwaltung";
-import MeineTickets from "../../components/support/MeineTickets";
+import MeineTickets, { type TicketVorlage } from "../../components/support/MeineTickets";
 import TicketAnsicht from "../../components/support/TicketAnsicht";
 import { usePageAccess } from "../../hooks/useRbac";
 
 type Tab = "hilfe" | "tickets" | "buero" | "faq";
 
 export default function SupportPage() {
-  const { t } = useTranslation("support");
+  const { t } = useTranslation(["support", "common"]);
   const { modifiable: buero } = usePageAccess("page_support");
   const [params, setParams] = useSearchParams();
   const ticketParam = Number(params.get("ticket"));
   const ticketId = Number.isInteger(ticketParam) && ticketParam > 0 ? ticketParam : null;
-  const [gewaehlt, setTab] = useState<Tab>("hilfe");
-  const [neu, setNeu] = useState(false);
+  const fotoWunsch = params.get("neu") === "foto";
+  const fotoLink = (useLocation().state as { fotoLink?: string } | null)?.fotoLink ?? "";
+  const [gewaehlt, setTab] = useState<Tab>(fotoWunsch ? "tickets" : "hilfe");
+  const [neu, setNeuRoh] = useState(fotoWunsch);
+  const [vorlage, setVorlage] = useState<TicketVorlage | undefined>(() =>
+    fotoWunsch
+      ? {
+          betreff: t("common:foto_entfernen.betreff"),
+          kategorie: "foto",
+          text: t("common:foto_entfernen.text", { link: fotoLink }),
+        }
+      : undefined,
+  );
+  const setNeu = (wert: boolean) => {
+    setNeuRoh(wert);
+    setVorlage(undefined);
+  };
   // Ein geöffnetes Ticket gehört zur Liste, aus der man es öffnet (Büro : alle Tickets).
   const tab: Tab = ticketId !== null ? (buero ? "buero" : "tickets") : gewaehlt;
 
@@ -75,7 +91,7 @@ export default function SupportPage() {
           }}
         />
       ) : tab === "tickets" ? (
-        <MeineTickets neu={neu} setNeu={setNeu} onOeffnen={oeffne} />
+        <MeineTickets neu={neu} setNeu={setNeu} vorlage={vorlage} onOeffnen={oeffne} />
       ) : tab === "buero" && buero ? (
         <BueroTickets onOeffnen={oeffne} />
       ) : tab === "faq" && buero ? (

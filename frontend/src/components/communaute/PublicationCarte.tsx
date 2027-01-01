@@ -269,7 +269,7 @@ export default function PublicationCarte({
             className="nicht-drucken max-h-[70vh] w-full rounded-cid bg-bg-tertiary object-contain"
           />
           <figcaption className="mt-1">
-            <BilderHinweis />
+            <BilderHinweis pfad={`/fil?publication=${publication.id}`} />
           </figcaption>
         </figure>
       )}

@@ -18,7 +18,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import PhotoLightbox from "../../components/communaute/PhotoLightbox";
 import ShareButton from "../../components/ui/ShareButton";
@@ -203,7 +203,12 @@ export default function AlbumDetailPage({
   const photosQuery = usePhotos({ album: id });
   const photos = photosQuery.data?.results ?? [];
 
-  const [indexOuvert, setIndexOuvert] = useState<number | null>(null);
+  // `?foto=<id>` öffnet das Foto direkt groß (Link aus dem Ticket „Foto entfernen“).
+  const [suche] = useSearchParams();
+  const fotoParam = suche.get("foto");
+  const [gewaehlt, setIndexOuvert] = useState<number | null | undefined>(undefined);
+  const ausLink = fotoParam ? photos.findIndex((p) => p.id === fotoParam) : -1;
+  const indexOuvert = gewaehlt === undefined ? (ausLink >= 0 ? ausLink : null) : gewaehlt;
 
   return (
     <div>
@@ -251,7 +256,7 @@ export default function AlbumDetailPage({
         <p className="text-sm text-text-tertiary">{t("albums.aucune_photo")}</p>
       )}
 
-      <BilderHinweis className="mb-3" />
+      <BilderHinweis className="mb-3" pfad={`/albums/${id}`} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, i) => (
           <PhotoCarte

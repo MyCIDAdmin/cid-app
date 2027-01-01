@@ -9,6 +9,7 @@ class TicketKategorie(models.TextChoices):
     MITGLIEDSCHAFT = "mitgliedschaft", "Mitgliedschaft"
     ZAHLUNG = "zahlung", "Zahlung und Beitrag"
     VERANSTALTUNG = "veranstaltung", "Veranstaltungen und Sektoren"
+    FOTO = "foto", "Foto entfernen"
     TECHNIK = "technik", "Technik und Fehler"
     SONSTIGES = "sonstiges", "Sonstiges"
 

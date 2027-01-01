@@ -1,6 +1,7 @@
 """Tests — apps.vote.services (éligibilité, agrégation des résultats, validation des choix)."""
 
 import pytest
+from django.utils import timezone
 
 from apps.accounts.models import Role
 from apps.cotisations.tests.factories import CotisationFactory
@@ -28,7 +29,7 @@ def test_eligibilite_tous_actifs_exclut_les_inactifs():
 def test_eligibilite_cotisants_ne_retient_que_les_membres_payes():
     session = VoteSessionFactory(eligibilite=EligibiliteVote.COTISANTS)
     membre_paye = MembreFactory(statut=StatutMembre.ACTIF)
-    CotisationFactory(membre=membre_paye, annee=2026)
+    CotisationFactory(membre=membre_paye, annee=timezone.now().year)
     MembreFactory(statut=StatutMembre.ACTIF)  # pas de cotisation
     resultat = membres_eligibles_qs(session)
     assert list(resultat) == [membre_paye]

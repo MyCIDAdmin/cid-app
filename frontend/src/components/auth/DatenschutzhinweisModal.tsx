@@ -29,6 +29,7 @@ const SECTIONS = [
   ["zweck_titre", "zweck_text"],
   ["regionen_titre", "regionen_text"],
   ["familie_titre", "familie_text"],
+  ["fotos_titre", "fotos_text"],
   ["benachrichtigungen_titre", "benachrichtigungen_text"],
   ["sicherheit_titre", "sicherheit_text"],
   ["speicherdauer_titre", "speicherdauer_text"],
