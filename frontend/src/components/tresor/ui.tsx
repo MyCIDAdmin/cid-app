@@ -1,6 +1,6 @@
 import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { hintergrundKlick, useEscapeSchliessen } from "../../hooks/useEscapeSchliessen";
@@ -21,6 +21,33 @@ export function Fehler({ text }: { text: string | null }) {
       {text}
     </p>
   ) : null;
+}
+
+/**
+ * Feld für Geheimes. Bewusst kein `type="password"` : der Browser würde das Passwort speichern und
+ * den Tresor nach dem Sperren wieder ausfüllen (`autocomplete="off"` beachtet er dort nicht). Die
+ * Punkte macht CSS ; kann ein Browser das nicht, bleibt es beim Passwortfeld.
+ */
+export function GeheimFeld({
+  sichtbar = false,
+  className = FELD,
+  ...rest
+}: InputHTMLAttributes<HTMLInputElement> & { sichtbar?: boolean }) {
+  const perCss = globalThis.CSS?.supports?.("-webkit-text-security", "disc") ?? false;
+  return (
+    <input
+      {...rest}
+      type={sichtbar || perCss ? "text" : "password"}
+      autoComplete="off"
+      autoCorrect="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      data-1p-ignore
+      data-lpignore="true"
+      data-bwignore
+      className={`${className} ${!sichtbar && perCss ? "[-webkit-text-security:disc]" : ""}`}
+    />
+  );
 }
 
 const ABLAGE_SEKUNDEN = 30;

@@ -6,7 +6,7 @@ import { useTresorAktion } from "../../hooks/useTresor";
 import { extractApiErrorMessage } from "../../utils/apiError";
 import { eintragVerschluesseln } from "../../utils/tresorKrypto";
 import { generieren, istSchwach } from "../../utils/tresorPasswort";
-import { Dialog, FELD, Fehler, HAUPT, LABEL, NEBEN } from "./ui";
+import { Dialog, FELD, Fehler, GeheimFeld, HAUPT, LABEL, NEBEN } from "./ui";
 import type { Offen } from "./Zugangstor";
 
 interface Props {
@@ -150,10 +150,8 @@ export default function EintragFormular({ offen, vorhanden, onClose, onGespeiche
           <div>
             <label className={LABEL}>
               {t("feld.passwort")}
-              <input
-                type={sichtbar ? "text" : "password"}
-                autoComplete="new-password"
-                spellCheck={false}
+              <GeheimFeld
+                sichtbar={sichtbar}
                 maxLength={4000}
                 value={i.passwort ?? ""}
                 onChange={(e) => setI({ ...i, passwort: e.target.value })}

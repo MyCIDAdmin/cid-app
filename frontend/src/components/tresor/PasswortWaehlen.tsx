@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { istSchwach } from "../../utils/tresorPasswort";
-import { FELD, Fehler, HAUPT, LABEL } from "./ui";
+import { Fehler, GeheimFeld, HAUPT, LABEL } from "./ui";
 
 interface Props {
   knopf: string;
@@ -19,17 +19,10 @@ export default function PasswortWaehlen({ knopf, laeuft, fehler, mitAltem, onFer
   const [eins, setEins] = useState("");
   const [zwei, setZwei] = useState("");
   const [hinweis, setHinweis] = useState<string | null>(null);
-  const feld = (label: string, wert: string, setzen: (v: string) => void, art: string) => (
+  const feld = (label: string, wert: string, setzen: (v: string) => void) => (
     <label className={LABEL}>
       {label}
-      <input
-        type="password"
-        required
-        autoComplete={art}
-        value={wert}
-        onChange={(e) => setzen(e.target.value)}
-        className={FELD}
-      />
+      <GeheimFeld required value={wert} onChange={(e) => setzen(e.target.value)} />
     </label>
   );
   return (
@@ -46,9 +39,9 @@ export default function PasswortWaehlen({ knopf, laeuft, fehler, mitAltem, onFer
         if (!neu) onFertig(eins, alt);
       }}
     >
-      {mitAltem && feld(t("passwort.alt"), alt, setAlt, "off")}
-      {feld(t("passwort.neu"), eins, setEins, "new-password")}
-      {feld(t("passwort.wiederholen"), zwei, setZwei, "new-password")}
+      {mitAltem && feld(t("passwort.alt"), alt, setAlt)}
+      {feld(t("passwort.neu"), eins, setEins)}
+      {feld(t("passwort.wiederholen"), zwei, setZwei)}
       <p className="text-xs text-text-tertiary">{t("passwort.regel")}</p>
       <Fehler text={hinweis ?? fehler ?? null} />
       <button type="submit" disabled={laeuft} className={HAUPT}>
