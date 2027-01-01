@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import KinderBilderHinweis from "../ui/KinderBilderHinweis";
 import { useTranslation } from "react-i18next";
 
 import { useBeitraege, useBeitragAnlegen } from "../../hooks/useRegionen";
@@ -79,6 +80,7 @@ export default function BeitraegeBereich({
             onChange={(e) => setBild(e.target.files?.[0] ?? null)}
             className="text-xs text-text-primary"
           />
+          <KinderBilderHinweis />
           {fehler && <p className="text-sm text-status-dangerText">{fehler}</p>}
           <div>
             <button

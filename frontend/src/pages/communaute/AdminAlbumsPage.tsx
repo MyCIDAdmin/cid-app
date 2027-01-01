@@ -31,6 +31,7 @@ import {
   useUploaderPhoto,
 } from "../../hooks/useCommunaute";
 import BildHinweis from "../../components/ui/BildHinweis";
+import KinderBilderHinweis from "../../components/ui/KinderBilderHinweis";
 import { useAlleEvenements, useAlleProjets } from "../../hooks/useAlbumVerknuepfungen";
 import { usePageAccess } from "../../hooks/useRbac";
 import type { Album, AlbumPayload } from "../../types/communaute";
@@ -321,6 +322,7 @@ function FormulaireAlbum({
           className="block w-full text-xs text-text-secondary disabled:opacity-40"
         />
         <BildHinweis variante="projekt" className="mt-1" />
+        <KinderBilderHinweis className="mt-1" />
       </div>
 
       {erreur && <p className="text-xs text-status-dangerText">{erreur}</p>}

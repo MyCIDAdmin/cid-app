@@ -3,6 +3,7 @@
  * Eingeklappt eine einzige Zeile – der große Editor nahm vorher die halbe Bildschirmhöhe ein ;
  * beim Antippen klappt er auf (Foto/PDF, „Wichtig“).
  */
+import KinderBilderHinweis from "../ui/KinderBilderHinweis";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -137,6 +138,7 @@ export default function BeitragComposer() {
       </div>
       <p className="mt-1 text-[10px] text-text-tertiary">{t("fil.types_autorises")}</p>
       {erreur && <p className="mt-1 text-xs text-status-dangerText">{erreur}</p>}
+      <KinderBilderHinweis className="mt-2" />
     </form>
   );
 }

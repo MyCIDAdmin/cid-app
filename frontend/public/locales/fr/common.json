@@ -341,5 +341,6 @@
     "erklaerung": "Vous apparaissez sur une image de l'application et vous ne le souhaitez pas ? Demandez ici sa suppression. Aucune justification n'est nécessaire.",
     "betreff": "Merci de retirer une photo",
     "text": "J'apparais sur une image de l'application et je souhaite qu'elle soit retirée.\n\nLien vers l'image : {{link}}\nOù suis-je sur l'image : "
-  }
+  },
+  "kinder_bilder": "Merci de ne pas envoyer de photos sur lesquelles des enfants ou des jeunes de moins de 18 ans sont reconnaissables."
 }

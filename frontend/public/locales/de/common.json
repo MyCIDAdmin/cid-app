@@ -341,5 +341,6 @@
     "erklaerung": "Sie sind auf einem Bild in der App zu sehen und möchten das nicht? Beauftragen Sie hier die Löschung. Eine Begründung ist nicht nötig.",
     "betreff": "Bitte Foto entfernen",
     "text": "Ich bin auf einem Bild in der App zu sehen und möchte, dass es entfernt wird.\n\nLink zum Bild: {{link}}\nWo bin ich auf dem Bild zu sehen: "
-  }
+  },
+  "kinder_bilder": "Bitte keine Fotos hochladen, auf denen Kinder oder Jugendliche unter 18 Jahren zu erkennen sind."
 }

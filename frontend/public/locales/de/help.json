@@ -1524,7 +1524,7 @@
           "Auf „Neues Album“ klicken, um das Album mit den Fotos zu speichern."
         ],
         "danach": "Mitglieder sehen das Album in der Galerie „Fotoalben“ und können Fotos kommentieren. Für Besucher der öffentlichen Startseite braucht es zusätzlich die Freigabe (Karte ALB-02).",
-        "vorher": "Du hast die Fotos (ohne Personen, die nicht abgebildet werden möchten) und kennst Name, Datum und Ort.",
+        "vorher": "Du hast die Fotos (ohne Kinder und ohne Personen, die nicht abgebildet werden möchten) und kennst Name, Datum und Ort.",
         "erwartet": [
           "Das Formular „Neues Album“ ist offen.",
           "Alle Felder sind ausgefüllt. Bei einer Verknüpfung steht die Veranstaltung bzw. das Projekt im Feld; ohne steht dort „– keine Verknüpfung –“.",
@@ -1558,7 +1558,7 @@
           "Mit „Speichern“ bestätigen."
         ],
         "danach": "Besucher sehen nur Fotos, keine Kommentare. Mit „Ausblenden“ nimmst du das Album wieder von der öffentlichen Startseite.",
-        "vorher": "Alle abgebildeten Personen haben der Veröffentlichung zugestimmt.",
+        "vorher": "Alle abgebildeten Personen haben der Veröffentlichung zugestimmt. Kinder und Jugendliche unter 18 Jahren sind nicht zu erkennen.",
         "erwartet": [
           "Das Album trägt das Zeichen „Öffentlich“ statt „Nur Mitglieder“. Die Schaltfläche heißt jetzt „Ausblenden“.",
           "Fotos mit Haken „Öffentlich“ sind kräftig dargestellt, Fotos „Nur intern“ blasser.",
