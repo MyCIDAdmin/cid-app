@@ -17,6 +17,7 @@ def _membre_avec_compte(email="riadh@example.de"):
     return MembreFactory(user=user)
 
 
+@pytest.mark.usefixtures("alle_mails")
 def test_envoyer_email_statut_actif(mailoutbox):
     membre = _membre_avec_compte()
 

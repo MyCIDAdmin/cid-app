@@ -20,6 +20,7 @@ sont résolus en amont par l'appelant — voir serializers.py (`mentions` pour l
 libre Sujet/ReponseForum/Commentaire, `MENTION_RE` sur le HTML TipTap pour Publication) — cette
 fonction ne fait que dispatcher la notification, jamais l'extraction."""
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -43,12 +44,12 @@ def notifier_nouvelle_reponse_forum(reponse) -> None:
     destinataires_membres.pop(reponse.auteur_id, None)
 
     lien = f"/forum/{sujet.id}"
-    titre = f"Nouvelle réponse — {sujet.titre}"
     for membre in destinataires_membres.values():
         user = getattr(membre, "user", None)
         if not user:
             continue
-        if user.email and email_module_actif("communaute"):
+        fr = user.langue_preferee == "fr"
+        if user.email and email_module_actif("communaute") and mail_an("forum_antwort", user):
             apercu = (reponse.contenu or "")[:150]
             mail_de_fr(
                 user.email,
@@ -66,8 +67,12 @@ def notifier_nouvelle_reponse_forum(reponse) -> None:
         notifier(
             user,
             TypeNotification.COMMUNAUTE_REPONSE_FORUM,
-            titre=titre,
-            message=f'{reponse.auteur} a répondu à "{sujet.titre}".',
+            titre=f"Nouvelle réponse — {sujet.titre}" if fr else f"Neue Antwort: {sujet.titre}",
+            message=(
+                f'{reponse.auteur} a répondu à "{sujet.titre}".'
+                if fr
+                else f"{reponse.auteur} hat auf „{sujet.titre}“ geantwortet."
+            ),
             lien=lien,
         )
 

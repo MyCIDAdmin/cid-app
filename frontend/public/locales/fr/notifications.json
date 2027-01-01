@@ -25,7 +25,11 @@
       "vote": "Vote & Élections",
       "communaute": "Communauté",
       "kalender": "Calendrier",
-      "aktivitaet": "Journal d'activité (alarmes de sécurité)"
+      "aktivitaet": "Journal d'activité (alarmes de sécurité)",
+      "support": "Support",
+      "regionen": "Secteurs",
+      "projets": "Projets",
+      "verein": "Notre association"
     },
     "module_description": {
       "membres": "Changement de statut associatif (actif/inactif).",
@@ -37,6 +41,49 @@
       "communaute": "Réponses de forum, messages privés.",
       "kalender": "Modifications, annulations et rappels de rendez-vous, permanences et sondages de date ; procès-verbaux ; récapitulatif hebdomadaire.",
       "aktivitaet": "Alarmes en cas d'anomalies dans le journal d'activité (administrateurs de l'application uniquement), p. ex. nombreux échecs de connexion, export massif ou erreurs serveur."
-    }
+    },
+    "anlaesse": {
+      "titre": "E-mails individuels",
+      "description": "Pour chaque message, vous décidez s'il arrive aussi par e-mail. Il apparaît toujours dans l'application. « Seulement sans push ni Telegram » signifie : qui reçoit déjà le message sur son téléphone ne reçoit pas d'e-mail, les autres oui.",
+      "immer": "Non modifiables : confirmations de commande, justificatifs de paiement, rappels de paiement, annulations, remboursements, billets d'entrée, réponses et résolution d'un ticket, messages de sécurité. Ils arrivent par e-mail tant que le module est activé ci-dessus. Les codes de connexion arrivent dans tous les cas.",
+      "modul_aus": "module désactivé",
+      "bestellung_vorbereitung": "Commande en préparation",
+      "bestellung_zugestellt": "Commande livrée",
+      "bestellung_versendet": "Commande expédiée, avec numéro de suivi",
+      "ticket_eingang": "Ticket reçu",
+      "ticket_status": "Étapes du ticket (en cours, en attente, rouvert, clos)",
+      "ticket_rueckfrage_buero": "Réponse de la personne au ticket, au bureau",
+      "ticket_neu_buero": "Nouveau ticket, au bureau",
+      "private_nachricht": "Message privé",
+      "forum_antwort": "Réponse sur le forum",
+      "neuigkeit_wichtig": "Actualité importante, à tous les membres",
+      "treffen_anmeldung": "Inscription à une rencontre confirmée",
+      "mitgliedschaft_aktiv": "Adhésion de nouveau active",
+      "geburtstag": "Vœux d'anniversaire",
+      "nachweis_bestaetigt": "Justificatif de rabais validé",
+      "familie_antwort": "Réponse à une invitation au forfait famille",
+      "kampagne_neu": "Nouvelle campagne d'adhésion, à tous les membres",
+      "veranstaltung_einladung": "Invitation à un événement, à tous les membres",
+      "modus": {
+        "immer": "Toujours par e-mail",
+        "ohne_push": "Seulement sans push ni Telegram",
+        "app": "Seulement dans l'application"
+      },
+      "treffen_erinnerung": "Rappel la veille d'une rencontre",
+      "treffen_absage": "Rencontre annulée ou déplacée",
+      "treffen_pruefung": "Rencontre soumise ou validée",
+      "veranstaltung_erinnerung": "Rappel avant un événement",
+      "veranstaltung_warteliste": "Liste d'attente et place libérée",
+      "veranstaltung_absage": "Événement annulé",
+      "abstimmung": "Vote ouvert ou résultat, à tous les votants",
+      "kalender_aenderung": "Rendez-vous ou service modifié ou annulé",
+      "kalender_umfrage": "Recherche de date",
+      "beitragsaktion": "Rappel d'une action de cotisation",
+      "hilfe_entscheidung": "Aide recherchée : accepté ou refusé",
+      "organigramm": "Organigramme : accord et fin de mandat",
+      "admin_berichte": "Rapport mensuel et revue des droits, aux administrateurs"
+    },
+    "mails_heute_one": "{{count}} e-mail envoyé aujourd'hui.",
+    "mails_heute_other": "{{count}} e-mails envoyés aujourd'hui. Le tarif gratuit de Brevo en permet 300 par jour, codes de connexion compris."
   }
 }

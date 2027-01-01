@@ -70,12 +70,17 @@ def enregistrer_statut_annuel(
         return
 
     user = getattr(membre, "user", None)
+    fr = getattr(user, "langue_preferee", "") == "fr"
     if statut == StatutMembre.ACTIF:
         notifier(
             user,
             TypeNotification.MEMBRE_STATUT_ACTIF,
-            titre="Statut réactivé",
-            message=f"Votre statut de membre est de nouveau actif pour {annee}.",
+            titre="Statut réactivé" if fr else "Mitgliedschaft wieder aktiv",
+            message=(
+                f"Votre statut de membre est de nouveau actif pour {annee}."
+                if fr
+                else f"Deine Mitgliedschaft ist für {annee} wieder aktiv."
+            ),
             # Corrigé le 2026-09-19 (retour utilisateur, clic sur notification sans effet) :
             # "/profil" ne correspond à aucune route du frontend (voir App.tsx) — la fiche
             # membre consultable est "/membres/:id".

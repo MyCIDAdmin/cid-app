@@ -41,6 +41,17 @@ def _reset_channel_layers():
     channel_layers.backends.clear()
 
 
+@pytest.fixture
+def alle_mails(db):
+    """Alle E-Mails an alle, auch die mit Push-Regel (apps.notifications.anlaesse)."""
+    from apps.notifications.anlaesse import ANLAESSE
+    from apps.notifications.models import ParametresNotification
+
+    parametres = ParametresNotification.get_solo()
+    parametres.mail_anlaesse = dict.fromkeys(ANLAESSE, "immer")
+    parametres.save()
+
+
 @pytest.fixture(autouse=True)
 def _ohne_mensch_pruefung(settings):
     """Registrierungen in Tests brauchen keine Rechenaufgabe ; eigene Tests schalten sie ein."""

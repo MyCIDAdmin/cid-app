@@ -25,6 +25,7 @@ from django.utils import timezone
 
 from apps.cotisations.auftragsmails import anrede
 from apps.cotisations.teilzahlungen import bezahlt as teil_bezahlt
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import envoyer_email_cid, mail_de_fr
 from apps.notifications.services import email_module_actif
 
@@ -126,6 +127,13 @@ _STATUS_TEXTE = {
 }
 
 
+# Erstattungen gehen immer per E-Mail hinaus.
+_STATUS_ANLASS = {
+    StatutCommande.EN_PREPARATION: "bestellung_vorbereitung",
+    StatutCommande.LIVREE: "bestellung_zugestellt",
+}
+
+
 @shared_task
 def envoyer_email_commande_statut(commande_id, statut) -> None:
     """Statusmails ohne eigenen Weg (Ghazi, 30.12.2026) : in Vorbereitung, zugestellt, erstattet."""
@@ -137,6 +145,9 @@ def envoyer_email_commande_statut(commande_id, statut) -> None:
     )
     email = _destinataire_email(commande) if commande else None
     if statut not in _STATUS_TEXTE or not email or not email_module_actif("boutique"):
+        return
+    anlass = _STATUS_ANLASS.get(statut)
+    if anlass and not mail_an(anlass, commande.membre.user):
         return
     (titel_de, text_de), (titel_fr, text_fr) = _STATUS_TEXTE[statut]
     nr, kontakt = commande.numero_commande, settings.VEREIN_EMAIL
@@ -217,7 +228,11 @@ def envoyer_email_commande_expediee(commande_id) -> None:
     except Commande.DoesNotExist:
         return
     email = _destinataire_email(commande)
-    if not email or not email_module_actif("boutique"):
+    if (
+        not email
+        or not email_module_actif("boutique")
+        or not mail_an("bestellung_versendet", commande.membre.user)
+    ):
         return
     nr = commande.numero_commande
     de, fr = _details(commande)

@@ -99,11 +99,12 @@ def sende_geburtstagsgruesse(heute: str | None = None) -> int:
     """Schickt aktiven Mitgliedern an ihrem Geburtstag eine Glückwunsch-Mail (DE/FR/AR). Pro
     Konto und Jahr höchstens einmal ; ein Mailfehler stoppt die übrigen nicht. Gibt die Anzahl
     gesendeter Mails zurück."""
+    from .anlaesse import mail_an
     from .email_cid import envoyer_email_cid
-    from .services import email_module_actif
+    from .models import TypeNotification
+    from .services import email_module_actif, notifier
 
-    if not email_module_actif("membres"):
-        return 0
+    per_mail = email_module_actif("membres")
     tag = datetime.date.fromisoformat(heute) if heute else datetime.date.today()
     gesendet = 0
     for membre in _heute_faellig(tag):
@@ -114,6 +115,20 @@ def sende_geburtstagsgruesse(heute: str | None = None) -> int:
             with transaction.atomic():
                 Geburtstagsgruss.objects.create(user=user, jahr=tag.year)
         except IntegrityError:
+            continue
+        if not (per_mail and mail_an("geburtstag", user)):
+            fr = user.langue_preferee == "fr"
+            notifier(
+                user,
+                TypeNotification.BIENVENUE,
+                titre="Joyeux anniversaire !" if fr else "Alles Gute zum Geburtstag!",
+                message=(
+                    "Clubistes in Deutschland te souhaite une très belle journée."
+                    if fr
+                    else "Clubistes in Deutschland wünscht dir einen schönen Tag."
+                ),
+                lien="/",
+            )
             continue
         try:
             envoyer_email_cid(

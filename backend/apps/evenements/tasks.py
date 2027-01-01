@@ -35,6 +35,7 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 
 from apps.membres.models import Membre, StatutMembre
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -239,7 +240,7 @@ def envoyer_invitations_evenement(evenement_id) -> int:
         user = membre.user
         if not user or not user.email:
             continue
-        if email_module_actif("evenements"):
+        if email_module_actif("evenements") and mail_an("veranstaltung_einladung", user):
             try:
                 envoyer_email_cid(
                     sujet=f"Neue Veranstaltung · Nouvel événement : {evenement.titre}",
@@ -259,8 +260,16 @@ def envoyer_invitations_evenement(evenement_id) -> int:
         notifier(
             user,
             TypeNotification.EVENEMENT_INVITATION,
-            titre=f"Nouvel événement : {evenement.titre}",
-            message=f"Un nouvel événement a été publié le {evenement.date_evenement:%d/%m/%Y}.",
+            titre=(
+                f"Nouvel événement : {evenement.titre}"
+                if user.langue_preferee == "fr"
+                else f"Neue Veranstaltung: {evenement.titre}"
+            ),
+            message=(
+                f"Le {evenement.date_evenement:%d/%m/%Y}. Inscris-toi dans l'application."
+                if user.langue_preferee == "fr"
+                else f"Am {evenement.date_evenement:%d.%m.%Y}. Melde dich in der App an."
+            ),
             lien=lien,
         )
 
@@ -286,7 +295,7 @@ def envoyer_annulation_evenement(evenement_id) -> int:
         user = inscription.membre.user
         if not user or not user.email:
             continue
-        if email_module_actif("evenements"):
+        if email_module_actif("evenements") and mail_an("veranstaltung_absage", user):
             try:
                 envoyer_email_cid(
                     sujet=f"Veranstaltung abgesagt · Événement annulé : {evenement.titre}",
@@ -342,7 +351,7 @@ def envoyer_rappels_evenements(today=None) -> int:
                 user = membre.user
                 if not user or not user.email:
                     continue
-                if email_module_actif("evenements"):
+                if email_module_actif("evenements") and mail_an("veranstaltung_erinnerung", user):
                     try:
                         envoyer_email_cid(
                             sujet=f"Erinnerung · Rappel ({label}) : {evenement.titre}",
@@ -362,8 +371,16 @@ def envoyer_rappels_evenements(today=None) -> int:
                 notifier(
                     user,
                     TypeNotification.EVENEMENT_RAPPEL,
-                    titre=f"Rappel — {evenement.titre}",
-                    message=f"{evenement.titre} a lieu le {evenement.date_evenement:%d/%m/%Y}.",
+                    titre=(
+                        f"Rappel — {evenement.titre}"
+                        if user.langue_preferee == "fr"
+                        else f"Erinnerung: {evenement.titre}"
+                    ),
+                    message=(
+                        f"{evenement.titre} a lieu le {evenement.date_evenement:%d/%m/%Y}."
+                        if user.langue_preferee == "fr"
+                        else f"{evenement.titre} ist am {evenement.date_evenement:%d.%m.%Y}."
+                    ),
                     lien=lien,
                 )
 
@@ -540,14 +557,17 @@ def _fmt_datetime(wert, langue: str) -> str:
     return lokal.strftime("%d.%m.%Y %H:%M" if langue == "de" else "%d/%m/%Y %H:%M")
 
 
-def _sende(inscription: Inscription, modell: dict, titel_de: str, nachricht: str, **kw) -> None:
-    """Mail (3 Sprachen) + In-App-Benachrichtigung — Fehler beim Versand brechen nie ab."""
+def _sende(
+    inscription: Inscription, modell: dict, titel_de: str, nachricht: str, *, anlass="", **kw
+) -> None:
+    """Mail (3 Sprachen) + In-App-Benachrichtigung — Fehler beim Versand brechen nie ab. Ohne
+    `anlass` (Zahlungsfristen) kommt die Mail immer."""
     user = inscription.membre.user
     if not user:
         return
     evenement = inscription.evenement
     lien = f"/evenements?evenement={evenement.id}"
-    if user.email and email_module_actif("evenements"):
+    if user.email and email_module_actif("evenements") and (not anlass or mail_an(anlass, user)):
         try:
             textes = {}
             for langue, einzel in modell.items():
@@ -581,6 +601,7 @@ def benachrichtige_warteliste(inscription: Inscription, position: int) -> None:
         _MODELE_WARTELISTE,
         "Warteliste",
         f"Warteliste, Platz {position} — du rückst automatisch nach.",
+        anlass="veranstaltung_warteliste",
         position=position,
     )
 
@@ -592,6 +613,7 @@ def benachrichtige_nachgerueckt(inscription: Inscription) -> None:
             _MODELE_NACHGERUECKT_ZAHLEN,
             "Platz frei geworden",
             "Ein Platz ist frei geworden — bitte innerhalb der Frist bezahlen.",
+            anlass="veranstaltung_warteliste",
             montant=inscription.montant_paye,
             frist=inscription.zahlungsfrist_bis,
         )
@@ -601,6 +623,7 @@ def benachrichtige_nachgerueckt(inscription: Inscription) -> None:
             _MODELE_NACHGERUECKT_FREI,
             "Du bist dabei",
             "Ein Platz ist frei geworden — deine Teilnahme ist bestätigt.",
+            anlass="veranstaltung_warteliste",
         )
 
 

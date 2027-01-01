@@ -13,6 +13,7 @@ from datetime import date
 from django.db.models import Q
 from django.utils import timezone
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.rbac.models import NiveauAcces, RoleModulePermission
 from apps.rbac.services import has_admin_page_access
@@ -86,5 +87,5 @@ def sende_mail(membre, de, fr) -> None:
     """Zweisprachige Mail an das Konto der Person, `de`/`fr` = (Titel, [Absätze]). Fehler stören
     die Aktion nie."""
     user = getattr(membre, "user", None)
-    if user is not None:
+    if user is not None and mail_an("hilfe_entscheidung", user):
         mail_de_fr(user.email, de, fr, lien="/projets?tab=hilfe")

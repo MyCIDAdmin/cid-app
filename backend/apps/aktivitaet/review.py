@@ -11,6 +11,7 @@ from django.utils import timezone
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from apps.accounts.models import ROLE_LEVELS, Role, User
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -92,14 +93,14 @@ def melden(review: RechteReview) -> int:
     """App-Admins über die neue Prüfung informieren (Glocke immer, Mail wenn erlaubt)."""
     empfaenger = list(User.objects.filter(role=Role.SUPER_ADMIN, is_active=True))
     n = review.positionen.count()
-    mail_an = email_module_actif("aktivitaet")
+    mail_aktiv = email_module_actif("aktivitaet")
     for user in empfaenger:
         fr = getattr(user, "langue_preferee", "") == "fr"
         titel_de = f"Rechteprüfung {review.quartal}: {n} Konten zu prüfen"
         titel_fr = f"Revue des droits {review.quartal} : {n} comptes à vérifier"
         titel, text = (titel_fr, TEXT_FR) if fr else (titel_de, TEXT_DE)
         notifier(user, TypeNotification.AKTIVITAET_REVIEW, titre=titel, message=text, lien=LINK)
-        if mail_an and user.email:
+        if mail_aktiv and user.email and mail_an("admin_berichte", user):
             textes = {
                 "de": Texte(titre=titel_de, paragraphes=[TEXT_DE], cta="Prüfung öffnen"),
                 "fr": Texte(titre=titel_fr, paragraphes=[TEXT_FR], cta="Ouvrir la revue"),

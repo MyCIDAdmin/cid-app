@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.boutique.models import StatutBonAchat, StatutCommande
+from apps.boutique.notifications import notifier_commande_statut
 from apps.boutique.tasks import (
     envoyer_email_bon_achat_code,
     envoyer_email_commande_annulee,
@@ -20,6 +21,8 @@ from apps.boutique.tasks import (
 )
 from apps.boutique.tests.factories import BonAchatFactory, CommandeFactory
 from apps.membres.tests.factories import MembreFactory
+from apps.notifications.models import Notification, TelegramVerknuepfung
+from apps.notifications.telegram import kategorie_von
 
 pytestmark = pytest.mark.django_db
 
@@ -209,6 +212,7 @@ def test_envoyer_email_bon_achat_code_bon_introuvable_ne_leve_pas(mailoutbox):
         (StatutCommande.REMBOURSEE, "wurde erstattet", "remboursée"),
     ],
 )
+@pytest.mark.usefixtures("alle_mails")
 def test_statusmails(mailoutbox, statut, de, fr):
     commande = CommandeFactory(membre=_membre_avec_compte(), statut=statut)
     envoyer_email_commande_statut(str(commande.id), statut)
@@ -217,4 +221,21 @@ def test_statusmails(mailoutbox, statut, de, fr):
     commande.statut = StatutCommande.ANNULEE
     commande.save()
     envoyer_email_commande_statut(str(commande.id), statut)
+    assert len(mailoutbox) == 1
+
+
+def test_zwischenschritte_mit_telegram_ohne_mail_erstattung_immer(mailoutbox, settings):
+    settings.TELEGRAM_BOT_TOKEN = "test"
+    membre = _membre_avec_compte()
+    TelegramVerknuepfung.objects.create(
+        user=membre.user, chat_id=1, kategorien=[kategorie_von("boutique_commande_expediee")]
+    )
+    for statut in (StatutCommande.EN_PREPARATION, StatutCommande.LIVREE):
+        commande = CommandeFactory(membre=membre, statut=statut)
+        envoyer_email_commande_statut(str(commande.id), statut)
+        notifier_commande_statut(commande)
+    assert Notification.objects.filter(destinataire=membre.user).count() == 2
+    assert mailoutbox == []
+    commande = CommandeFactory(membre=membre, statut=StatutCommande.REMBOURSEE)
+    envoyer_email_commande_statut(str(commande.id), StatutCommande.REMBOURSEE)
     assert len(mailoutbox) == 1

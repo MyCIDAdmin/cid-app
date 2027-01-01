@@ -2,6 +2,7 @@
 
 from django.db.models import Q
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
@@ -37,6 +38,8 @@ def frage_zustimmung_an(person) -> None:
         message="Entscheide, wer Name und Bild sieht · Choisissez qui voit votre nom et photo",
         lien="/verein",
     )
+    if not mail_an("organigramm", user):
+        return
     mail_de_fr(
         user.email,
         (
@@ -96,6 +99,8 @@ def erinnere_amtszeiten(knoten: list) -> None:
             message=", ".join(k.titel_de for k in knoten)[:200],
             lien="/admin/organigramm",
         )
+        if not mail_an("organigramm", user):
+            continue
         mail_de_fr(
             user.email,
             (

@@ -12,6 +12,7 @@ directe à une action RH+/membre, donc restent synchrones (pas de tâche Celery 
 
 from apps.accounts.models import ROLE_LEVELS, Role
 from apps.accounts.services import users_role_at_least
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import mail_de_fr
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
@@ -59,8 +60,10 @@ def notifier_justificatif_valide(justificatif) -> None:
     """Appelée par `JustificatifRabaisViewSet.valider` quand la décision RH+ est "approuve"."""
     souscription = justificatif.souscription
     user = getattr(souscription.membre, "user", None)
+    fr = getattr(user, "langue_preferee", "") == "fr"
     _envoyer_email(
-        user,
+        # Die Zahlungsdaten kommen ohnehin in der Auftragsbestätigung.
+        user if user and mail_an("nachweis_bestaetigt", user) else None,
         (
             "Nachweis bestätigt",
             [
@@ -84,8 +87,13 @@ def notifier_justificatif_valide(justificatif) -> None:
     notifier(
         user,
         TypeNotification.ADHESION_JUSTIFICATIF_VALIDE,
-        titre="Justificatif validé",
-        message=f"Votre justificatif de rabais pour {souscription.campagne.nom} a été validé.",
+        titre="Justificatif validé" if fr else "Nachweis bestätigt",
+        message=(
+            f"Votre justificatif de rabais pour {souscription.campagne.nom} a été validé."
+            if fr
+            else f"Dein Nachweis für {souscription.campagne.nom} ist bestätigt. Du kannst jetzt "
+            "bezahlen."
+        ),
         lien=LIEN_MON_ADHESION,
     )
 

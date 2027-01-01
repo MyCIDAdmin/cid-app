@@ -25,7 +25,11 @@
       "vote": "Wahlen & Abstimmungen",
       "communaute": "Community",
       "kalender": "Kalender",
-      "aktivitaet": "Aktivität (Sicherheitsalarme)"
+      "aktivitaet": "Aktivität (Sicherheitsalarme)",
+      "support": "Support",
+      "regionen": "Sektoren",
+      "projets": "Projekte",
+      "verein": "Unser Verein"
     },
     "module_description": {
       "membres": "Änderung des Mitgliedsstatus (aktiv/inaktiv).",
@@ -37,6 +41,49 @@
       "communaute": "Forumantworten, private Nachrichten.",
       "kalender": "Änderungen, Absagen und Erinnerungen zu Terminen, Diensten und Terminfindungen; Protokolle; Wochenübersicht.",
       "aktivitaet": "Alarme bei Auffälligkeiten im Aktivitätsprotokoll (nur App-Admins), z. B. viele Fehlversuche, Massen-Export oder Serverfehler."
-    }
+    },
+    "anlaesse": {
+      "titre": "Einzelne E-Mails",
+      "description": "Für jede Nachricht entscheidet ihr, ob sie auch per E-Mail kommt. In der App erscheint sie immer. „Nur ohne Push und Telegram“ heißt: Wer die Nachricht schon auf dem Handy bekommt, bekommt keine E-Mail, alle anderen schon.",
+      "immer": "Nicht umstellbar sind Auftragsbestätigungen, Belege, Zahlungserinnerungen, Stornierungen, Erstattungen, Eintrittstickets, Antworten und „Gelöst“ im Ticket sowie Sicherheitsmeldungen. Sie kommen per E-Mail, solange das Modul oben an ist. Anmeldecodes kommen in jedem Fall.",
+      "modul_aus": "Modul ist ausgeschaltet",
+      "bestellung_vorbereitung": "Bestellung wird vorbereitet",
+      "bestellung_zugestellt": "Bestellung wurde zugestellt",
+      "bestellung_versendet": "Bestellung ist unterwegs, mit Sendungsnummer",
+      "ticket_eingang": "Ticket ist eingegangen",
+      "ticket_status": "Zwischenschritte im Ticket (in Bearbeitung, wartet, wieder offen, geschlossen)",
+      "ticket_rueckfrage_buero": "Person antwortet im Ticket, an das Büro",
+      "ticket_neu_buero": "Neues Ticket, an das Büro",
+      "private_nachricht": "Private Nachricht im Chat",
+      "forum_antwort": "Antwort im Forum",
+      "neuigkeit_wichtig": "Wichtige Neuigkeit, an alle Mitglieder",
+      "treffen_anmeldung": "Anmeldung zu einem Treffen bestätigt",
+      "mitgliedschaft_aktiv": "Mitgliedschaft wieder aktiv",
+      "geburtstag": "Geburtstagsgruß",
+      "nachweis_bestaetigt": "Nachweis für Rabatt bestätigt",
+      "familie_antwort": "Antwort auf eine Einladung ins Familienpaket",
+      "kampagne_neu": "Neue Mitgliedschaftskampagne, an alle Mitglieder",
+      "veranstaltung_einladung": "Einladung zu einer Veranstaltung, an alle Mitglieder",
+      "modus": {
+        "immer": "Immer per E-Mail",
+        "ohne_push": "Nur ohne Push und Telegram",
+        "app": "Nur in der App"
+      },
+      "treffen_erinnerung": "Erinnerung am Tag vor einem Treffen",
+      "treffen_absage": "Treffen abgesagt oder verschoben",
+      "treffen_pruefung": "Treffen eingereicht oder freigegeben",
+      "veranstaltung_erinnerung": "Erinnerung vor einer Veranstaltung",
+      "veranstaltung_warteliste": "Warteliste und Nachrücken",
+      "veranstaltung_absage": "Veranstaltung abgesagt",
+      "abstimmung": "Abstimmung eröffnet oder Ergebnis, an alle Stimmberechtigten",
+      "kalender_aenderung": "Termin oder Dienst geändert oder abgesagt",
+      "kalender_umfrage": "Terminfindung",
+      "beitragsaktion": "Erinnerung an eine Beitragsaktion",
+      "hilfe_entscheidung": "Hilfe gesucht: angenommen oder abgelehnt",
+      "organigramm": "Organigramm: Zustimmung und Ende einer Amtszeit",
+      "admin_berichte": "Monatsbericht und Rechteprüfung, an App-Administratoren"
+    },
+    "mails_heute_one": "Heute wurde {{count}} E-Mail versendet.",
+    "mails_heute_other": "Heute wurden {{count}} E-Mails versendet. Im Gratistarif von Brevo sind es höchstens 300 am Tag, Anmeldecodes zählen mit."
   }
 }

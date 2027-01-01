@@ -66,21 +66,37 @@ def notifier(destinataire, type_notification, *, titre, message, lien=""):
     return notification
 
 
+def push_aktiv(user, typ: str) -> bool:
+    """Server eingerichtet, mindestens ein Gerät angemeldet und diese Art gewählt."""
+    from . import push
+    from .models import PushAbo
+
+    return (
+        push.push_konfiguriert()
+        and PushAbo.objects.filter(user=user).exists()
+        and push.art_gewaehlt(user, typ)
+    )
+
+
+def telegram_aktiv(user, typ: str) -> bool:
+    """Bot eingerichtet, Chat verbunden und diese Art gewählt."""
+    from . import telegram
+    from .models import TelegramVerknuepfung
+
+    if not telegram.bot_konfiguriert():
+        return False
+    verknuepfung = TelegramVerknuepfung.objects.filter(user=user, chat_id__isnull=False).first()
+    return verknuepfung is not None and telegram.kategorie_von(typ) in verknuepfung.kategorien
+
+
 def _push_nachreichen(notification) -> None:
     """Schickt die Benachrichtigung zusätzlich als Push, falls der Server eingerichtet ist, das
     Konto Geräte angemeldet hat und die Art gewählt ist (Web-Push). Stört nie die eigentliche
     Aktion."""
     from django.db import transaction
 
-    from . import push
-    from .models import PushAbo
-
     try:
-        if not push.push_konfiguriert():
-            return
-        if not PushAbo.objects.filter(user=notification.destinataire).exists():
-            return
-        if not push.art_gewaehlt(notification.destinataire, notification.type_notification):
+        if not push_aktiv(notification.destinataire, notification.type_notification):
             return
         from .tasks import sende_push
 
@@ -96,18 +112,8 @@ def _telegram_nachreichen(notification) -> None:
     die Art der Benachrichtigung gewählt hat (Release 32). Stört nie die eigentliche Aktion."""
     from django.db import transaction
 
-    from . import telegram
-    from .models import TelegramVerknuepfung
-
     try:
-        if not telegram.bot_konfiguriert():
-            return
-        verknuepfung = TelegramVerknuepfung.objects.filter(
-            user=notification.destinataire, chat_id__isnull=False
-        ).first()
-        if verknuepfung is None:
-            return
-        if telegram.kategorie_von(notification.type_notification) not in verknuepfung.kategorien:
+        if not telegram_aktiv(notification.destinataire, notification.type_notification):
             return
         from .tasks import sende_telegram
 

@@ -177,6 +177,7 @@ class TestMails:
         text = mail.body
         return mail.subject.count("·") == 1 and "———" in text
 
+    @pytest.mark.usefixtures("alle_mails")
     def test_anmeldebestaetigung_ist_zweisprachig(self, karte, buero, mailoutbox):
         pk = _veroeffentlichen(karte, buero)
         mailoutbox.clear()
@@ -190,6 +191,7 @@ class TestMails:
         _anmelden(fan, pk)  # erneute Anmeldung : keine zweite Mail
         assert len(mailoutbox) == 1
 
+    @pytest.mark.usefixtures("alle_mails")
     def test_freigabe_und_absage_gehen_per_mail_an_die_betroffenen(self, karte, buero, mailoutbox):
         neu = _neu(karte)
         pk = neu.data["id"]

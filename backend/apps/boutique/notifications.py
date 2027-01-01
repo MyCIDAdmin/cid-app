@@ -15,7 +15,7 @@ from apps.accounts.services import users_role_at_least
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
 
-from .models import BonAchat, Commande
+from .models import BonAchat, Commande, StatutCommande
 from .tasks import (
     envoyer_email_bon_achat_code,
     envoyer_email_commande_annulee,
@@ -81,6 +81,30 @@ def notifier_commande_annulee(commande: Commande, *, selbst: bool = False) -> No
         titre=f"Commande {commande.numero_commande} annulée",
         message=f"Votre commande {commande.numero_commande} a été annulée.",
         # voir notifier_commande_confirmee
+        lien=f"/boutique?onglet=commandes&commande={commande.id}",
+    )
+
+
+_STATUT_MELDUNG = {
+    StatutCommande.EN_PREPARATION: ("wird vorbereitet", "en préparation"),
+    StatutCommande.LIVREE: ("wurde zugestellt", "livrée"),
+    StatutCommande.REMBOURSEE: ("wurde erstattet", "remboursée"),
+}
+
+
+def notifier_commande_statut(commande: Commande) -> None:
+    """Glocke für die übrigen Schritte ; die E-Mail dazu ist abschaltbar (tasks._STATUS_ANLASS)."""
+    user = _destinataire(commande)
+    texte = _STATUT_MELDUNG.get(commande.statut)
+    if user is None or texte is None:
+        return
+    nr = commande.numero_commande
+    fr = user.langue_preferee == "fr"
+    notifier(
+        user,
+        TypeNotification.BOUTIQUE_COMMANDE_EXPEDIEE,
+        titre=f"Commande {nr} {texte[1]}" if fr else f"Bestellung {nr} {texte[0]}",
+        message="Voir la commande" if fr else "Bestellung ansehen",
         lien=f"/boutique?onglet=commandes&commande={commande.id}",
     )
 

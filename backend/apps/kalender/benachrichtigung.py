@@ -9,11 +9,20 @@
 from django.conf import settings
 from django.utils import timezone
 
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import email_module_actif, notifier
 
 T = TypeNotification
+
+
+# Diese Arten kann der App-Administrator umstellen, die übrigen kommen wie vom Aufrufer gewünscht.
+_ANLASS = {
+    T.KALENDER_AENDERUNG: "kalender_aenderung",
+    T.KALENDER_DIENST: "kalender_aenderung",
+    T.KALENDER_UMFRAGE: "kalender_umfrage",
+}
 
 
 def sprache(user) -> str:
@@ -45,7 +54,8 @@ def melden(user, typ, de, fr, *, lien="/kalender", mail=False) -> None:
         return
     titel, text = fr if sprache(user) == "fr" else de
     notifier(user, typ, titre=titel, message=text, lien=lien)
-    if mail:
+    anlass = _ANLASS.get(typ)
+    if mail and (anlass is None or mail_an(anlass, user)):
         _mail(user, de, fr, lien)
 
 

@@ -1346,6 +1346,7 @@
     "intro": "Activez ou désactivez les emails par domaine.",
     "schritte": [
       "Pour chaque module (événements, boutique…), choisissez si des emails sont envoyés.",
+      "Sous « E-mails individuels », choisir pour chaque message : toujours par e-mail, seulement aux personnes sans push ni Telegram, ou seulement dans l'application. Le nombre d'e-mails envoyés aujourd'hui est affiché en haut.",
       "Les notifications dans l'application (cloche) ne sont pas affectées."
     ],
     "workflows": [
@@ -2635,7 +2636,7 @@
     "intro": "Retrouve ici les secteurs du club avec leurs responsables, rencontres et publications. Tu peux t’inscrire aux rencontres, même sans adhésion.",
     "schritte": [
       "Ouvrir un secteur : description, lieux, responsables, rencontres et publications.",
-      "Pour une rencontre, cliquer sur « S’inscrire ». Tu reçois une confirmation par e-mail et un rappel la veille.",
+      "Pour une rencontre, cliquer sur « S’inscrire ». Tu reçois une confirmation, puis un rappel par e-mail la veille.",
       "Sous les publications, tu peux réagir d’un clic.",
       "Les responsables voient en plus leur liste de fans, créent des rencontres et les soumettent à validation."
     ],
@@ -2990,7 +2991,7 @@
           "Sous « Écrire une réponse », saisir la réponse, choisir sous « Ensuite » le nouveau statut (« En attente de réponse », « En cours » ou « Résolu ») et cliquer sur « Envoyer ».",
           "Pour des notes d'équipe, utiliser « Note interne » et cliquer sur « Enregistrer la note »."
         ],
-        "danach": "La personne reçoit une notification et un e-mail à chaque étape : réception, traitement, réponse, changement de statut. Ils contiennent le numéro, l'objet et le statut du ticket, pas le texte. Une note interne n'est jamais visible pour la personne. Avec « Retirer l'assignation », vous libérez le ticket.",
+        "danach": "La personne reçoit une notification dans l'application à chaque étape. La réponse et la résolution arrivent toujours par e-mail, les autres étapes seulement aux personnes sans push ni Telegram. Ils contiennent le numéro, l'objet et le statut du ticket, pas le texte. Une note interne n'est jamais visible pour la personne. Avec « Retirer l'assignation », vous libérez le ticket.",
         "vorher": "Vous avez le droit d'écriture sur la page Support.",
         "erwartet": [
           "La liste affiche numéro, objet, personne, statut et « Mis à jour ». Sans résultat : « Aucun ticket trouvé. »",

@@ -238,7 +238,8 @@ class TestAnmeldung:
         _client(fan).put(_url(pk, "anmeldung/"), {}, format="json")
         r = _aktion(karte, pk, "absagen")
         assert r.data["status"] == "abgesagt"
-        assert Notification.objects.filter(destinataire=fan).count() == 1
+        # Bestätigung der Anmeldung und Absage.
+        assert Notification.objects.filter(destinataire=fan).count() == 2
         assert _aktion(UserFactory(), pk, "absagen").status_code == 403
 
     def test_ungueltiger_wert(self, karte, buero):

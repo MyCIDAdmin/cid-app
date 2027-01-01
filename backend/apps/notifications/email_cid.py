@@ -32,6 +32,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
+from .anlaesse import zaehlen
+
 ORDRE = ("de", "fr")
 BETREFF_MAX = 160
 LANGUE_LABEL = {"de": "Deutsch", "fr": "Français"}
@@ -158,12 +160,15 @@ def envoyer_email_cid(
     for dateiname, inhalt, mimetyp in anhaenge or []:
         message.attach(dateiname, inhalt, mimetyp)
     try:
-        return message.send(fail_silently=False)
+        gesendet = message.send(fail_silently=False)
     except Exception as exc:
         _mail_fehler_protokollieren(exc)
         if fail_silently:
             return 0
         raise
+    if gesendet:
+        zaehlen(gesendet)
+    return gesendet
 
 
 def _mail_fehler_protokollieren(exc: Exception) -> None:

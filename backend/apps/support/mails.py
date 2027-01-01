@@ -5,6 +5,7 @@ App. Versandfehler stören die Aktion nicht.
 """
 
 from apps.kalender.benachrichtigung import sprache
+from apps.notifications.anlaesse import mail_an
 from apps.notifications.email_cid import Texte, envoyer_email_cid
 from apps.notifications.models import TypeNotification
 from apps.notifications.services import notifier
@@ -31,12 +32,13 @@ def _sende_mail(user, de, fr, *, lien, details) -> None:
     )
 
 
-def _melde(user, typ, de, fr, *, lien, details) -> None:
+def _melde(user, typ, de, fr, *, lien, details, mail: bool = True) -> None:
     if user is None or not user.is_active:
         return
     titel, text = fr if sprache(user) == "fr" else de
     notifier(user, typ, titre=titel, message=text, lien=lien)
-    _sende_mail(user, de, fr, lien=lien, details=details)
+    if mail:
+        _sende_mail(user, de, fr, lien=lien, details=details)
 
 
 def _details(ticket):
@@ -62,6 +64,7 @@ def buero_neues_ticket(ticket, *, antwort: bool = False) -> None:
     else:
         de = (f"Neues Support-Ticket #{ticket.pk}", f"{wer} hat ein Ticket eröffnet.")
         fr = (f"Nouveau ticket #{ticket.pk}", f"{wer} a ouvert un ticket.")
+    anlass = "ticket_rueckfrage_buero" if antwort else "ticket_neu_buero"
     for nutzer in empfaenger:
         _melde(
             nutzer,
@@ -70,6 +73,7 @@ def buero_neues_ticket(ticket, *, antwort: bool = False) -> None:
             fr,
             lien=lien_fuer(ticket),
             details=_details(ticket),
+            mail=mail_an(anlass, nutzer),
         )
 
 
@@ -104,8 +108,16 @@ def _details_status(ticket):
     return de + [("Status", status_de)], fr + [("Statut", status_fr)]
 
 
-def _an_person(ticket, typ, de, fr) -> None:
-    _melde(ticket.user, typ, de, fr, lien=lien_fuer(ticket), details=_details_status(ticket))
+def _an_person(ticket, typ, de, fr, *, mail: bool = True) -> None:
+    _melde(
+        ticket.user,
+        typ,
+        de,
+        fr,
+        lien=lien_fuer(ticket),
+        details=_details_status(ticket),
+        mail=mail,
+    )
 
 
 def person_eroeffnet(ticket) -> None:
@@ -121,6 +133,7 @@ def person_eroeffnet(ticket) -> None:
             f"Ton ticket #{ticket.pk} a bien été reçu",
             "Le bureau s'en occupe. Nous t'informerons à chaque étape.",
         ),
+        mail=mail_an("ticket_eingang", ticket.user),
     )
 
 
@@ -141,7 +154,9 @@ def person_antwort(ticket) -> None:
 
 
 def person_status(ticket, *, selbst: bool = False) -> None:
-    """Jeder Statuswechsel ; `selbst` = die Person hat ihr Ticket selbst geschlossen."""
+    """Jeder Statuswechsel ; `selbst` = die Person hat ihr Ticket selbst geschlossen. „Gelöst“ kommt
+    immer auch per E-Mail (z. B. als Antwort auf eine Löschbitte), die Zwischenschritte nur, wenn
+    der App-Administrator sie eingeschaltet hat."""
     (status_de, text_de), (status_fr, text_fr) = STATUS[ticket.status]
     if selbst and ticket.status == "geschlossen":
         text_de = "Du hast dein Ticket geschlossen."
@@ -151,4 +166,5 @@ def person_status(ticket, *, selbst: bool = False) -> None:
         TypeNotification.SUPPORT_STATUS,
         (f"Ticket #{ticket.pk}: {status_de}", text_de),
         (f"Ticket #{ticket.pk} : {status_fr}", text_fr),
+        mail=ticket.status == "geloest" or mail_an("ticket_status", ticket.user),
     )
