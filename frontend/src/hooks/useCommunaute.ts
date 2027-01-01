@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as communauteApi from "../api/communaute";
 import type {
+  BildBereich,
   AlbumPayload,
   ChoixQuestionPayload,
   GroupeChatPayload,
@@ -663,6 +664,24 @@ export function useLikerPhoto() {
   return useMutation({
     mutationFn: (id: string) => communauteApi.likerPhoto(id),
     onSuccess: () => invalidatePhotos(queryClient),
+  });
+}
+
+export function useVerpixelePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, bereiche }: { id: string; bereiche: BildBereich[] }) =>
+      communauteApi.verpixelePhoto(id, bereiche),
+    onSuccess: () => invalidatePhotos(queryClient),
+  });
+}
+
+export function useVerpixelePublication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, bereiche }: { id: string; bereiche: BildBereich[] }) =>
+      communauteApi.verpixelePublication(id, bereiche),
+    onSuccess: () => invalidatePublications(queryClient),
   });
 }
 

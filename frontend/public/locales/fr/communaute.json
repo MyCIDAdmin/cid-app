@@ -737,5 +737,14 @@
     "sicher": "Supprimer définitivement la photo ?",
     "ja": "Oui, supprimer",
     "nein": "Annuler"
+  },
+  "verpixeln": {
+    "knopf": "Flouter un visage",
+    "titel": "Flouter des visages",
+    "anleitung": "Trace un cadre autour de chaque visage avec la souris ou le doigt. L'aperçu montre le résultat.",
+    "endgueltig": "Attention : c'est irréversible. L'image non floutée est supprimée.",
+    "speichern": "Flouter définitivement ({{count}})",
+    "laeuft": "Floutage en cours…",
+    "zurueck": "Retirer le dernier cadre"
   }
 }

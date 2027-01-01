@@ -339,9 +339,10 @@
     "knopf": "Foto entfernen lassen",
     "knopf_email": "Foto entfernen lassen (E-Mail an {{email}})",
     "titel": "Foto von Ihnen entfernen lassen",
-    "erklaerung": "Sie sind auf einem Bild in der App zu sehen und möchten das nicht? Beauftragen Sie hier die Löschung. Eine Begründung ist nicht nötig.",
-    "betreff": "Bitte Foto entfernen",
-    "text": "Ich bin auf einem Bild in der App zu sehen und möchte, dass es entfernt wird.\n\nLink zum Bild: {{link}}\nWo bin ich auf dem Bild zu sehen: "
+    "erklaerung": "Sie sind auf einem Bild in der App zu sehen und möchten das nicht? Lassen Sie hier das Bild löschen oder sich verpixeln. Eine Begründung ist nicht nötig.",
+    "betreff": "Foto von mir in der App",
+    "text": "Ich bin auf einem Bild in der App zu sehen und möchte das nicht.\n\nLink zum Bild: {{link}}\nWo bin ich auf dem Bild zu sehen: ",
+    "text_email": "Ich bin auf einem Bild in der App zu sehen und möchte das nicht.\n\nLink zum Bild: {{link}}\nWo bin ich auf dem Bild zu sehen: \nMein Wunsch (Foto löschen oder mich verpixeln): "
   },
   "kinder_bilder": "Bitte keine Fotos hochladen, auf denen Kinder oder Jugendliche unter 18 Jahren zu erkennen sind."
 }

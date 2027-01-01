@@ -390,3 +390,17 @@ def test_eigene_rolle_mit_support_recht_bekommt_neue_tickets(mitglied):
     UserRoleAssignment.objects.create(user=helfer, role=rolle)
     assert services.darf_verwalten(helfer)
     assert helfer in services.buero_nutzer()
+
+
+def test_wunsch_zum_foto(mitglied):
+    assert _ticket(mitglied, kategorie="foto")["foto_wunsch"] == "loeschen"
+    daten = _ticket(mitglied, kategorie="foto", foto_wunsch="unkenntlich")
+    assert daten["foto_wunsch"] == "unkenntlich"
+    # Ohne Foto-Kategorie gibt es keinen Wunsch, unbekannte Werte werden abgelehnt.
+    assert _ticket(mitglied, foto_wunsch="unkenntlich")["foto_wunsch"] == ""
+    antwort = _client(mitglied).post(
+        BASIS + "tickets/",
+        {"betreff": "x", "kategorie": "foto", "text": "x", "foto_wunsch": "quatsch"},
+        format="json",
+    )
+    assert antwort.status_code == 400

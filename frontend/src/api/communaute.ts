@@ -5,6 +5,7 @@
 import { apiClient } from "./client";
 import type { CursorPage } from "../types/membre";
 import type {
+  BildBereich,
   Album,
   Gemeinschaft,
   AlbumPayload,
@@ -706,6 +707,21 @@ export async function supprimerPhoto(id: string): Promise<void> {
 
 export async function likerPhoto(id: string): Promise<Photo> {
   const { data } = await apiClient.post<Photo>(`/communaute/photos/${id}/liker/`);
+  return data;
+}
+
+export async function verpixelePhoto(id: string, bereiche: BildBereich[]): Promise<Photo> {
+  const { data } = await apiClient.post<Photo>(`/communaute/photos/${id}/verpixeln/`, { bereiche });
+  return data;
+}
+
+export async function verpixelePublication(
+  id: string,
+  bereiche: BildBereich[],
+): Promise<Publication> {
+  const { data } = await apiClient.post<Publication>(`/communaute/publications/${id}/verpixeln/`, {
+    bereiche,
+  });
   return data;
 }
 

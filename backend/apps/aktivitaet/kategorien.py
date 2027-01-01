@@ -291,6 +291,13 @@ AKTIONEN = {
     "publication_demasquee": ("moderation", "info", "Beitrag eingeblendet", "Publication affichée"),
     "commentaire_masque": ("moderation", "info", "Kommentar ausgeblendet", "Commentaire masqué"),
     "commentaire_demasque": ("moderation", "info", "Kommentar eingeblendet", "Commentaire affiché"),
+    "publication_verpixelt": (
+        "moderation",
+        "info",
+        "Bild in Beitrag verpixelt",
+        "Image de publication floutée",
+    ),
+    "photo_verpixelt": ("moderation", "info", "Foto verpixelt", "Photo floutée"),
     "photo_masquee": ("moderation", "info", "Foto ausgeblendet", "Photo masquée"),
     "photo_demasquee": ("moderation", "info", "Foto eingeblendet", "Photo affichée"),
     "sujet_masque": ("moderation", "info", "Thema ausgeblendet", "Sujet masqué"),

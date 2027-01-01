@@ -22,7 +22,7 @@ from apps.rbac.services import has_admin_page_access
 
 # Actions de modération exposées par les ViewSets (voir views.py) — jamais accessibles au
 # simple propriétaire du contenu, uniquement Bureau Admin+.
-MODERATION_ACTIONS = ("masquer", "epingler", "verrouiller")
+MODERATION_ACTIONS = ("masquer", "epingler", "verrouiller", "verpixeln")
 
 
 def _membre_de(user):
@@ -357,13 +357,13 @@ class PhotoPermission(BasePermission):
         user = request.user
         if not user or not user.is_authenticated:
             return False
-        if view.action in ("create", "masquer", "oeffentlich"):
+        if view.action in ("create", "masquer", "oeffentlich", "verpixeln"):
             return has_admin_page_access(user, "page_albums", required=NiveauAcces.LECTURE_ECRITURE)
         return True
 
     def has_object_permission(self, request, view, obj):
         user = request.user
-        if view.action in ("masquer", "oeffentlich"):
+        if view.action in ("masquer", "oeffentlich", "verpixeln"):
             return has_admin_page_access(user, "page_albums", required=NiveauAcces.LECTURE_ECRITURE)
         if view.action in ("update", "partial_update", "destroy"):
             membre = _membre_de(user)

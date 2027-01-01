@@ -99,5 +99,13 @@
     "bearbeiten": "Modifier",
     "loeschen": "Supprimer",
     "wirklich": "Vraiment supprimer"
+  },
+  "foto_wunsch": {
+    "frage": "Que faut-il faire de la photo ?",
+    "loeschen": "Supprimer la photo",
+    "loeschen_hinweis": "L'image disparaît pour tout le monde.",
+    "unkenntlich": "Me flouter",
+    "unkenntlich_hinweis": "Ton visage est rendu méconnaissable, l'image reste.",
+    "wunsch": "Souhait : {{wunsch}}"
   }
 }

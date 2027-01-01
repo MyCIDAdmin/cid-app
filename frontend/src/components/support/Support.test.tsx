@@ -250,8 +250,12 @@ describe("Foto entfernen lassen", () => {
     vi.mocked(api.ticketEroeffnen).mockResolvedValue(detail({ kategorie: "foto" }));
     renderWithProviders(<SupportPage />, { route: "/support?neu=foto", path: "/support" });
     expect(screen.getByLabelText("ticket.kategorie")).toHaveValue("foto");
+    fireEvent.click(screen.getByRole("radio", { name: /foto_wunsch.unkenntlich/ }));
     fireEvent.click(screen.getByRole("button", { name: "ticket.absenden" }));
     await waitFor(() => expect(api.ticketEroeffnen).toHaveBeenCalled());
-    expect(vi.mocked(api.ticketEroeffnen).mock.calls[0][0]).toMatchObject({ kategorie: "foto" });
+    expect(vi.mocked(api.ticketEroeffnen).mock.calls[0][0]).toMatchObject({
+      kategorie: "foto",
+      foto_wunsch: "unkenntlich",
+    });
   });
 });

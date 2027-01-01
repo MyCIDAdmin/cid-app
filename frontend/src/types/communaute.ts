@@ -751,6 +751,14 @@ export interface AlbumPayload {
   projet_id?: string | null;
 }
 
+/** Rahmen in einem Bild, Anteile 0 bis 1 ab oben links. */
+export interface BildBereich {
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+}
+
 export interface PhotoCommentaire {
   id: string;
   photo: string;

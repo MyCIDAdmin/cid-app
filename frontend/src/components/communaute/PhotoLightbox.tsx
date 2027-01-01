@@ -51,6 +51,7 @@ export default function PhotoLightbox({
     function surTouche(e: KeyboardEvent) {
       // Beim Schreiben eines Kommentars bewegen die Pfeiltasten den Cursor, nicht das Foto.
       if (e.target instanceof HTMLInputElement) return;
+      if (document.querySelector("[data-verpixeln]")) return;
       if (plusieursPhotos && e.key === "ArrowLeft") {
         onNavigate((index - 1 + photos.length) % photos.length);
       } else if (plusieursPhotos && e.key === "ArrowRight") {

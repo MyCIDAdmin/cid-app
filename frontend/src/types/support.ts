@@ -13,6 +13,9 @@ export const TICKET_KATEGORIEN: ReadonlyArray<TicketKategorie> = [
   "sonstiges",
 ];
 
+export type FotoWunsch = "loeschen" | "unkenntlich";
+export const FOTO_WUENSCHE: ReadonlyArray<FotoWunsch> = ["loeschen", "unkenntlich"];
+
 export type TicketStatus =
   "offen" | "in_bearbeitung" | "wartet_auf_antwort" | "geloest" | "geschlossen";
 
@@ -46,6 +49,7 @@ export interface Ticket {
   id: number;
   betreff: string;
   kategorie: TicketKategorie;
+  foto_wunsch?: FotoWunsch | "";
   status: TicketStatus;
   created_at: string;
   updated_at: string;
@@ -75,6 +79,7 @@ export interface TicketEingabe {
   betreff: string;
   kategorie: TicketKategorie;
   text: string;
+  foto_wunsch?: FotoWunsch;
 }
 
 export interface TicketAenderung {
