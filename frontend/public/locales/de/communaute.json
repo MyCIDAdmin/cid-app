@@ -737,5 +737,14 @@
     "sicher": "Foto endgültig löschen?",
     "ja": "Ja, löschen",
     "nein": "Abbrechen"
+  },
+  "verpixeln": {
+    "knopf": "Gesicht verpixeln",
+    "titel": "Gesichter verpixeln",
+    "anleitung": "Ziehe mit Maus oder Finger einen Rahmen um jedes Gesicht. Die Vorschau zeigt das Ergebnis.",
+    "endgueltig": "Achtung: Das lässt sich nicht rückgängig machen. Das Bild ohne Verpixelung wird gelöscht.",
+    "speichern": "Endgültig verpixeln ({{count}})",
+    "laeuft": "Wird verpixelt…",
+    "zurueck": "Letzten Rahmen entfernen"
   }
 }

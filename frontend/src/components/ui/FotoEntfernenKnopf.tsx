@@ -27,7 +27,7 @@ export default function FotoEntfernenKnopf({ pfad, className = "" }: Props) {
       </Link>
     );
   const betreff = encodeURIComponent(t("foto_entfernen.betreff"));
-  const text = encodeURIComponent(t("foto_entfernen.text", { link }));
+  const text = encodeURIComponent(t("foto_entfernen.text_email", { link }));
   return (
     <a href={`mailto:${VEREINS_EMAIL}?subject=${betreff}&body=${text}`} className={klasse}>
       {t("foto_entfernen.knopf_email", { email: VEREINS_EMAIL })}

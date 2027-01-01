@@ -180,6 +180,7 @@ from .serializers import (
     nom_affiche_utilisateur,
 )
 from .tasks import notifier_publication_importante
+from .verpixeln import objekt_verpixeln
 
 
 def _client_ip(request) -> str:
@@ -296,6 +297,19 @@ class PublicationViewSet(viewsets.ModelViewSet):
             partage.delete()
         publication.refresh_from_db()  # même raison que liker() ci-dessus
         return Response(self.get_serializer(publication).data)
+
+    @action(detail=True, methods=["post"])
+    def verpixeln(self, request, pk=None):
+        """Bereiche fest unkenntlich machen : `{"bereiche": [{x, y, b, h}]}` (Anteile 0 bis 1)."""
+        publication = self.get_object()
+        objekt_verpixeln(publication, request.data.get("bereiche"))
+        log_audit_event(
+            "publication_verpixelt",
+            user=request.user,
+            ip_address=_client_ip(request),
+            publication_id=str(publication.id),
+        )
+        return Response(self.get_serializer(self.get_object()).data)
 
     @action(detail=True, methods=["post"])
     def masquer(self, request, pk=None):
@@ -1802,6 +1816,19 @@ class PhotoViewSet(viewsets.ModelViewSet):
         # get_queryset() porte encore le cache d'AVANT la bascule ci-dessus.
         photo.refresh_from_db()
         return Response(self.get_serializer(photo).data)
+
+    @action(detail=True, methods=["post"])
+    def verpixeln(self, request, pk=None):
+        """Bereiche fest unkenntlich machen : `{"bereiche": [{x, y, b, h}]}` (Anteile 0 bis 1)."""
+        photo = self.get_object()
+        objekt_verpixeln(photo, request.data.get("bereiche"))
+        log_audit_event(
+            "photo_verpixelt",
+            user=request.user,
+            ip_address=_client_ip(request),
+            photo_id=str(photo.id),
+        )
+        return Response(self.get_serializer(self.get_object()).data)
 
     @action(detail=True, methods=["post"])
     def masquer(self, request, pk=None):

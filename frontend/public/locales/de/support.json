@@ -99,5 +99,13 @@
     "bearbeiten": "Bearbeiten",
     "loeschen": "Löschen",
     "wirklich": "Wirklich löschen"
+  },
+  "foto_wunsch": {
+    "frage": "Was soll mit dem Foto geschehen?",
+    "loeschen": "Foto ganz löschen",
+    "loeschen_hinweis": "Das Bild verschwindet für alle.",
+    "unkenntlich": "Mich verpixeln",
+    "unkenntlich_hinweis": "Dein Gesicht wird unkenntlich gemacht, das Bild bleibt.",
+    "wunsch": "Wunsch: {{wunsch}}"
   }
 }

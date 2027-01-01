@@ -54,7 +54,9 @@ def _felder():
     return ((Photo, "image"), (Publication, "image"))
 
 
-def _eines(modell, feld: str, pk, alt: str) -> bool:
+def bild_ersetzen(modell, feld: str, pk, alt: str, umwandeln) -> bool:
+    """Rechnet das gespeicherte Bild mit `umwandeln(bild)` um. Der neue Dateiname trägt `cid-` ; die
+    alte Datei wird sofort gelöscht. False, wenn das Bild inzwischen ersetzt oder gelöscht wurde."""
     spalte = modell._meta.get_field(feld)
     speicher = spalte.storage
     with speicher.open(alt, "rb") as datei:
@@ -62,7 +64,7 @@ def _eines(modell, feld: str, pk, alt: str) -> bool:
         bild.load()
     puffer = io.BytesIO()
     optionen = {"quality": 88, "optimize": True} if bild.format == "JPEG" else {}
-    markieren(bild).save(puffer, format=bild.format, **optionen)
+    umwandeln(bild).save(puffer, format=bild.format, **optionen)
     ordner, _, name = alt.rpartition("/")
     endung = name.rpartition(".")[2].lower()
     # Kurzer Name : Ordner mit zwei UUIDs lassen von den 100 Zeichen der Spalte nur 18 übrig.
@@ -89,7 +91,7 @@ def alte_bilder_markieren(hoechstens: int = 300) -> int:
         )
         for pk, alt in offen.values_list("pk", feld)[: hoechstens - n]:
             try:
-                n += _eines(modell, feld, pk, alt)
+                n += bild_ersetzen(modell, feld, pk, alt, markieren)
             except Exception:  # noqa: BLE001 — ein defektes Bild hält die anderen nicht auf
                 logger.warning("Wasserzeichen fehlgeschlagen : %s %s", modell.__name__, pk)
     return n

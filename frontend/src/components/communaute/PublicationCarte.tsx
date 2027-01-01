@@ -14,6 +14,7 @@ import {
   useReagieren,
   useSupprimerCommentaire,
   useSupprimerPublication,
+  useVerpixelePublication,
 } from "../../hooks/useCommunaute";
 import { useMentionAutocomplete } from "../../hooks/useMentionAutocomplete";
 import type { Commentaire, Publication } from "../../types/communaute";
@@ -27,6 +28,7 @@ import ShareButton from "../ui/ShareButton";
 import ReaktionsLeiste from "./ReaktionsLeiste";
 import { usePageAccess } from "../../hooks/useRbac";
 import BilderHinweis from "../ui/BilderHinweis";
+import VerpixelnDialog from "./VerpixelnDialog";
 
 function vollerName(auteur: { prenom: string; nom: string }): string {
   return `${auteur.prenom} ${auteur.nom}`;
@@ -130,6 +132,8 @@ export default function PublicationCarte({
 
   const [afficherCommentaires, setAfficherCommentaires] = useState(false);
   const [menuOffen, setMenuOffen] = useState(false);
+  const verpixeln = useVerpixelePublication();
+  const [rahmenOffen, setRahmenOffen] = useState(false);
   const [emojiOffen, setEmojiOffen] = useState(false);
   const [texteCommentaire, setTexteCommentaire] = useState("");
   const [repondreA, setRepondreA] = useState<string | undefined>(undefined);
@@ -234,6 +238,19 @@ export default function PublicationCarte({
                       {t("fil.supprimer")}
                     </button>
                   )}
+                  {peutModerer && publication.image && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenuOffen(false);
+                        setRahmenOffen(true);
+                      }}
+                      className="block w-full px-3 py-1.5 text-left text-xs hover:bg-bg-secondary"
+                    >
+                      {t("verpixeln.knopf")}
+                    </button>
+                  )}
                   {peutModerer && !publication.est_auteur && (
                     <button
                       type="button"
@@ -271,6 +288,20 @@ export default function PublicationCarte({
           <figcaption className="mt-1">
             <BilderHinweis pfad={`/fil?publication=${publication.id}`} />
           </figcaption>
+          {rahmenOffen && (
+            <VerpixelnDialog
+              src={publication.image}
+              laeuft={verpixeln.isPending}
+              fehler={verpixeln.isError}
+              onClose={() => setRahmenOffen(false)}
+              onSpeichern={(bereiche) =>
+                verpixeln.mutate(
+                  { id: publication.id, bereiche },
+                  { onSuccess: () => setRahmenOffen(false) },
+                )
+              }
+            />
+          )}
         </figure>
       )}
 

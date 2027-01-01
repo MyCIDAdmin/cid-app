@@ -5,7 +5,7 @@
   GET  /support/faq/verwaltung/         alle Fragen inkl. inaktive (Büro)
   PATCH|DELETE /support/faq/<id>/       Frage ändern / löschen (Büro)
   GET  /support/tickets/                eigene Tickets ; Büro : ?alle=1&status=&q=
-  POST /support/tickets/                Ticket eröffnen {betreff, kategorie, text}
+  POST /support/tickets/                Ticket eröffnen {betreff, kategorie, text, foto_wunsch}
   GET  /support/tickets/<id>/           Ticket mit Nachrichten (Besitzer oder Büro)
   PATCH /support/tickets/<id>/          Büro : status, bearbeiter ; Besitzer : schliessen
   POST /support/tickets/<id>/nachrichten/  antworten {text} ; Büro zusätzlich {intern, status}
@@ -23,7 +23,15 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 
 from . import mails, services
-from .models import AKTIVE_STATI, FaqEintrag, Ticket, TicketKategorie, TicketNachricht, TicketStatus
+from .models import (
+    AKTIVE_STATI,
+    FaqEintrag,
+    FotoWunsch,
+    Ticket,
+    TicketKategorie,
+    TicketNachricht,
+    TicketStatus,
+)
 
 LISTE_MAX = 200
 KATEGORIEN = {k for k, _ in TicketKategorie.choices}
@@ -62,6 +70,7 @@ def _ticket_dict(t: Ticket, *, buero: bool) -> dict:
         "id": t.pk,
         "betreff": t.betreff,
         "kategorie": t.kategorie,
+        "foto_wunsch": t.foto_wunsch,
         "status": t.status,
         "created_at": t.created_at.isoformat(),
         "updated_at": t.updated_at.isoformat(),
@@ -228,11 +237,17 @@ class TicketsView(APIView):
         kategorie = request.data.get("kategorie", TicketKategorie.SONSTIGES)
         if kategorie not in KATEGORIEN:
             raise ValidationError({"kategorie": "Unbekannte Kategorie."})
+        foto_wunsch = ""
+        if kategorie == TicketKategorie.FOTO:
+            foto_wunsch = request.data.get("foto_wunsch") or FotoWunsch.LOESCHEN
+            if foto_wunsch not in FotoWunsch.values:
+                raise ValidationError({"foto_wunsch": "Unbekannte Auswahl."})
         ticket = Ticket.objects.create(
             user=user,
             name=services.anzeigename(user),
             betreff=betreff,
             kategorie=kategorie,
+            foto_wunsch=foto_wunsch,
         )
         TicketNachricht.objects.create(ticket=ticket, autor=user, text=text)
         mails.buero_neues_ticket(ticket)

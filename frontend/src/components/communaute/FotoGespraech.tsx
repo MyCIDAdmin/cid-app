@@ -10,9 +10,11 @@ import {
   useLikerPhoto,
   useLoeschePhotoKommentar,
   useSupprimerPhoto,
+  useVerpixelePhoto,
 } from "../../hooks/useCommunaute";
 import type { Photo } from "../../types/communaute";
 import { lokaleSprache } from "../../utils/datum";
+import VerpixelnDialog from "./VerpixelnDialog";
 
 export default function FotoGespraech({
   photo,
@@ -30,6 +32,8 @@ export default function FotoGespraech({
   const fotoWeg = useSupprimerPhoto();
   const [text, setText] = useState("");
   const [sicher, setSicher] = useState(false);
+  const verpixeln = useVerpixelePhoto();
+  const [rahmenOffen, setRahmenOffen] = useState(false);
   const namen = photo.gefaellt ?? [];
   const fehler = liker.isError || kommentieren.isError || kommentarWeg.isError || fotoWeg.isError;
 
@@ -143,15 +147,37 @@ export default function FotoGespraech({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setSicher(true)}
-              className="font-semibold text-status-dangerText hover:underline"
-            >
-              {t("foto_gespraech.foto_loeschen")}
-            </button>
+            <>
+              {darfVerwalten && (
+                <button
+                  type="button"
+                  onClick={() => setRahmenOffen(true)}
+                  className="font-semibold text-ca hover:underline"
+                >
+                  {t("verpixeln.knopf")}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSicher(true)}
+                className="font-semibold text-status-dangerText hover:underline"
+              >
+                {t("foto_gespraech.foto_loeschen")}
+              </button>
+            </>
           )}
         </div>
+      )}
+      {rahmenOffen && (
+        <VerpixelnDialog
+          src={photo.image}
+          laeuft={verpixeln.isPending}
+          fehler={verpixeln.isError}
+          onClose={() => setRahmenOffen(false)}
+          onSpeichern={(bereiche) =>
+            verpixeln.mutate({ id: photo.id, bereiche }, { onSuccess: () => setRahmenOffen(false) })
+          }
+        />
       )}
     </section>
   );

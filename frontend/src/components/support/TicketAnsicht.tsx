@@ -203,6 +203,11 @@ export default function TicketAnsicht({
               )}
             </p>
           </div>
+          {data.foto_wunsch && (
+            <p className="rounded-cid bg-status-warningBg px-3 py-2 text-sm font-semibold text-status-warningText">
+              {t("foto_wunsch.wunsch", { wunsch: t(`foto_wunsch.${data.foto_wunsch}`) })}
+            </p>
+          )}
           {buero && <BueroLeiste ticket={data} />}
           <Verlauf ticket={data} />
           <Antwortfeld ticket={data} buero={buero} />

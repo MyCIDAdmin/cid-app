@@ -2986,6 +2986,7 @@
           "Ouvrir « Tickets de support » dans le menu « Administration ». L'onglet « Tous les tickets » est déjà sélectionné.",
           "Filtrer avec « Tickets actifs » ou « Tous les tickets », chercher au besoin par numéro, objet ou nom. Ouvrir le ticket.",
           "Avec « M'assigner », prendre le ticket en charge.",
+          "S'il s'agit d'une photo, le souhait de la personne figure en haut. Ouvrir le lien du ticket et choisir « Flouter un visage » ou « Supprimer la photo » sous l'image. Pour les actualités, les deux se trouvent dans le menu « ⋯ » de la publication.",
           "Sous « Écrire une réponse », saisir la réponse, choisir sous « Ensuite » le nouveau statut (« En attente de réponse », « En cours » ou « Résolu ») et cliquer sur « Envoyer ».",
           "Pour des notes d'équipe, utiliser « Note interne » et cliquer sur « Enregistrer la note »."
         ],
@@ -2995,6 +2996,7 @@
           "La liste affiche numéro, objet, personne, statut et « Mis à jour ». Sans résultat : « Aucun ticket trouvé. »",
           "Le ticket affiche l'historique avec « Réponse de … » et « Traitement : personne ».",
           "À « Traitement » figure votre nom. Si le ticket était ouvert, son statut passe à « En cours ».",
+          "La photo est floutée ou supprimée. Les deux sont irréversibles.",
           "La réponse figure dans l'historique comme « Réponse de … ». Le statut est celui choisi.",
           "La note figure dans l'historique comme « Note interne de … »."
         ],

@@ -3,7 +3,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useMeineTickets, useTicketEroeffnen } from "../../hooks/useSupport";
-import { TICKET_KATEGORIEN, type TicketKategorie } from "../../types/support";
+import {
+  FOTO_WUENSCHE,
+  TICKET_KATEGORIEN,
+  type FotoWunsch,
+  type TicketKategorie,
+} from "../../types/support";
 import { datumZeit, FELD, KNOPF, KNOPF_LEISE } from "./gemeinsam";
 import StatusMarke from "./StatusMarke";
 
@@ -26,6 +31,7 @@ function NeuesTicket({
   const [betreff, setBetreff] = useState(vorlage?.betreff ?? "");
   const [kategorie, setKategorie] = useState<TicketKategorie>(vorlage?.kategorie ?? "sonstiges");
   const [text, setText] = useState(vorlage?.text ?? "");
+  const [wunsch, setWunsch] = useState<FotoWunsch>("loeschen");
   const eroeffnen = useTicketEroeffnen();
   const code = (eroeffnen.error as { response?: { data?: { detail?: string } } } | null)?.response
     ?.data?.detail;
@@ -37,7 +43,12 @@ function NeuesTicket({
       onSubmit={(e) => {
         e.preventDefault();
         eroeffnen.mutate(
-          { betreff: betreff.trim(), kategorie, text: text.trim() },
+          {
+            betreff: betreff.trim(),
+            kategorie,
+            text: text.trim(),
+            ...(kategorie === "foto" ? { foto_wunsch: wunsch } : {}),
+          },
           { onSuccess: (neu) => onFertig(neu.id) },
         );
       }}
@@ -67,6 +78,30 @@ function NeuesTicket({
           ))}
         </select>
       </label>
+      {kategorie === "foto" && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-xs font-semibold text-text-tertiary">
+            {t("foto_wunsch.frage")}
+          </legend>
+          {FOTO_WUENSCHE.map((w) => (
+            <label key={w} className="flex items-start gap-2 text-sm text-text-primary">
+              <input
+                type="radio"
+                name="foto_wunsch"
+                checked={wunsch === w}
+                onChange={() => setWunsch(w)}
+                className="mt-1 accent-ca"
+              />
+              <span>
+                {t(`foto_wunsch.${w}`)}
+                <span className="block text-xs text-text-tertiary">
+                  {t(`foto_wunsch.${w}_hinweis`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <label className="text-xs font-semibold text-text-tertiary">
         {t("ticket.beschreibung")}
         <textarea

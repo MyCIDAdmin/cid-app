@@ -2986,6 +2986,7 @@
           "Im Menü „Verwaltung“ die „Support-Tickets“ öffnen. Der Reiter „Alle Tickets“ ist schon gewählt.",
           "Mit „Aktive Tickets“ oder „Alle Tickets“ filtern, bei Bedarf nach Nummer, Betreff oder Name suchen. Ticket öffnen.",
           "Mit „Mir zuweisen“ die Bearbeitung übernehmen.",
+          "Geht es um ein Foto, steht oben der Wunsch der Person. Den Link im Ticket öffnen und beim Foto „Gesicht verpixeln“ oder „Foto löschen“ wählen. Bei Neuigkeiten liegt beides im Menü „⋯“ des Beitrags.",
           "Unter „Antwort schreiben“ die Antwort eintragen, bei „Danach“ den neuen Status wählen („Wartet auf Antwort“, „In Bearbeitung“ oder „Gelöst“) und „Senden“ klicken.",
           "Für Notizen im Team „Interne Notiz“ nutzen und „Notiz speichern“ klicken."
         ],
@@ -2995,6 +2996,7 @@
           "Die Liste zeigt Nummer, Betreff, Person, Status und „Aktualisiert“. Ohne Treffer steht dort „Keine Tickets gefunden.“",
           "Das Ticket zeigt den Verlauf mit „Antwort von …“ und „Bearbeitung: niemand“.",
           "Bei „Bearbeitung“ steht dein Name. War das Ticket offen, steht der Status jetzt auf „In Bearbeitung“.",
+          "Das Foto ist verpixelt oder gelöscht. Beides lässt sich nicht rückgängig machen.",
           "Die Antwort steht im Verlauf als „Antwort von …“. Der Status ist wie gewählt.",
           "Die Notiz steht als „Interne Notiz von …“ im Verlauf."
         ],

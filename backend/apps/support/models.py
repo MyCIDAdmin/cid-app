@@ -14,6 +14,13 @@ class TicketKategorie(models.TextChoices):
     SONSTIGES = "sonstiges", "Sonstiges"
 
 
+class FotoWunsch(models.TextChoices):
+    """Was mit dem Bild geschehen soll (nur Kategorie „Foto entfernen“)."""
+
+    LOESCHEN = "loeschen", "Foto ganz löschen"
+    UNKENNTLICH = "unkenntlich", "Mich unkenntlich machen"
+
+
 class TicketStatus(models.TextChoices):
     OFFEN = "offen", "Offen"
     IN_BEARBEITUNG = "in_bearbeitung", "In Bearbeitung"
@@ -42,6 +49,7 @@ class Ticket(models.Model):
     kategorie = models.CharField(
         max_length=20, choices=TicketKategorie.choices, default=TicketKategorie.SONSTIGES
     )
+    foto_wunsch = models.CharField(max_length=12, choices=FotoWunsch.choices, blank=True)
     status = models.CharField(
         max_length=20, choices=TicketStatus.choices, default=TicketStatus.OFFEN, db_index=True
     )
